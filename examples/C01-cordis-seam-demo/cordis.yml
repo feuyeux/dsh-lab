@@ -1,0 +1,12 @@
+# 插件与装配分离：换实现只改这个文件，src 里的代码不用动
+- id: audit
+  name: ./src/audit.ts        # 事件型 consumer：只监听 greeter/greet
+- id: consumer
+  name: ./src/consumer.ts     # 服务型 consumer：inject 未满足时会等待
+- id: provider-en
+  name: ./src/provider-en.ts  # provider：注册 ctx.greeter 并广播事件
+- id: provider-pirate
+  name: ./src/provider-pirate.ts  # 另一个 provider：先声明为禁用，运行时再启用
+  disabled: true
+- id: runner
+  name: ./src/index.ts        # 场景驱动：不挂插件，只对上面的行做运行时开关

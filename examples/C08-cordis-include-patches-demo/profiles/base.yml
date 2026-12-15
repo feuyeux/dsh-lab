@@ -1,0 +1,29 @@
+# 基础清单：被 cordis.yml 的 base 行 include 进来。
+#
+# 注意两条子清单规矩：
+# - name 相对本文件所在目录（profiles/）解析，所以写 ../src/plugins/notifier.ts；
+# - 每一层 Include 只拥有自己文件里的声明；跨文件要拿对应的 Include 实例。
+- id: welcome
+  name: ../src/plugins/notifier.ts
+  config:
+    channel: console         # 会被 cordis.yml 的 patch[0] 覆盖成 slack
+
+- id: notify-group
+  name: '@cordisjs/group'
+  config: !!raw
+    - id: email              # group 里的行：由子清单的 Include 拥有
+      name: ../src/plugins/notifier.ts
+      disabled: !!js false   # 加载期求值成 false → 启用；写回时仍保留 !!js 标签
+      config:
+        channel: smtp
+
+- id: debug-log
+  name: ../src/plugins/notifier.ts
+  disabled: !!js true        # 加载期求值成 true → 禁用（不启动）
+  config:
+    channel: debug
+
+- id: digest
+  name: ../src/plugins/notifier.ts
+  config:
+    channel: daily           # 场景③会禁用这一行：改动只写回本文件，不写 cordis.yml

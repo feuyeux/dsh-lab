@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1300 600" width="1300" height="600" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1300" height="600" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">C07 · 两条装配路径、四种组件形态、四条派生轴</text>
+<path d="M 340 133 L 466 133 L 466 193 L 480 193" marker-end="url(#arrowhead)" data-edge-id="e-yml-components" data-edge-from="yml" data-edge-to="components" class="a-default"></path>
+<g data-edge-id="e-yml-components">
+<rect x="372" y="125" width="62" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="403" y="136.5" text-anchor="middle" class="t-edge t-sans">同一批组件</text>
+</g>
+<path d="M 340 263 L 466 263 L 466 201 L 480 201" marker-end="url(#arrowhead)" data-edge-id="e-code-components" data-edge-from="code" data-edge-to="components" class="a-default"></path>
+<g data-edge-id="e-code-components">
+<rect x="372" y="255" width="62" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="403" y="266.5" text-anchor="middle" class="t-edge t-sans">同一批组件</text>
+</g>
+<path d="M 780 193 L 920 193" marker-end="url(#arrowhead-emphasis)" data-edge-id="e-components-snapshot" data-edge-from="components" data-edge-to="snapshot" class="a-emphasis"></path>
+<g data-edge-id="e-components-snapshot">
+<rect x="824" y="185" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="850" y="196.5" text-anchor="middle" class="t-edge t-sans">行为一致</text>
+</g>
+<path d="M 320 433 L 400 433" marker-end="url(#arrowhead)" data-edge-id="e-derive-isolate" data-edge-from="extend" data-edge-to="isolate" class="a-default"></path>
+<g data-edge-id="e-derive-isolate">
+<rect x="339" y="425" width="42" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="360" y="436.5" text-anchor="middle" class="t-edge t-sans">别混用</text>
+</g>
+<g id="node-yml" data-node-id="yml">
+<title>cordis.yml · 清单路径 · loader 逐行读 · 写好的 ctx.use</title>
+<rect x="60" y="90" width="280" height="86" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="116" class="t-label t-sans">cordis.yml</text>
+<text x="76" y="136" class="t-sub t-sans">清单路径 · loader 逐行读</text>
+<text x="76" y="154" class="t-tag t-mono">写好的 ctx.use</text>
+<text x="326" y="112" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-code" data-node-id="code">
+<title>ctx.use() · 代码路径 · 运行时直接挂 · 同一段装配逻辑</title>
+<rect x="60" y="220" width="280" height="86" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="76" y="246" class="t-label t-sans">ctx.use()</text>
+<text x="76" y="266" class="t-sub t-sans">代码路径 · 运行时直接挂</text>
+<text x="76" y="284" class="t-tag t-mono">同一段装配逻辑</text>
+<text x="326" y="242" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="node-components" data-node-id="components">
+<title>四个插件组件 · 函数 / 类 / 对象 / 嵌套 · registry.ts:63-66</title>
+<rect x="480" y="150" width="300" height="86" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="496" y="176" class="t-label t-sans">四个插件组件</text>
+<text x="496" y="196" class="t-sub t-sans">函数 / 类 / 对象 / 嵌套</text>
+<text x="496" y="214" class="t-tag t-mono">registry.ts:63-66</text>
+<text x="766" y="172" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-snapshot" data-node-id="snapshot">
+<title>行为快照 · 两条路径跑出同一份 · snapshot.ts 比对</title>
+<rect x="920" y="150" width="260" height="86" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="936" y="176" class="t-label t-sans">行为快照</text>
+<text x="936" y="196" class="t-sub t-sans">两条路径跑出同一份</text>
+<text x="936" y="214" class="t-tag t-mono">snapshot.ts 比对</text>
+<text x="1166" y="172" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-extend" data-node-id="extend">
+<title>extend(meta) · 派生只读元数据 · 改：身上的数据</title>
+<rect x="60" y="390" width="260" height="86" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="76" y="416" class="t-label t-sans">extend(meta)</text>
+<text x="76" y="436" class="t-sub t-sans">派生只读元数据</text>
+<text x="76" y="454" class="t-tag t-mono">改：身上的数据</text>
+<text x="306" y="412" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-isolate" data-node-id="isolate">
+<title>isolate(name) · 换掉服务所在的键 · 改：看见哪个实例</title>
+<rect x="400" y="390" width="260" height="86" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="416" y="416" class="t-label t-sans">isolate(name)</text>
+<text x="416" y="436" class="t-sub t-sans">换掉服务所在的键</text>
+<text x="416" y="454" class="t-tag t-mono">改：看见哪个实例</text>
+<text x="646" y="412" class="t-type t-mono" text-anchor="end" fill="#d97706">CLOUD</text>
+</g>
+<g id="node-intercept" data-node-id="intercept">
+<title>intercept(name) · 拦截读者看到的配置 · 改：实例的哪份配置</title>
+<rect x="690" y="390" width="260" height="86" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="706" y="416" class="t-label t-sans">intercept(name)</text>
+<text x="706" y="436" class="t-sub t-sans">拦截读者看到的配置</text>
+<text x="706" y="454" class="t-tag t-mono">改：实例的哪份配置</text>
+<text x="936" y="412" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-mixin" data-node-id="mixin">
+<title>mixin / accessor · 往 Context 上并成员 · 改：Context 上有什么</title>
+<rect x="980" y="390" width="260" height="86" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="996" y="416" class="t-label t-sans">mixin / accessor</text>
+<text x="996" y="436" class="t-sub t-sans">往 Context 上并成员</text>
+<text x="996" y="454" class="t-tag t-mono">改：Context 上有什么</text>
+<text x="1226" y="412" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="legend">
+<rect x="60" y="513" width="12" height="12" rx="3" class="c-database" stroke-width="1"></rect>
+<text x="78" y="523" class="t-legend t-sans">装配清单 / 事实源</text>
+<rect x="182.14" y="513" width="12" height="12" rx="3" class="c-frontend" stroke-width="1"></rect>
+<text x="200.14" y="523" class="t-legend t-sans">装配路径</text>
+<rect x="252.14" y="513" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="270.14" y="523" class="t-legend t-sans">插件组件 / 派生轴</text>
+<rect x="374.28" y="513" width="12" height="12" rx="3" class="c-cloud" stroke-width="1"></rect>
+<text x="392.28" y="523" class="t-legend t-sans">对照（isolate 等）</text>
+<rect x="506.32" y="513" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="524.32" y="523" class="t-legend t-sans">结论 / 快照</text>
+</g>
+</svg>

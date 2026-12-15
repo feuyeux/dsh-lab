@@ -1,0 +1,50 @@
+runtime = <runtime>
+文件沙箱：Windows 上以 danger-full-access 执行 run_code（受限子进程读不到 PTC worker 入口，见 README §11）
+
+=== S1 后台任务与输出环 ===
+会话可见 job 数：1
+首次读：2 个 chunk，status=running
+游标再读：0 个 chunk（游标已推进）
+kill 返回：requested
+取消后状态：killed
+
+=== S2 目标生命周期 ===
+初始目标：(无)
+create：phase=active，activation=armed
+disarm：activation=disarmed
+pause → paused；resume → active（activation=armed）
+重复 create：goal "<id>" already exists with phase "active"
+/goal 命令可见：true
+/goal 执行：kind=success
+complete：phase=complete
+
+=== S3 PTC run_code ===
+顶层直调 workflow：isError=true，Error: unknown tool "workflow"; tools you can call directly: run_code
+run_code：isError=false，42
+
+=== S4 workflow 脚本编排 ===
+顶层可见工具：run_code（PTC 根注册表只暴露 run_code）
+workflow：isError=false，workflow "add-two-numbers" completed (0 agents). Return value: 42
+
+=== S5 schedule 定时任务 ===
+create：status=active，title=演示提醒
+list：total=1
+工具面 create/list/delete：isError=false，{ total: 2, deleted: true }
+delete：deleted=true
+删除后 list：total=0
+
+=== S6 deliverables 与 workspace 的归属 ===
+workspace 账本：清理后 0 条 → 登记后 2 条（alpha / beta）
+attach：alpha 账本 [A=true, B=false]；beta 账本 [A=false, B=true]
+跨挂探测：alpha.attachSession(B) 被拒绝（header cwd 不匹配）
+turn 1（alpha）：delivered turn=1 path=alpha/report.md desc=alpha 报告
+turn 1（alpha）：摘要 turn=1 cwd=alpha total=1 added=2 deleted=0 files=report.md(+2/-0)
+turn 1（alpha）：diff[0] text before=false after=true hunks=1 首行=+alpha line one
+turn 1（beta）：delivered turn=1 path=beta/report.md desc=beta 报告
+turn 1（beta）：摘要 turn=1 cwd=beta total=1 added=1 deleted=0 files=report.md(+1/-0)
+turn 2（beta，cwd 已切到 beta/sub）：delivered turn=2 path=beta/sub/notes.md desc=子目录记录
+turn 2（beta）：摘要 turn=2 cwd=beta/sub total=1 added=1 deleted=0 files=notes.md(+1/-0)
+归属：目录 report.md → alpha 账本；beta/sub/notes.md → beta 账本；声明分别落在会话 A / 会话 B 的日志里
+不串：alpha 摘要=1 条、cwd=alpha；beta 摘要=2 条、cwd 跟随 turn 移动；跨会话查摘要=false
+
+JOBS_OK

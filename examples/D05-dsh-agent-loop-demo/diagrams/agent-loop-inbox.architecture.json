@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D05 · Agent 循环干预：只往 inbox 塞消息，推进归 dsh-agent-loop",
+    "locale": "zh-CN",
+    "output": "diagrams/agent-loop-inbox.html",
+    "viewBox": [1700, 540],
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": { "label": "装配与运行" },
+        "frontend": { "label": "六段干预演示" }
+      }
+    },
+    "notes": [
+      "不要自己写循环：宿主只「往 inbox 塞消息 + 听事件」，推进完全由 dsh-agent-loop 负责",
+      "word-count 工具与脚本化适配器都在 cordis.patch.yml 里声明，boot 后全程在位，离线跑真 turn",
+      "followup = send(next-turn, true)；steer = send(next-step, true)；inject = send(next-step, false)",
+      "cancel 空闲幂等；默认清 inbox，keepInbox 保留排队；在途真实中止（turn/end reason=aborted）",
+      "五个 agent 事件：created / pre-step / request / request-error / disposed，示例只观察不拦截",
+      "六段按序运行、各自创建 agent；每段的运行原理见对应场景节的分图"
+    ]
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "cordis.yml + patch 清单",
+      "tag": "src/index.ts:32",
+      "pos": [40, 80],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 32 }]
+    },
+    {
+      "id": "ctx",
+      "type": "backend",
+      "label": "整棵树在位",
+      "sublabel": "九行底座 + 两个自写插件",
+      "tag": "word-count · scripted-adapter",
+      "pos": [370, 80],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/cordis.patch.yml", "line": 37 }]
+    },
+    {
+      "id": "s1",
+      "type": "frontend",
+      "label": "S1 · 观察",
+      "sublabel": "turn/step 边界是真实事件",
+      "tag": "第 3 节 · followup 唤醒",
+      "pos": [700, 80],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 59 }]
+    },
+    {
+      "id": "s2",
+      "type": "frontend",
+      "label": "S2 · 续跑",
+      "sublabel": "turn-stopping 时 steer",
+      "tag": "第 4 节 · 多走一个 step",
+      "pos": [1030, 80],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 86 }]
+    },
+    {
+      "id": "s3",
+      "type": "frontend",
+      "label": "S3 · 排队",
+      "sublabel": "三条 inbox 通道语义",
+      "tag": "第 5 节 · 只入队不唤醒",
+      "pos": [1360, 80],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 113 }]
+    },
+    {
+      "id": "s4",
+      "type": "frontend",
+      "label": "S4 · 取消",
+      "sublabel": "空闲幂等 · 在途中止",
+      "tag": "第 6 节 · keepInbox",
+      "pos": [1360, 330],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 133 }]
+    },
+    {
+      "id": "s5",
+      "type": "frontend",
+      "label": "S5 · 观察",
+      "sublabel": "status：running → idle",
+      "tag": "第 7 节 · 融合分发器",
+      "pos": [1030, 330],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 179 }]
+    },
+    {
+      "id": "s6",
+      "type": "frontend",
+      "label": "S6 · 观察",
+      "sublabel": "五个 agent 事件演齐",
+      "tag": "第 8 节 · 只观察不拦截",
+      "pos": [700, 330],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 197 }]
+    },
+    {
+      "id": "ok",
+      "type": "backend",
+      "label": "AGENT_LOOP_OK",
+      "sublabel": "整树 dispose 清场",
+      "tag": "第 9 节起 · 运行与验证",
+      "pos": [370, 330],
+      "size": [260, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 304 }]
+    }
+  ],
+  "connections": [
+    { "id": "boot-ctx", "from": "boot", "to": "ctx", "label": "装出", "fromSide": "right", "toSide": "left" },
+    { "id": "ctx-s1", "from": "ctx", "to": "s1", "label": "create", "fromSide": "right", "toSide": "left" },
+    { "id": "s1-s2", "from": "s1", "to": "s2", "fromSide": "right", "toSide": "left" },
+    { "id": "s2-s3", "from": "s2", "to": "s3", "fromSide": "right", "toSide": "left" },
+    { "id": "s3-s4", "from": "s3", "to": "s4", "label": "按序", "fromSide": "bottom", "toSide": "top" },
+    { "id": "s4-s5", "from": "s4", "to": "s5", "fromSide": "left", "toSide": "right" },
+    { "id": "s5-s6", "from": "s5", "to": "s6", "fromSide": "left", "toSide": "right" },
+    { "id": "s6-ok", "from": "s6", "to": "ok", "fromSide": "left", "toSide": "right" }
+  ],
+  "annotations": [
+    { "text": "六段按序运行，各自创建 agent；每段的运行原理见场景节分图", "pos": [40, 318], "size": "caption" }
+  ]
+}

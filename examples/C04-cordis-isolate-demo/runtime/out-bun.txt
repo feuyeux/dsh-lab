@@ -1,0 +1,25 @@
+   [sandbox-worker] 启动成功，使用 = 全局日志本
+C04 · isolate：正式区（root）与测试沙箱（sandbox）
+
+① 同名服务，不隔离会撞车，隔离后可共存：
+   不隔离再注册：service "notifier" has been registered at <notifier-provider>
+   隔离后各自独立：root=正式短信 / sandbox=沙箱假发信
+   结论：store 按「插座（symbol 键）」查重，不按服务名查重；换了插座就能两份同时活着
+
+② 没写进 isolate 的服务自动穿透；划进空插座则停摆：
+   sandbox-worker 只隔离了 notifier，logbook 键与 root 相同？ true（启动时已拿到全局日志本）
+   运行时把 logbook 也划进 sandbox（指向没人 provide 的新插座）...
+   划进空插座后：sandbox-worker = PENDING（缺 logbook 停摆）
+   把 logbook 从 isolate 拿掉（指回 root 的全局日志本）...
+   [sandbox-worker] 启动成功，使用 = 全局日志本
+   拿掉隔离后：sandbox-worker = ACTIVE（重新激活，见上一行日志）
+   结论：隔离逐名字生效——写了才换插座，没写沿原型链共用父级
+
+③ 同名字 + 同 label 才算同一个域（事件与卸载都不串台）：
+   sandbox-notifier 与 sandbox-audit 共用 sandbox 标签，notifier 键相同？ true
+   正式区发通知    -> 正式审计收到 -> [正式短信] 验证码 1234
+   沙箱区发通知    -> 沙箱审计收到 -> [沙箱假发信] 验证码 1234
+   停用沙箱通知后  -> sandbox=(未注册) / root=正式短信
+   结论：以 Service 派发的事件与卸载影响，都精确限定在同一个键的成员内
+
+演示结束

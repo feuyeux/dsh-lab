@@ -1,0 +1,12 @@
+# 两个只读源码快照以 gitlink 形式记录在版本库里（不在本仓历史中复制其内容）。
+# 拉取 / 校验：
+#   git submodule update --init sources/cordis sources/deepseek-harness
+# 若只想重新拉一份对应 tag 的快照（gitlink 指向的就是这两个 tag 的提交）：
+#   git clone --depth 1 --branch v4.0.0-rc.15 https://github.com/cordiverse/cordis sources/cordis
+#   git clone --depth 1 --branch dsh-v0.3.0-rc.2 https://github.com/deepseek-ai/deepseek-harness sources/deepseek-harness
+[submodule "sources/cordis"]
+	path = sources/cordis
+	url = https://github.com/cordiverse/cordis.git
+[submodule "sources/deepseek-harness"]
+	path = sources/deepseek-harness
+	url = https://github.com/deepseek-ai/deepseek-harness.git

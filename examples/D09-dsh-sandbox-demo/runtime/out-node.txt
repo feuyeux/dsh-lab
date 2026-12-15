@@ -1,0 +1,61 @@
+runtime = <runtime>
+
+=== S1 沙箱内写文件并读回 ===
+write：isError=false，<path>D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo\.dsh-home\sandbox-write-…
+read：isError=false，<path>D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo\.dsh-home\sandbox-write-…
+越界写（工作区外）：被沙箱拦截 → Error: [sandbox: file access denied under workspace-write mode] [sandbox: escalation available …
+
+=== S2 一次性 shell 命令 ===
+pwsh：isError=false，sandbox ok
+confine() 被调用：mode=workspace-write，包壳=✅ 是，enforcement=partial
+  入参 argv：["C:\\Users\\feuye\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe","-NoLogo","-NoProfile","-NonInteractive","-Command","[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); $OutputEncoding = [System.Text.UTF8Encoding]::new($false); 'sandbox ok' | Write-Output"]
+  包壳首段：<runtime-exe>
+沙箱事实：mode=workspace-write，enforcement=partial，denied=false
+包壳形态：✅ 命令交给受限 runner（windows-acl）
+完整 argv：["<runtime-exe>","D:\\codingx\\dsh-lab\\examples\\D09-dsh-sandbox-demo\\node_modules\\.pnpm\\@deepseek-ai+dsh-sandbox-wi_0c2c4bf0f106f0a06e5fe8c0afe93555\\node_modules\\@deepseek-ai\\dsh-sandbox-windows-acl\\lib\\runner.js","--workspace","D:\\codingx\\dsh-lab\\examples\\D09-dsh-sandbox-demo","--temp","C:\\Users\\feuye\\AppData\\Local\\Temp","--mode","workspace-write","--","true"]
+
+=== S3 沙箱模式 ===
+部署默认：defaultMode=workspace-write，fallbackRoot=D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo
+会话解析：mode=workspace-write，workspaceRoot=D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo
+
+=== S4 观察策略 ===
+未读先编辑：isError=true，Error: cannot modify "D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo\.dsh-hom…
+读过之后编辑：isError=false，The file D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo\.dsh-home\sandbox-obs…
+
+=== S5 /permission 切换 ===
+/permission 命令可见：true
+切到 read-only：kind=success
+read-only 下写：isError=true，Error: [sandbox: file access denied under read-only mode] [sandbox: escalation …
+切回 workspace-write：kind=success，写 isError=false
+
+=== S6 持久终端会话 ===
+后端：shell（terminal 注册表 + terminal-bash；PTY pid 存在=true，启动输出=非空）
+起点（pty-2）：cwd=D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo，token=<unset>
+第 1 次 send：cd C:\Users\feuye\AppData\Local\Temp
+第 2 次 send：export DSH_DEMO_TOKEN=kept-across-commands
+同一会话回读（本次运行共 8 次 send，主会话 6 次）：cwd=C:\Users\feuye\AppData\Local\Temp，token=kept-across-commands
+一次性 exec（新进程）：cwd=D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo，token=<unset>
+新开 PTY（pty-3）：cwd=D:\codingx\dsh-lab\examples\D09-dsh-sandbox-demo，token=<unset>
+关闭：pty-2+pty-3 → true；剩余会话=0
+
+=== S7 平台实现差异 ===
+本机：win32/x64
+平台 → 实现链（sandbox-local/src/index.ts:178 PLATFORM_CHAINS）：
+  linux  → bwrap → landlock
+  darwin → seatbelt
+  win32  → windows-acl
+本机能力探测（真实 confine()，不是查文件是否存在）：
+实现         平台链  本机探测（真实 confine 调用）
+───────────  ──────  ─────────────────────────────────────────────────────────────────────
+bwrap        linux   ⛔ 不可用：SandboxUnavailableError[SANDBOX_UNAVAILABLE]（探测未通过）
+landlock     linux   ⛔ 不可用：SandboxUnavailableError[SANDBOX_UNAVAILABLE]（探测未通过）
+seatbelt     darwin  ⛔ 不可用：SandboxUnavailableError[SANDBOX_UNAVAILABLE]（探测未通过）
+windows-acl  win32   ✅ 可用：confine() 通过 → <runtime-exe>，enforcement=partial
+本次选中：windows-acl（<runtime-exe>），enforcement=partial，拒绝方言=access is denied/access to the path/permission denied/operation not permitted
+沙箱包壳：✅ 是（confine() 把命令包成受限 runner，见下面完整 argv）
+完整 argv：["<runtime-exe>","D:\\codingx\\dsh-lab\\examples\\D09-dsh-sandbox-demo\\node_modules\\.pnpm\\@deepseek-ai+dsh-sandbox-wi_0c2c4bf0f106f0a06e5fe8c0afe93555\\node_modules\\@deepseek-ai\\dsh-sandbox-windows-acl\\lib\\runner.js","--workspace","D:\\codingx\\dsh-lab\\examples\\D09-dsh-sandbox-demo","--temp","C:\\Users\\feuye\\AppData\\Local\\Temp","--mode","workspace-write","--","true"]
+封堵验证：Linux 链 bwrap→landlock（两跳真实探测）
+          → SandboxUnavailableError[SANDBOX_UNAVAILABLE]
+          → sandbox mode "read-only" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), ensure sandbox-exec is usable (macOS), or ensure the ACL restricted-token runner can start (Windows) — otherwise switch the consumer to danger-full-access.
+
+SANDBOX_OK

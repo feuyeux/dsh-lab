@@ -1,0 +1,64 @@
+# 遥测场景的最小树：十一行底座 + 两个指标包 + otel 服务 + 离线夹具。
+#
+# 与 cordis.patch.yml 的差别只有三行，说明"同一段会话可以换一种模型来源"：
+#   - 去掉 anthropic-compat / credentials-local 两行（真实模型调用，需要 key）；
+#   - 加 otel 一行：@deepseek-ai/dsh-otel 的共享传输服务，挂载本身不建连接、
+#     不发任何数据，通道由消费方（本示例）自己 createSessionLogReporter() 创建；
+#   - 加 telemetry-fixture 一行：脚本化 LlmAdapter + 一个最小工具，离线播种会话。
+#
+# 这个清单**不读 .env、不碰网络**：模型侧只有脚本化适配器，导出目的地是
+# 进程内的 127.0.0.1 loopback collector（见 src/telemetry/collector.ts）。
+# 依赖链：sessionProjections → session-stats / token-meter；
+#         llm → telemetry-fixture（适配器）；tools → telemetry-fixture（工具）；
+#         otel 无依赖（纯 Service），消费者自己注入。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    # 同一份口径：sessionStats 投影，遥测侧要跟它逐个数字对账。
+    - id: session-stats
+      name: '@deepseek-ai/dsh-session-stats'
+
+    # tokenUsage 投影补上 sessionStats 没有的输入侧计数。
+    - id: token-meter
+      name: '@deepseek-ai/dsh-token-meter'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # ── 遥测接缝：一行服务，通道由消费方创建 ──────────────────────────────
+    # ctx.otel.createSessionLogReporter(options) 返回一个消费方自有的通道：
+    # 独立的队列、resource、instrumentation scope 与 exporter。挂载不自带
+    # endpoint / 身份 / 采集策略——这些都由本示例在 telemetry.ts 里显式给出。
+    - id: otel
+      name: '@deepseek-ai/dsh-otel'
+
+    # ── 离线夹具：脚本化适配器 + 确定性工具 ────────────────────────────────
+    - id: telemetry-fixture
+      name: './src/plugins/telemetry-fixture.ts'

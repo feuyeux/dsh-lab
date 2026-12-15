@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C07 · 两条装配路径、四种组件形态、四条派生轴",
+    "output": "derive-axes.svg",
+    "viewBox": [
+      1240,
+      600
+    ],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单 / 事实源"
+        },
+        "frontend": {
+          "label": "装配路径"
+        },
+        "backend": {
+          "label": "插件组件 / 派生轴"
+        },
+        "cloud": {
+          "label": "对照（isolate 等）"
+        },
+        "external": {
+          "label": "结论 / 快照"
+        }
+      }
+    },
+    "notes": [
+      "装配只有 ctx.use 一条路：cordis.yml 只是替开发者写好了那行 use。",
+      "派生四轴各改各的：extend 改元数据、isolate 改实例可见性、intercept 改读者看到的配置、mixin/accessor 改 Context 上的成员。"
+    ]
+  },
+  "components": [
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "清单路径 · loader 逐行读",
+      "tag": "写好的 ctx.use",
+      "pos": [
+        60,
+        90
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "code",
+      "type": "frontend",
+      "label": "ctx.use()",
+      "sublabel": "代码路径 · 运行时直接挂",
+      "tag": "同一段装配逻辑",
+      "pos": [
+        60,
+        220
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "components",
+      "type": "backend",
+      "label": "四个插件组件",
+      "sublabel": "函数 / 类 / 对象 / 嵌套",
+      "tag": "registry.ts:63-66",
+      "pos": [
+        480,
+        150
+      ],
+      "size": [
+        300,
+        86
+      ]
+    },
+    {
+      "id": "snapshot",
+      "type": "external",
+      "label": "行为快照",
+      "sublabel": "两条路径跑出同一份",
+      "tag": "snapshot.ts 比对",
+      "pos": [
+        920,
+        150
+      ],
+      "size": [
+        260,
+        86
+      ]
+    },
+    {
+      "id": "extend",
+      "type": "backend",
+      "label": "extend(meta)",
+      "sublabel": "派生只读元数据",
+      "tag": "改：身上的数据",
+      "pos": [
+        60,
+        390
+      ],
+      "size": [
+        260,
+        86
+      ]
+    },
+    {
+      "id": "isolate",
+      "type": "cloud",
+      "label": "isolate(name)",
+      "sublabel": "换掉服务所在的键",
+      "tag": "改：看见哪个实例",
+      "pos": [
+        400,
+        390
+      ],
+      "size": [
+        260,
+        86
+      ]
+    },
+    {
+      "id": "intercept",
+      "type": "backend",
+      "label": "intercept(name)",
+      "sublabel": "拦截读者看到的配置",
+      "tag": "改：实例的哪份配置",
+      "pos": [
+        690,
+        390
+      ],
+      "size": [
+        260,
+        86
+      ]
+    },
+    {
+      "id": "mixin",
+      "type": "backend",
+      "label": "mixin / accessor",
+      "sublabel": "往 Context 上并成员",
+      "tag": "改：Context 上有什么",
+      "pos": [
+        980,
+        390
+      ],
+      "size": [
+        260,
+        86
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e-yml-components",
+      "from": "yml",
+      "to": "components",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "同一批组件"
+    },
+    {
+      "id": "e-code-components",
+      "from": "code",
+      "to": "components",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "同一批组件"
+    },
+    {
+      "id": "e-components-snapshot",
+      "from": "components",
+      "to": "snapshot",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "行为一致",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-derive-isolate",
+      "from": "extend",
+      "to": "isolate",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "别混用"
+    }
+  ]
+}

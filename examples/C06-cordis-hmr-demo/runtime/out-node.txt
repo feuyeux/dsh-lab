@@ -1,0 +1,72 @@
+   [pricing] 上线，当前折扣 = 9折
+   [checkout] apply #1，结账折扣 = 9折
+   [heartbeat] apply #1（与 pricing 无关）
+C06 · HMR 原位替换（Node · @cordisjs/hmr 事务）
+
+① 基线：pricing uid = 10，当前折扣 = 9折
+
+② 把 pricing.ts 从「9折」改成「8折」并热替换：
+   改动前后 src/plugins/pricing.ts（14 行 → 14 行，只列有变化的行）：
+   -  6 │ export const rate = '9折'
+   +  6 │ export const rate = '8折'
+   [pricing] 上线，当前折扣 = 8折
+   [checkout] apply #2，结账折扣 = 8折
+   替换成功：uid 不变 = true，当前折扣 = 8折（checkout 已自动刷新，heartbeat 保持 #1）
+
+③ 把 pricing.ts 写成坏导出（apply = 42）再试：
+   改动前后 src/plugins/pricing.ts（14 行 → 2 行，只列有变化的行）：
+   -  1 │ import type { Context } from 'cordis'
+   -  2 │ import type {} from '../seam.ts'
+   -  3 │ import { logApply } from '../seam.ts'
+   -  4 │
+   -  5 │ export const name = 'pricing'
+   -  6 │ export const rate = '8折'
+   -  7 │
+   -  8 │ let applies = 0
+   -  9 │
+   - 10 │ export function apply(ctx: Context) {
+   - 11 │   applies += 1
+   - 12 │   logApply('pricing', applies, `   [pricing] 上线，当前折扣 = ${rate}`)
+   - 13 │   ctx.provide('pricing', { rate })
+   - 14 │ }
+   +  1 │ export const rate = '坏版本'
+   +  2 │ export const apply = 42
+   替换拦截：ok=false，当前折扣仍 = 8折（旧组件稳跑）
+   原因：Error: invalid component at src/plugins/pricing.ts, expect function or object with an "apply" method, received object
+   修好为「7折」后再次热替换：
+   改动前后 src/plugins/pricing.ts（2 行 → 14 行，只列有变化的行）：
+   -  1 │ export const rate = '坏版本'
+   -  2 │ export const apply = 42
+   +  1 │ import type { Context } from 'cordis'
+   +  2 │ import type {} from '../seam.ts'
+   +  3 │ import { logApply } from '../seam.ts'
+   +  4 │
+   +  5 │ export const name = 'pricing'
+   +  6 │ export const rate = '7折'
+   +  7 │
+   +  8 │ let applies = 0
+   +  9 │
+   + 10 │ export function apply(ctx: Context) {
+   + 11 │   applies += 1
+   + 12 │   logApply('pricing', applies, `   [pricing] 上线，当前折扣 = ${rate}`)
+   + 13 │   ctx.provide('pricing', { rate })
+   + 14 │ }
+   [pricing] 上线，当前折扣 = 7折
+   [checkout] apply #3，结账折扣 = 7折
+   恢复成功：uid 不变 = true，当前折扣 = 7折
+
+④ 静态主入口依赖边界（src/host.ts 静态 import 的 host-marker.ts）：
+   改动前：进程内 hostMarker = v1（主入口静态 import，启动时求值一次）
+   改动前后 src/host-marker.ts（8 行 → 8 行，只列有变化的行）：
+   -  8 │ export const hostMarker = 'v1'
+   +  8 │ export const hostMarker = 'v2'
+   还原前后 src/host-marker.ts（8 行 → 8 行，只列有变化的行）：
+   -  8 │ export const hostMarker = 'v2'
+   +  8 │ export const hostMarker = 'v1'
+   skipped = host-module(1个模块)，settled = 0，当前折扣仍 = 7折
+   改动后：磁盘文件一度写成 v2，进程内 hostMarker 仍 = v1（静态模块无法重新求值，重启才生效）
+
+   还原前后 src/plugins/pricing.ts（14 行 → 14 行，只列有变化的行）：
+   -  6 │ export const rate = '7折'
+   +  6 │ export const rate = '9折'
+演示结束（插件文件已恢复原状）

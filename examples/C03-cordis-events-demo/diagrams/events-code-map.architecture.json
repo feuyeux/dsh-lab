@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C03 · cordis events 示例的代码逻辑：五种派发入口 → 监听器即 effect",
+    "locale": "zh-CN",
+    "output": "diagrams/events-code-map.html",
+    "viewBox": [1600, 700],
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": { "label": "装配清单 / 共享状态" },
+        "backend": { "label": "示例代码" },
+        "frontend": { "label": "场景驱动" },
+        "messagebus": { "label": "事件流" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "listener 行初始为 disabled: true",
+      "pos": [60, 90],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/cordis.yml"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Include",
+      "sublabel": "Spec 句柄：启用 / 卸载 listener",
+      "pos": [460, 90],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/src/index.ts",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner（index.ts）",
+      "sublabel": "五种派发 + 监听器即 effect",
+      "tag": "inject: loader",
+      "pos": [460, 240],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/src/index.ts",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "type": "messagebus",
+      "label": "internal/dispatch",
+      "sublabel": "全量事件流的观测入口",
+      "tag": "internal/ 不上报自己",
+      "pos": [60, 390],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/src/index.ts",
+          "line": 118
+        }
+      ]
+    },
+    {
+      "id": "dispatch5",
+      "type": "backend",
+      "label": "五种派发入口",
+      "sublabel": "emit · parallel · bail · serial · waterfall",
+      "pos": [440, 390],
+      "size": [320, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/src/index.ts",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "id": "listeners",
+      "type": "backend",
+      "label": "ctx.on / ctx.once",
+      "sublabel": "监听器即 effect：随 fiber 回收",
+      "tag": "prepend 定顺序",
+      "pos": [860, 390],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/src/index.ts",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "id": "listener-plugin",
+      "type": "backend",
+      "label": "listener.ts",
+      "sublabel": "普通 + prepend + once 三个监听器",
+      "pos": [1260, 390],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/src/listener.ts",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "id": "aggregate",
+      "type": "backend",
+      "label": "AggregateError",
+      "sublabel": "parallel 的错误聚合",
+      "tag": "重复调 next 也报错",
+      "pos": [460, 540],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/src/index.ts",
+          "line": 69
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "state.ts · hits",
+      "sublabel": "命中顺序的落点",
+      "tag": "跨插件共享，不用全局变量",
+      "pos": [860, 540],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C03-cordis-events-demo/src/state.ts",
+          "line": 2
+        }
+      ]
+    }
+  ],
+  "connections": [
+    { "id": "yml-loader", "from": "yml", "to": "loader", "label": "行清单", "fromSide": "right", "toSide": "left" },
+    { "id": "runner-loader", "from": "runner", "to": "loader", "label": "Spec 句柄", "fromSide": "top", "toSide": "bottom" },
+    { "id": "runner-dispatch", "from": "runner", "to": "dispatch5", "label": "派发", "fromSide": "bottom", "toSide": "top" },
+    { "id": "runner-internal", "from": "runner", "to": "internal", "label": "装观测", "fromSide": "left", "toSide": "top" },
+    { "id": "dispatch-listeners", "from": "dispatch5", "to": "listeners", "label": "事件", "fromSide": "right", "toSide": "left" },
+    { "id": "listener-plugin-listeners", "from": "listener-plugin", "to": "listeners", "label": "ctx.on / once", "fromSide": "left", "toSide": "right" },
+    { "id": "dispatch-internal", "from": "dispatch5", "to": "internal", "fromSide": "left", "toSide": "right" },
+    { "id": "dispatch-aggregate", "from": "dispatch5", "to": "aggregate", "label": "抛错", "fromSide": "bottom", "toSide": "top" },
+    { "id": "listeners-state", "from": "listeners", "to": "state", "label": "hits.push", "fromSide": "bottom", "toSide": "top" },
+    { "id": "listener-plugin-state", "from": "listener-plugin", "to": "state", "fromSide": "bottom", "toSide": "right" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "五种派发",
+      "items": [
+        "emit：同步广播；监听器抛错直接穿透，emit 不接异常",
+        "parallel：并发上报，错聚成 AggregateError（errors.length 是错误数）",
+        "bail：首个非空返回值即认领——0 也算非空，undefined / null / false 不算",
+        "serial：逐个 await，认领即停，后面的监听器根本不执行",
+        "waterfall：洋葱模型，靠 next() 委托；不调 next 就是否决，重复调 next 直接报错"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "监听器即 effect",
+      "items": [
+        "ctx.on 返回注销函数，随调随摘；ctx.once 只响一次",
+        "prepend 决定命中顺序：listener.ts 里 prepend 的那条先于普通监听器",
+        "监听器随 fiber 一起回收：listener 插件 dispose 之后再 emit lab/ping 什么也不发生",
+        "state.ts 用共享模块在插件之间传状态，不用全局变量"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "internal/dispatch 是全量观测入口：emit / waterfall / serial / bail 每一次派发都上报",
+        "internal/ 开头的事件不上报，避免递归观测自身",
+        "dispatch-modes 那张图讲五种模式的判定分支；这张图讲谁调谁、命中顺序记在哪"
+      ]
+    }
+  ]
+}

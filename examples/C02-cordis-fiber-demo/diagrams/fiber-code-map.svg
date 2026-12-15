@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1600 560" width="1600" height="560" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1600" height="560" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">C02 · 文件关系：Fiber 句柄 → 服务可用性 → 可逆 effect</text>
+<path d="M 340 130 L 460 130" marker-end="url(#arrowhead)" data-edge-id="yml-loader" data-edge-from="yml" data-edge-to="loader" class="a-default"></path>
+<g data-edge-id="yml-loader">
+<rect x="379" y="122" width="42" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="400" y="133.5" text-anchor="middle" class="t-edge t-sans">插件模块</text>
+</g>
+<path d="M 200 250 L 200 236 L 446 236 L 446 138 L 460 138" marker-end="url(#arrowhead)" data-edge-id="runner-loader" data-edge-from="runner" data-edge-to="loader" class="a-default"></path>
+<g data-edge-id="runner-loader">
+<rect x="302" y="228" width="42" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="323" y="239.5" text-anchor="middle" class="t-edge t-sans">ctx.use()</text>
+</g>
+<path d="M 600 170 L 600 250" marker-end="url(#arrowhead)" data-edge-id="loader-slow" data-edge-from="loader" data-edge-to="slow" class="a-default"></path>
+<g data-edge-id="loader-slow">
+<rect x="579" y="202" width="42" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="600" y="213.5" text-anchor="middle" class="t-edge t-sans">建 Fiber</text>
+</g>
+<path d="M 200 330 L 200 410" marker-end="url(#arrowhead)" data-edge-id="runner-broken" data-edge-from="runner" data-edge-to="broken" class="a-default"></path>
+<g data-edge-id="runner-broken">
+<rect x="158.7" y="362" width="82.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="200" y="373.5" text-anchor="middle" class="t-edge t-sans">启用看 FAILED</text>
+</g>
+<path d="M 1000 170 L 1000 250" marker-end="url(#arrowhead)" data-edge-id="providers-watcher" data-edge-from="providers" data-edge-to="watcher" class="a-default"></path>
+<g data-edge-id="providers-watcher">
+<rect x="959.2" y="202" width="81.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="1000" y="213.5" text-anchor="middle" class="t-edge t-sans">provide tick</text>
+</g>
+<path d="M 1000 330 L 1000 410" marker-end="url(#arrowhead)" data-edge-id="watcher-state" data-edge-from="watcher" data-edge-to="state" class="a-default"></path>
+<g data-edge-id="watcher-state">
+<rect x="970.8" y="362" width="58.4" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="1000" y="373.5" text-anchor="middle" class="t-edge t-sans">counters</text>
+</g>
+<path d="M 740 450 L 860 450" marker-end="url(#arrowhead)" data-edge-id="noisy-state" data-edge-from="noisy" data-edge-to="state" class="a-default"></path>
+<g data-edge-id="noisy-state">
+<rect x="765" y="442" width="70" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="800" y="453.5" text-anchor="middle" class="t-edge t-sans">order.push</text>
+</g>
+<path d="M 1260 450 L 1140 450" marker-end="url(#arrowhead)" data-edge-id="alarms-state" data-edge-from="alarms" data-edge-to="state" class="a-default"></path>
+<g data-edge-id="alarms-state">
+<rect x="1165" y="442" width="70" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="1200" y="453.5" text-anchor="middle" class="t-edge t-sans">fired.push</text>
+</g>
+<path d="M 1400 410 L 1400 330" marker-end="url(#arrowhead)" data-edge-id="alarms-timer" data-edge-from="alarms" data-edge-to="timer" class="a-default"></path>
+<g data-edge-id="alarms-timer">
+<rect x="1362.1" y="362" width="75.8" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="1400" y="373.5" text-anchor="middle" class="t-edge t-sans">ctx.timeout</text>
+</g>
+<g id="node-yml" data-node-id="yml">
+<title>cordis.yml · 插件与行 id 都在这里声明 · runner 按行 id 操作</title>
+<rect x="60" y="90" width="280" height="80" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="116" class="t-label t-sans">cordis.yml</text>
+<text x="76" y="136" class="t-sub t-sans">插件与行 id 都在这里声明</text>
+<text x="76" y="154" class="t-tag t-mono">runner 按行 id 操作</text>
+<text x="326" y="112" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-loader" data-node-id="loader">
+<title>ctx.use() · Fiber 句柄 + 状态 · update / dispose / await</title>
+<rect x="460" y="90" width="280" height="80" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="476" y="116" class="t-label t-sans">ctx.use()</text>
+<text x="476" y="136" class="t-sub t-sans">Fiber 句柄 + 状态</text>
+<text x="476" y="154" class="t-tag t-mono">update / dispose / await</text>
+<text x="726" y="112" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-providers" data-node-id="providers">
+<title>provider-a / provider-b · 两次 provide tick：n=1 / n=2 · 换实现，消费者一行不改</title>
+<rect x="860" y="90" width="280" height="80" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="876" y="116" class="t-label t-sans">provider-a / provider-b</text>
+<text x="876" y="136" class="t-sub t-sans">两次 provide tick：n=1 / n=2</text>
+<text x="876" y="154" class="t-tag t-mono">换实现，消费者一行不改</text>
+<text x="1126" y="112" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-runner" data-node-id="runner">
+<title>runner（index.ts） · 按行 id 启用 / 禁用 / dispose · 程序化装配</title>
+<rect x="60" y="250" width="280" height="80" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="76" y="276" class="t-label t-sans">runner（index.ts）</text>
+<text x="76" y="296" class="t-sub t-sans">按行 id 启用 / 禁用 / dispose</text>
+<text x="76" y="314" class="t-tag t-mono">程序化装配</text>
+<text x="326" y="272" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="node-slow" data-node-id="slow">
+<title>slow · apply 是异步的：先 LOADING · await 之后才 ACTIVE</title>
+<rect x="460" y="250" width="280" height="80" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="476" y="276" class="t-label t-sans">slow</text>
+<text x="476" y="296" class="t-sub t-sans">apply 是异步的：先 LOADING</text>
+<text x="476" y="314" class="t-tag t-mono">await 之后才 ACTIVE</text>
+<text x="726" y="272" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-watcher" data-node-id="watcher">
+<title>watcher · inject tick：没有就 PENDING · tick.n = 1 或 2</title>
+<rect x="860" y="250" width="280" height="80" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="876" y="276" class="t-label t-sans">watcher</text>
+<text x="876" y="296" class="t-sub t-sans">inject tick：没有就 PENDING</text>
+<text x="876" y="314" class="t-tag t-mono">tick.n = 1 或 2</text>
+<text x="1126" y="272" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-timer" data-node-id="timer">
+<title>@cordisjs/timer · ctx.timeout 的来源 · timer 本身也是 effect</title>
+<rect x="1260" y="250" width="280" height="80" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="1276" y="276" class="t-label t-sans">@cordisjs/timer</text>
+<text x="1276" y="296" class="t-sub t-sans">ctx.timeout 的来源</text>
+<text x="1276" y="314" class="t-tag t-mono">timer 本身也是 effect</text>
+<text x="1526" y="272" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-broken" data-node-id="broken">
+<title>broken · apply 直接抛错 · 装配期故意失败 → FAILED</title>
+<rect x="60" y="410" width="280" height="80" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="76" y="436" class="t-label t-sans">broken</text>
+<text x="76" y="456" class="t-sub t-sans">apply 直接抛错</text>
+<text x="76" y="474" class="t-tag t-mono">装配期故意失败 → FAILED</text>
+<text x="326" y="432" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-noisy" data-node-id="noisy">
+<title>noisy · 两个 effect + 一个监听器 · 卸 B → 卸 A（逆序）</title>
+<rect x="460" y="410" width="280" height="80" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="476" y="436" class="t-label t-sans">noisy</text>
+<text x="476" y="456" class="t-sub t-sans">两个 effect + 一个监听器</text>
+<text x="476" y="474" class="t-tag t-mono">卸 B → 卸 A（逆序）</text>
+<text x="726" y="432" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-state" data-node-id="state">
+<title>state.ts · counters · order · fired 三个落点 · 跨插件共享，不用全局变量</title>
+<rect x="860" y="410" width="280" height="80" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="876" y="436" class="t-label t-sans">state.ts</text>
+<text x="876" y="456" class="t-sub t-sans">counters · order · fired 三个落点</text>
+<text x="876" y="474" class="t-tag t-mono">跨插件共享，不用全局变量</text>
+<text x="1126" y="432" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-alarms" data-node-id="alarms">
+<title>alarms · 两个 ctx.timeout 闹钟 · 30ms / 200ms</title>
+<rect x="1260" y="410" width="280" height="80" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1276" y="436" class="t-label t-sans">alarms</text>
+<text x="1276" y="456" class="t-sub t-sans">两个 ctx.timeout 闹钟</text>
+<text x="1276" y="474" class="t-tag t-mono">30ms / 200ms</text>
+<text x="1526" y="432" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="legend">
+<rect x="60" y="527" width="12" height="12" rx="3" class="c-database" stroke-width="1"></rect>
+<text x="78" y="537" class="t-legend t-sans">装配清单 / 观测记录</text>
+<rect x="193.14" y="527" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="211.14" y="537" class="t-legend t-sans">示例插件 / 框架</text>
+<rect x="304.28" y="527" width="12" height="12" rx="3" class="c-frontend" stroke-width="1"></rect>
+<text x="322.28" y="537" class="t-legend t-sans">场景驱动</text>
+<rect x="374.28" y="527" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="392.28" y="537" class="t-legend t-sans">外部包</text>
+</g>
+</svg>

@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C02 · 文件关系：Fiber 句柄 → 服务可用性 → 可逆 effect",
+    "locale": "zh-CN",
+    "output": "diagrams/fiber-code-map.html",
+    "viewBox": [1600, 560],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": { "label": "装配清单 / 观测记录" },
+        "backend": { "label": "示例插件 / 框架" },
+        "frontend": { "label": "场景驱动" },
+        "external": { "label": "外部包" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "插件与行 id 都在这里声明",
+      "tag": "runner 按行 id 操作",
+      "pos": [60, 90],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/cordis.yml" }]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "ctx.use()",
+      "sublabel": "Fiber 句柄 + 状态",
+      "tag": "update / dispose / await",
+      "pos": [460, 90],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/index.ts", "line": 20 }]
+    },
+    {
+      "id": "providers",
+      "type": "backend",
+      "label": "provider-a / provider-b",
+      "sublabel": "两次 provide tick：n=1 / n=2",
+      "tag": "换实现，消费者一行不改",
+      "pos": [860, 90],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/plugins/provider-a.ts", "line": 8 }]
+    },
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner（index.ts）",
+      "sublabel": "按行 id 启用 / 禁用 / dispose",
+      "tag": "程序化装配",
+      "pos": [60, 250],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/index.ts", "line": 31 }]
+    },
+    {
+      "id": "slow",
+      "type": "backend",
+      "label": "slow",
+      "sublabel": "apply 是异步的：先 LOADING",
+      "tag": "await 之后才 ACTIVE",
+      "pos": [460, 250],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/plugins/slow.ts", "line": 6 }]
+    },
+    {
+      "id": "watcher",
+      "type": "backend",
+      "label": "watcher",
+      "sublabel": "inject tick：没有就 PENDING",
+      "tag": "tick.n = 1 或 2",
+      "pos": [860, 250],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/plugins/watcher.ts", "line": 7 }]
+    },
+    {
+      "id": "timer",
+      "type": "external",
+      "label": "@cordisjs/timer",
+      "sublabel": "ctx.timeout 的来源",
+      "tag": "timer 本身也是 effect",
+      "pos": [1260, 250],
+      "size": [280, 80]
+    },
+    {
+      "id": "broken",
+      "type": "backend",
+      "label": "broken",
+      "sublabel": "apply 直接抛错",
+      "tag": "装配期故意失败 → FAILED",
+      "pos": [60, 410],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/plugins/broken.ts", "line": 6 }]
+    },
+    {
+      "id": "noisy",
+      "type": "backend",
+      "label": "noisy",
+      "sublabel": "两个 effect + 一个监听器",
+      "tag": "卸 B → 卸 A（逆序）",
+      "pos": [460, 410],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/plugins/noisy.ts", "line": 8 }]
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "state.ts",
+      "sublabel": "counters · order · fired 三个落点",
+      "tag": "跨插件共享，不用全局变量",
+      "pos": [860, 410],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/state.ts", "line": 5 }]
+    },
+    {
+      "id": "alarms",
+      "type": "backend",
+      "label": "alarms",
+      "sublabel": "两个 ctx.timeout 闹钟",
+      "tag": "30ms / 200ms",
+      "pos": [1260, 410],
+      "size": [280, 80],
+      "sources": [{ "path": "examples/C02-cordis-fiber-demo/src/plugins/alarms.ts", "line": 7 }]
+    }
+  ],
+  "connections": [
+    { "id": "yml-loader", "from": "yml", "to": "loader", "label": "插件模块", "fromSide": "right", "toSide": "left" },
+    { "id": "runner-loader", "from": "runner", "to": "loader", "label": "ctx.use()", "fromSide": "top", "toSide": "left" },
+    { "id": "loader-slow", "from": "loader", "to": "slow", "label": "建 Fiber", "fromSide": "bottom", "toSide": "top" },
+    { "id": "runner-broken", "from": "runner", "to": "broken", "label": "启用看 FAILED", "fromSide": "bottom", "toSide": "top" },
+    { "id": "providers-watcher", "from": "providers", "to": "watcher", "label": "provide tick", "fromSide": "bottom", "toSide": "top" },
+    { "id": "watcher-state", "from": "watcher", "to": "state", "label": "counters", "fromSide": "bottom", "toSide": "top" },
+    { "id": "noisy-state", "from": "noisy", "to": "state", "label": "order.push", "fromSide": "right", "toSide": "left" },
+    { "id": "alarms-state", "from": "alarms", "to": "state", "label": "fired.push", "fromSide": "left", "toSide": "right" },
+    { "id": "alarms-timer", "from": "alarms", "to": "timer", "label": "ctx.timeout", "fromSide": "top", "toSide": "bottom" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "六态与等待",
+      "items": [
+        "PENDING → LOADING → ACTIVE → UNLOADING → DISPOSED：状态跟着 fiber 走，不跟启动顺序走",
+        "slow 的 apply 是异步的：启用后先落 LOADING，await 之后才 ACTIVE；runner 用有界轮询等状态到位，不定长 sleep",
+        "依赖的服务缺席时 watcher 停在 PENDING：provider-a 上线就激活，provider-a 卸载就回到 PENDING——是等待，不是销毁",
+        "provider-b 上线后 watcher 再次激活：服务换实现，consumer 一行没改（图里把两个 provider 合成一个盒子）"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "可逆与失败",
+      "items": [
+        "effect 的清理按注册逆序执行：noisy 装 A → 装 B → 卸 B → 卸 A",
+        "ctx.on 装的监听器随 fiber 一起消失：noisy dispose 之后再 emit lab/ping 什么也不会发生",
+        "timer 也是 effect：alarms 卸载后，未触发的 200ms 闹钟不会再响",
+        "apply 抛错 → FAILED，FAILED 的 fiber 仍然可以 dispose"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "先看左列：清单 → loader 的ctx.use() → runner 操作；再看中列：provider 提供 tick、watcher 等它、state 记结果",
+        "state.ts 是 runner 与三个插件共享的观测记录：watcher 写 counters、noisy 写 order、alarms 写 fired",
+        "fiber-states 那张图讲六态状态机；这张图讲谁提供谁、谁被谁驱动"
+      ]
+    }
+  ]
+}

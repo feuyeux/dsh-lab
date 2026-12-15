@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D19 · 配置命名空间：身份是 profile entry id，不是一个包",
+    "output": "settings-namespace.svg",
+    "viewBox": [
+      1520,
+      480
+    ],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单 / 配置行"
+        },
+        "backend": {
+          "label": "namespace 与能力"
+        },
+        "external": {
+          "label": "对照行（非 namespace）"
+        },
+        "frontend": {
+          "label": "写入面"
+        }
+      }
+    },
+    "notes": [
+      "namespace 的身份是 profile entry id——一条配置行，不是包也不是文件。",
+      "plain 行不构成 namespace：对照说明差别只在「那一行是不是 entry」。"
+    ]
+  },
+  "components": [
+    {
+      "id": "boot",
+      "type": "database",
+      "label": "boot() 装配",
+      "sublabel": "cordis.patch.yml 的行",
+      "tag": "装的是配置行",
+      "pos": [
+        60,
+        110
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "entry",
+      "type": "frontend",
+      "label": "profile entry id",
+      "sublabel": "namespace 的身份",
+      "tag": "meter#1 · greeter#1",
+      "pos": [
+        430,
+        110
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "namespace",
+      "type": "backend",
+      "label": "namespace",
+      "sublabel": "按 entry id 命名空间化",
+      "tag": "settings 表的一行",
+      "pos": [
+        800,
+        110
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "secret",
+      "type": "backend",
+      "label": "读取面：secret 脱敏",
+      "sublabel": "读出来是掩码",
+      "tag": "不回显明文",
+      "pos": [
+        80,
+        300
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "write",
+      "type": "backend",
+      "label": "写入面：三道闸",
+      "sublabel": "schema 校验 · volatile 热重载 · revision 拒陈旧",
+      "tag": "不合规直接拒 · 改完即生效",
+      "pos": [
+        770,
+        300
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "plain",
+      "type": "external",
+      "label": "plain 行（对照）",
+      "sublabel": "不是 entry，不成 namespace",
+      "tag": "差别只在「是不是 entry」",
+      "pos": [
+        1180,
+        300
+      ],
+      "size": [
+        280,
+        86
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e-boot-entry",
+      "from": "boot",
+      "to": "entry",
+      "label": "每行一个 id"
+    },
+    {
+      "id": "e-entry-namespace",
+      "from": "entry",
+      "to": "namespace",
+      "label": "命名空间化"
+    },
+    {
+      "id": "e-namespace-write",
+      "from": "namespace",
+      "to": "write",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "写入面"
+    },
+    {
+      "id": "e-namespace-secret",
+      "from": "namespace",
+      "to": "secret",
+      "label": "读取面",
+      "fromSide": "left",
+      "toSide": "top"
+    },
+    {
+      "id": "e-namespace-plain",
+      "from": "namespace",
+      "to": "plain",
+      "label": "对照"
+    }
+  ]
+}

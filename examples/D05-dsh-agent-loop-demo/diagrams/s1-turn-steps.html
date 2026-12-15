@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S1 · 一个脚本化 turn 的运行原理：边界事件全部落在会话日志</title>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+html, body { margin: 0; padding: 0; background: #f8fafc; color: #0f172a; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+h1 { font-size: 18px; margin: 0; }
+button { border: 1px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+button:hover { border-color: #94a3b8; }
+.card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: auto; }
+.card svg { display: block; width: 100%; height: auto; }
+.notes { margin: 20px 0 0; padding-left: 20px; color: #475569; font-size: 13px; line-height: 1.7; }
+[data-theme="dark"] body, body[data-theme="dark"] { background: #0f172a; color: #e2e8f0; }
+body[data-theme="dark"] .card { background: #111827; border-color: #334155; }
+body[data-theme="dark"] h1 { color: #e2e8f0; }
+</style>
+</head>
+<body data-node-ui="1">
+<div class="wrap">
+<div class="toolbar">
+<h1>S1 · 一个脚本化 turn 的运行原理：边界事件全部落在会话日志</h1>
+<button id="toggle" type="button">切换明暗</button>
+</div>
+<div class="card">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 920" width="1000" height="920" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1000" height="920" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">S1 · 一个脚本化 turn 的运行原理：边界事件全部落在会话日志</text>
+<path d="M 220 180 L 220 240" marker-end="url(#arrowhead)" data-edge-id="e-wake" data-edge-from="followup" data-edge-to="turn-start" class="a-default"></path>
+<g data-edge-id="e-wake">
+<rect x="204" y="202" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="220" y="213.5" text-anchor="middle" class="t-edge t-sans">唤醒</text>
+</g>
+<path d="M 400 290 L 560 290" marker-end="url(#arrowhead)" data-edge-id="e-observe" data-edge-from="turn-start" data-edge-to="observer" class="a-default"></path>
+<g data-edge-id="e-observe">
+<rect x="449" y="282" width="62" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="480" y="293.5" text-anchor="middle" class="t-edge t-sans">边界与计数</text>
+</g>
+<path d="M 220 340 L 220 400" marker-end="url(#arrowhead)" data-edge-id="e-step1" data-edge-from="turn-start" data-edge-to="step1" class="a-default"></path>
+<g data-edge-id="e-step1">
+<rect x="204" y="362" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="220" y="373.5" text-anchor="middle" class="t-edge t-sans">推进</text>
+</g>
+<path d="M 400 455 L 560 455" marker-end="url(#arrowhead)" data-edge-id="e-req1" data-edge-from="step1" data-edge-to="script1" class="a-default"></path>
+<g data-edge-id="e-req1">
+<rect x="454" y="447" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="480" y="458.5" text-anchor="middle" class="t-edge t-sans">模型请求</text>
+</g>
+<path d="M 220 510 L 220 570" marker-end="url(#arrowhead)" data-edge-id="e-step2" data-edge-from="step1" data-edge-to="step2" class="a-default"></path>
+<g data-edge-id="e-step2">
+<rect x="184" y="532" width="72" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="220" y="543.5" text-anchor="middle" class="t-edge t-sans">工具结果回填</text>
+</g>
+<path d="M 400 625 L 560 625" marker-end="url(#arrowhead)" data-edge-id="e-req2" data-edge-from="step2" data-edge-to="script2" class="a-default"></path>
+<g data-edge-id="e-req2">
+<rect x="454" y="617" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="480" y="628.5" text-anchor="middle" class="t-edge t-sans">模型请求</text>
+</g>
+<path d="M 220 680 L 220 740" marker-end="url(#arrowhead)" data-edge-id="e-end" data-edge-from="step2" data-edge-to="turn-end" class="a-default"></path>
+<g data-edge-id="e-end">
+<rect x="204" y="702" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="220" y="713.5" text-anchor="middle" class="t-edge t-sans">收尾</text>
+</g>
+<g id="node-followup" data-node-id="followup">
+<title>agent.followup(msg) · send(next-turn, true)：入队并唤醒 · src/index.ts:72</title>
+<rect x="40" y="80" width="360" height="100" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="56" y="106" class="t-label t-sans">agent.followup(msg)</text>
+<text x="56" y="126" class="t-sub t-sans">send(next-turn, true)：入队并唤醒</text>
+<text x="56" y="144" class="t-tag t-mono">src/index.ts:72</text>
+<text x="386" y="102" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="node-turn-start" data-node-id="turn-start">
+<title>driver 唤醒，开 turn · turn/start 先落会话日志 · core/agent-loop/src/agent.ts:360-407</title>
+<rect x="40" y="240" width="360" height="100" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="56" y="266" class="t-label t-sans">driver 唤醒，开 turn</text>
+<text x="56" y="286" class="t-sub t-sans">turn/start 先落会话日志</text>
+<text x="56" y="304" class="t-tag t-mono">core/agent-loop/src/agent.ts:360-407</text>
+<text x="386" y="262" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-observer" data-node-id="observer">
+<title>session/event 观察者 · 收 6 个边界事件并计数 · tool/call × 1 · assistant/message × 2</title>
+<rect x="560" y="240" width="380" height="100" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="576" y="266" class="t-label t-sans">session/event 观察者</text>
+<text x="576" y="286" class="t-sub t-sans">收 6 个边界事件并计数</text>
+<text x="576" y="304" class="t-tag t-mono">tool/call × 1 · assistant/message × 2</text>
+<text x="926" y="262" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-step1" data-node-id="step1">
+<title>step 1：工具步 · step/start → 请求 → 执行工具批 → step/end · word_count 真被执行 · tool/call × 1</title>
+<rect x="40" y="400" width="360" height="110" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="56" y="426" class="t-label t-sans">step 1：工具步</text>
+<text x="56" y="446" class="t-sub t-sans">step/start → 请求 → 执行工具批 → step/end</text>
+<text x="56" y="464" class="t-tag t-mono">word_count 真被执行 · tool/call × 1</text>
+<text x="386" y="422" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-script1" data-node-id="script1">
+<title>脚本化 s1 路由 · 第 1 步 · 产出 word_count 工具调用 · finish: tool-calls</title>
+<rect x="560" y="400" width="380" height="110" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="576" y="426" class="t-label t-sans">脚本化 s1 路由 · 第 1 步</text>
+<text x="576" y="446" class="t-sub t-sans">产出 word_count 工具调用</text>
+<text x="576" y="464" class="t-tag t-mono">finish: tool-calls</text>
+<text x="926" y="422" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-step2" data-node-id="step2">
+<title>step 2：回答步 · 再请求 → 最终文本 → step/end · assistant/message × 2（两步各一条）</title>
+<rect x="40" y="570" width="360" height="110" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="56" y="596" class="t-label t-sans">step 2：回答步</text>
+<text x="56" y="616" class="t-sub t-sans">再请求 → 最终文本 → step/end</text>
+<text x="56" y="634" class="t-tag t-mono">assistant/message × 2（两步各一条）</text>
+<text x="386" y="592" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-script2" data-node-id="script2">
+<title>脚本化 s1 路由 · 第 2 步 · 给最终文本回答 · finish: stop</title>
+<rect x="560" y="570" width="380" height="110" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="576" y="596" class="t-label t-sans">脚本化 s1 路由 · 第 2 步</text>
+<text x="576" y="616" class="t-sub t-sans">给最终文本回答</text>
+<text x="576" y="634" class="t-tag t-mono">finish: stop</text>
+<text x="926" y="592" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-turn-end" data-node-id="turn-end">
+<title>turn/end：completed · 循环停止，agent 回到 idle · 边界：turn/start → 2×step → turn/end</title>
+<rect x="40" y="740" width="360" height="100" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="56" y="766" class="t-label t-sans">turn/end：completed</text>
+<text x="56" y="786" class="t-sub t-sans">循环停止，agent 回到 idle</text>
+<text x="56" y="804" class="t-tag t-mono">边界：turn/start → 2×step → turn/end</text>
+<text x="386" y="762" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="legend">
+<rect x="60" y="877" width="12" height="12" rx="3" class="c-frontend" stroke-width="1"></rect>
+<text x="78" y="887" class="t-legend t-sans">宿主驱动</text>
+<rect x="130" y="877" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="148" y="887" class="t-legend t-sans">dsh-agent-loop 推进</text>
+<rect x="273.7" y="877" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="291.7" y="887" class="t-legend t-sans">脚本化适配器（模型缝）</text>
+<rect x="420.7" y="877" width="12" height="12" rx="3" class="c-messagebus" stroke-width="1"></rect>
+<text x="438.7" y="887" class="t-legend t-sans">事件观察</text>
+</g>
+</svg>
+</div>
+<ul class="notes">
+<li>宿主只做两件事：followup 塞消息、session/event 收边界——推进归 driver</li>
+<li>实测边界：turn/start → step/start → step/end → step/start → step/end → turn/end</li>
+<li>tool/call × 1 是脚本第 1 步的 word_count 调用真被执行；assistant/message × 2 是两步各一条</li>
+<li>baselineSteps = 2 由本场景实测传出，S2 拿它做对照，不写死数字</li>
+</ul>
+</div>
+<script>
+document.getElementById('toggle').addEventListener('click', function () {
+  var body = document.body
+  body.dataset.theme = body.dataset.theme === 'dark' ? '' : 'dark'
+})
+</script>
+</body>
+</html>

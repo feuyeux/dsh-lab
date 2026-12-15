@@ -1,0 +1,49 @@
+[1/5] plan-mode —— /plan 命令、plan:policy 提示段、exit_plan_mode 审批
+  plan:policy 提示段   请求里出现 「You are in plan mode」
+  开计划模式前          提示段 否 · 工具表含 exit_plan_mode 否
+  /plan                「Plan mode on. Use /plan off to leave.」
+  plan 投影（进入后）   {"active":true,"pending":false}
+  开计划模式后          提示段 是 · 工具表含 exit_plan_mode 是
+  审批提问 id          plan-review
+  exit_plan_mode 结果  「Plan approved — plan mode exited; carry out the plan starting with your next step.」
+  plan/mode 事件        active:true → active:false
+  批准后那一步          提示段 是（退出后不再进请求）
+  plan 投影（批准后）   {"active":false,"pending":false}
+  /plan off（已退出）   「Plan mode is already inactive.」
+
+[2/5] message-feedback —— put / list / 版本冲突 / note 上限 / delete
+  目标助手消息          assistant/message.id（会话日志里派生，length=36）
+  put                  ok · rating=positive · note=30 字节
+  list                 1 条 · rating=positive
+  再 put（换 rating）   rating=negative · createdAt 保留 是 · version 换新 是
+  旧版本再 put          version-conflict
+  空白 note            note-blank
+  超长 note（5000 字节） note-too-large（maxBytes=4096）
+  不存在的 messageId    target-not-found
+  不存在的 sessionId    session-not-found
+  delete               absent=是 · 删除后 list=0 条
+  会话日志              feedback/message-put / feedback/message-put / feedback/message-delete
+  模型可见历史            不含 feedback/*（log-only）
+  agent 释放后再读     session-not-found（message-feedback 只服务 live 会话）
+
+[3/5] session-turn-outline —— turnOutline 投影（整段日志折叠）
+  turn 数               2
+  turn 1                prompt=「第一条人类消息：这里是什么工程？」 response=「脚本化回答：第一条已收到。」
+  turn 2                prompt=「第二条：再看一眼模块结构。」 response=「脚本化回答：第二条也收到。」
+  按 turn 递增          是（seq 是跳转用的装载锚点）
+
+[4/5] session-projection-cache —— 持久化行、缓存读面、cold 读
+  域文档                storages/session_projcache/sessions/<session>.json 存在 是
+  turn 1 后缓存行       turnOutline 1 条（只折到 turn 1）
+  turn 2 后缓存行       turnOutline 2 条
+  缓存读面的键          30 个（approvalState / compactionAnsweredRoute / contextBreakdown / contextPressure / goal / goalToolTurn …）
+  cold 读 == live 读    turnOutline 是 · title 是
+  同 id 不同生命周期     缓存拒绝 是（id 是槽位，不是生命周期）
+
+[5/5] session-title-first-prompt-llm —— refresh() → 模型调用 → session/title
+  标题                  「脚本化标题：五包场景」
+  source                provider / session-title-first-prompt-llm
+  模型路由              scenario-scripted/scenario-main
+  title-llm-request     有 · maxTokens=4096 · system 带标题指令 是
+
+SCENARIOS_OK packages=5

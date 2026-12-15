@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D14 · 自写安全护栏：pre-execute 缝上的四种决定",
+    "locale": "zh-CN",
+    "output": "diagrams/guardrail-decisions.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": {
+          "label": "dsh / cordis 运行期动作"
+        },
+        "database": {
+          "label": "装配与探针"
+        },
+        "external": {
+          "label": "拒绝出口"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "cordis.yml + cordis.patch.yml",
+      "tag": "src/index.ts:43",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/index.ts",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "guardrail",
+      "type": "backend",
+      "label": "safety-guardrail",
+      "sublabel": "tools/pre-execute 监听",
+      "tag": "decide(exec, config)",
+      "pos": [
+        370,
+        40
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/plugins/safety-guardrail/index.ts",
+          "line": 136
+        }
+      ]
+    },
+    {
+      "id": "allow",
+      "type": "backend",
+      "label": "allow",
+      "sublabel": "next() 继续",
+      "tag": "先打脱敏预览",
+      "pos": [
+        370,
+        190
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/plugins/safety-guardrail/index.ts",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "id": "redact",
+      "type": "backend",
+      "label": "脱敏预览日志",
+      "sublabel": "[REDACTED] · 不落明文密钥",
+      "tag": "日志先于函数体",
+      "pos": [
+        370,
+        340
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/plugins/safety-guardrail/index.ts",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "backend",
+      "label": "ctx.tools.guard()",
+      "sublabel": "官方单调守卫",
+      "tag": "只能拒绝，不能放行",
+      "pos": [
+        370,
+        490
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/index.ts",
+          "line": 150
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "type": "backend",
+      "label": "工具函数体",
+      "sublabel": "bodyOrder 记录执行事实",
+      "tag": "被拒的工具不在其中",
+      "pos": [
+        370,
+        640
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/plugins/probe-tools.ts",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "id": "deny",
+      "type": "backend",
+      "label": "deny",
+      "sublabel": "名单 + 命令模式",
+      "tag": "先留痕再拦截",
+      "pos": [
+        700,
+        190
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/plugins/safety-guardrail/index.ts",
+          "line": 118
+        }
+      ]
+    },
+    {
+      "id": "blocked",
+      "type": "external",
+      "label": "函数体不执行",
+      "sublabel": "拦截即终止传递",
+      "tag": "bodyOrder 无记录",
+      "pos": [
+        700,
+        340
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/index.ts",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "type": "backend",
+      "label": "ask",
+      "sublabel": "转 approval 缝",
+      "tag": "APPROVAL_REJECTED",
+      "pos": [
+        1030,
+        190
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/plugins/safety-guardrail/index.ts",
+          "line": 127
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "type": "backend",
+      "label": "approval/request",
+      "sublabel": "回答器给决定",
+      "tag": "无回答器 → unavailable",
+      "pos": [
+        1030,
+        340
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/index.ts",
+          "line": 111
+        }
+      ]
+    },
+    {
+      "id": "rejected",
+      "type": "external",
+      "label": "APPROVAL_REJECTED",
+      "sublabel": "拒绝与无回答器",
+      "tag": "fail-closed",
+      "pos": [
+        1030,
+        490
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/index.ts",
+          "line": 122
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "type": "backend",
+      "label": "cancel",
+      "sublabel": "规范取消",
+      "tag": "ABORTED_BEFORE_DISPATCH",
+      "pos": [
+        1360,
+        190
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/plugins/safety-guardrail/index.ts",
+          "line": 116
+        }
+      ]
+    },
+    {
+      "id": "aborted",
+      "type": "external",
+      "label": "ABORTED_BEFORE_DISPATCH",
+      "sublabel": "不呈现策略拒绝",
+      "tag": "规范取消结果",
+      "pos": [
+        1360,
+        340
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D14-dsh-guardrail-demo/src/index.ts",
+          "line": 141
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "boot-guardrail",
+      "from": "boot",
+      "to": "guardrail",
+      "label": "装树",
+      "route": "straight"
+    },
+    {
+      "id": "fan-allow",
+      "from": "guardrail",
+      "to": "allow"
+    },
+    {
+      "id": "fan-deny",
+      "from": "guardrail",
+      "to": "deny"
+    },
+    {
+      "id": "fan-ask",
+      "from": "guardrail",
+      "to": "ask"
+    },
+    {
+      "id": "fan-cancel",
+      "from": "guardrail",
+      "to": "cancel"
+    },
+    {
+      "id": "allow-redact",
+      "from": "allow",
+      "to": "redact",
+      "route": "straight"
+    },
+    {
+      "id": "redact-guard",
+      "from": "redact",
+      "to": "guard",
+      "route": "straight"
+    },
+    {
+      "id": "guard-body",
+      "from": "guard",
+      "to": "body",
+      "route": "straight"
+    },
+    {
+      "id": "deny-blocked",
+      "from": "deny",
+      "to": "blocked",
+      "route": "straight"
+    },
+    {
+      "id": "ask-approval",
+      "from": "ask",
+      "to": "approval",
+      "route": "straight"
+    },
+    {
+      "id": "approval-rejected",
+      "from": "approval",
+      "to": "rejected",
+      "route": "straight"
+    },
+    {
+      "id": "cancel-aborted",
+      "from": "cancel",
+      "to": "aborted",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "护栏是清单里的一行插件",
+      "items": [
+        "safety-guardrail 是 cordis.patch.yml 里的一行本地插件，inject tools，只为 tools/pre-execute 这条 waterfall 挂一个监听",
+        "策略全部来自 config：denyTools / denyCommandPatterns / askTools / cancelTools——改规则不改代码，摘插件不改管线",
+        "决定顺序即优先级：cancel > deny（名单）> deny（命令模式）> ask > allow",
+        "任何非 allow 的决定都先留痕再返回：这是「谁在什么时候被哪条规则拦下」的唯一证据"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "allow 路径：观测先于执行",
+      "items": [
+        "allow 时先打一行脱敏预览，再 next() 交给下一个监听——工具函数体开始时护栏日志已经写完",
+        "脱敏只替换命中键的值，键名保留；maxTokens 不会被 token 规则误伤",
+        "官方 ctx.tools.guard() 在每个 pre-execute 监听之后才求值，且只有拒绝没有放行：摘掉它同一调用即恢复",
+        "S5 对照：护栏 allow 的 demo_guarded 仍被官方 guard 单调拒绝"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "三种拒绝语义互不相同",
+      "items": [
+        "deny：留痕后带理由拒绝，函数体绝不执行",
+        "ask：管线自动走 approval/request 缝；批准 allowed-once 照常执行，拒绝带 APPROVAL_REJECTED",
+        "无回答器与无 agent 都降级 APPROVAL_UNAVAILABLE——fail-closed，不是默许",
+        "cancel：走规范取消结果 ABORTED_BEFORE_DISPATCH，不呈现成策略拒绝"
+      ]
+    }
+  ]
+}

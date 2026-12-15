@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C08 · 场景④ 子文件被删掉：降级 → 留内存 → 文件回来归并（file wins）",
+    "locale": "zh-CN",
+    "viewBox": [1260, 620],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": { "label": "磁盘文件" },
+        "backend": { "label": "树 / 插件" },
+        "cloud": { "label": "journal / 归并" },
+        "external": { "label": "外部动作" }
+      }
+    },
+    "notes": [
+      "四段降级路径：不自动重读 → 读失败降级 → 写不出去留内存 → 回来后三路归并。",
+      "两行实验对象：email 是冲突键（内存改 from-memory、外部改 from-file），digest 是无冲突键（仅内存改 after-delete）。"
+    ]
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "s1",
+      "type": "database",
+      "label": "第 1 步 初始态：文件在、树正常",
+      "sublabel": "profiles/base.yml 在磁盘上，树里各行由它加载而来",
+      "tag": "email.channel = smtp · digest.channel = daily",
+      "pos": [40, 90],
+      "size": [560, 110]
+    },
+    {
+      "id": "s2",
+      "type": "backend",
+      "label": "第 2 步 rm 子文件 + refresh()：降级不抛错",
+      "sublabel": "读失败降为日志；树保留上一次状态，插件照常在跑",
+      "tag": "welcome 是 ACTIVE · 没开 watch，unlink 不触发重读",
+      "pos": [40, 240],
+      "size": [560, 110]
+    },
+    {
+      "id": "s3",
+      "type": "cloud",
+      "label": "第 3 步 update 两行：写不出去，留内存",
+      "sublabel": "改动进内存写回队列（journal），不会凭空重建文件",
+      "tag": "树里 email = from-memory · digest = after-delete",
+      "pos": [40, 390],
+      "size": [560, 110]
+    },
+    {
+      "id": "s4",
+      "type": "external",
+      "label": "第 4 步 外部把文件放回来",
+      "sublabel": "别人改过 email.channel = from-file，没碰 digest",
+      "tag": "writeFile(paths.base, externalFile)",
+      "pos": [640, 390],
+      "size": [560, 110]
+    },
+    {
+      "id": "s5",
+      "type": "cloud",
+      "label": "第 5 步 refresh()：三路归并",
+      "sublabel": "外部改过的键跟文件；没被外部碰过的改动补写回",
+      "tag": "冲突 file wins · 无冲突补写回文件",
+      "pos": [640, 240],
+      "size": [560, 110]
+    },
+    {
+      "id": "s6",
+      "type": "database",
+      "label": "第 6 步 终态：文件与树一致",
+      "sublabel": "email 按 from-file 重启，digest 的改动补写回磁盘",
+      "tag": "email = from-file（from-memory 丢弃）· digest = after-delete",
+      "pos": [640, 90],
+      "size": [560, 110]
+    }
+  ],
+  "connections": [
+    { "id": "s1-s2", "from": "s1", "to": "s2", "fromSide": "bottom", "toSide": "top" },
+    { "id": "s2-s3", "from": "s2", "to": "s3", "fromSide": "bottom", "toSide": "top" },
+    { "id": "s3-s4", "from": "s3", "to": "s4", "fromSide": "right", "toSide": "left" },
+    { "id": "s4-s5", "from": "s4", "to": "s5", "fromSide": "top", "toSide": "bottom" },
+    { "id": "s5-s6", "from": "s5", "to": "s6", "fromSide": "top", "toSide": "bottom" }
+  ]
+}

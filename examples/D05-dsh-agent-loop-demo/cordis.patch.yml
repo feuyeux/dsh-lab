@@ -1,0 +1,50 @@
+# Agent 循环的最小树：与 dsh-tool-pipeline-demo 相同的九行——
+# 循环干预需要真实的 agent 与 driver，而 agents.create() 需要
+# agent-loop 注册的 factory（否则报 no agent factory registered）。
+# 模型侧不挂任何真实 provider：脚本化 LlmAdapter 与 word-count 工具
+# 都是自写插件，声明在下方两行，全程在位。
+# 依赖链：systemPrompt → tools → tool-registry-native；
+#         sessionProjections → agent；
+#         agents + sessions + llm + tools + systemPrompt + sessionProjections → agent-loop。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    # 配置态 agent 保持空表：本示例的 agent 全部由运行时 agents.create() 创建。
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    # agent-loop 是 required 行：挂了就必须激活。它注册 AgentFactory，
+    # 没有它 agents.create() 直接抛 no agent factory registered。
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # 自写插件也走声明式：工具与脚本化适配器全程在位，随整树 dispose 回收。
+    - id: word-count
+      name: ./src/plugins/word-count.ts
+
+    - id: scripted-adapter
+      name: ./src/plugins/scripted-adapter.ts

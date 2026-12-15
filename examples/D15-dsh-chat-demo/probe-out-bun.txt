@@ -1,0 +1,15 @@
+# 实测证据：2026-11-19 重测通过（npm run verify，63 项全 ✓），@deepseek-ai/* 0.3.0-rc.2，Bun 1.4.4
+
+npm notice run info:bun
+npm notice run node runtime/run.mjs --runtime bun src/cli/bin.ts info
+
+dsh-chat-demo 装配概况
+  工程      D:\coding\creative\hello-olleh\dsh-lab\examples\dsh-chat-demo
+  harness   D:\coding\creative\hello-olleh\dsh-lab\examples\dsh-chat-demo\.dsh-home
+  路由      anthropic-compat, deepseek-official
+  服务      19/19 必检在场
+  工具      27
+  命令      /compact, /feedback, /goal, /permission, /plan
+  护栏      pre-execute 日志（开启）
+
+BOOT_PROBE {"missing":[],"tools":27}

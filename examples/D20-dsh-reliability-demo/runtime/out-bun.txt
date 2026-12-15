@@ -1,0 +1,42 @@
+runtime = <runtime>
+装配完成：providers=lab-relay
+
+=== S1 llm-retry：2 次可重试失败 + 1 次成功 ===
+失败码序列：RATE_LIMIT → TIMEOUT
+llm/retry × 2，退避：5ms → 10ms
+llm/retry-started × 2
+最终回答：第 3 次尝试成功：前两次瞬时故障已被重试策略吸收。
+turn/end = completed
+
+=== S1b llm-retry：HTTP_400（不可重试）===
+llm/retry × 0
+turn/end = error
+
+=== S2 tool-call-timeout-policy：超时取消工具调用 ===
+工具收到 abort：true（声明预算 60ms）
+tool/result 错误码：TOOL_TIMEOUT
+模型可见结果：Error: tool call timed out after 60ms
+step 数：2，turn/end = completed
+最终回答：工具超时已被策略替换为 TOOL_TIMEOUT，本 step 正常收尾。
+
+=== S3a compaction-tool-result-pruner：只裁 tool-result ===
+token：672 → 202（-470）
+surface 条目：5 → 5；其它节点未动：true
+被裁的条目：1 条，单条 tool-result 字符 2079 → 199（head+marker+tail）
+compaction/prune × 1
+
+=== S3b compaction-image-offload：外置最旧的图片 ===
+token：3425 → 247（-3178）
+被外置的 user 消息自身：3323 → 131 token
+image/offload：1 个节点 / 2 个图片出现位置
+surface 条目：2 → 3（只多一条 assistant 消息）
+
+=== S3c compaction-basic：摘要替换一段历史 ===
+token：671 → 305（-366）
+surface 条目：5 → 3（阴影 3 条）
+compaction/start=1 summary=1 end=1
+checkpoint 源：true；摘要首行：## Primary Request and Intent
+
+工具现场：hang_tool 调用 1 次
+
+RELIABILITY_OK

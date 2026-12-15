@@ -1,0 +1,24 @@
+# 第一层 patch：本示例的最小服务树。
+# 依赖链：tools 注入 systemPrompt（ToolsService.static inject），
+# tool-registry-native 注入 tools；hello 注入 labMark（由宿主 prepare 提供）。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    # 工具注册表依赖 tools，而 tools → systemPrompt → sessionProjections 这条链
+    # 不在本示例的最小树里；禁用这一行，让 required 行按「缺席」处理，boot() 照常完成。
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+      disabled: true
+
+    # 本地插件：相对 name 锚定到本 patch 文件所在目录。
+    - id: hello
+      name: './src/plugins/hello.ts'
+      config:
+        tag: base

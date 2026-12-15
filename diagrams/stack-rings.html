@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsh-lab · 三层结构：可替换的示例 → 官方能力包 → 运行时内核</title>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+html, body { margin: 0; padding: 0; background: #f8fafc; color: #0f172a; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+h1 { font-size: 18px; margin: 0; }
+button { border: 1px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+button:hover { border-color: #94a3b8; }
+.card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: auto; }
+.card svg { display: block; width: 100%; height: auto; }
+.notes { margin: 20px 0 0; padding-left: 20px; color: #475569; font-size: 13px; line-height: 1.7; }
+[data-theme="dark"] body, body[data-theme="dark"] { background: #0f172a; color: #e2e8f0; }
+body[data-theme="dark"] .card { background: #111827; border-color: #334155; }
+body[data-theme="dark"] h1 { color: #e2e8f0; }
+</style>
+</head>
+<body data-node-ui="1">
+<div class="wrap">
+<div class="toolbar">
+<h1>dsh-lab · 三层结构：可替换的示例 → 官方能力包 → 运行时内核</h1>
+<button id="toggle" type="button">切换明暗</button>
+</div>
+<div class="card">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1560 880" width="1560" height="880" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1560" height="880" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">dsh-lab · 三层结构：可替换的示例 → 官方能力包 → 运行时内核</text>
+<g class="frame" data-frame-id="f-lab">
+<rect x="60" y="96" width="1440" height="700" rx="14" class="c-frame-root"></rect>
+<text x="76" y="120" class="t-frame t-sans">dsh-lab · 可替换的一层：29 个独立示例 + 自写插件（各自一份装配清单）</text>
+</g>
+<g class="frame" data-frame-id="f-dsh">
+<rect x="108" y="248" width="1344" height="430" rx="14" class="c-frame-subtree"></rect>
+<text x="124" y="272" class="t-frame t-sans">dsh · 官方能力包：每一行都是可挂载 / 卸载的 cordis 插件</text>
+</g>
+<g class="frame" data-frame-id="f-cordis">
+<rect x="156" y="468" width="1248" height="200" rx="14" class="c-frame-fiber"></rect>
+<text x="172" y="492" class="t-frame t-sans">cordis · 运行时内核：不理解 agent，只负责插件树</text>
+</g>
+<text x="80" y="706" class="t-anno t-sans">读法：从外向内 = 可替换的示例与自写插件 → 官方能力包 → 稳定的运行时语义。</text>
+<text x="80" y="730" class="t-anno-cap t-sans">插件不分官方与自写：都经装配清单挂成 cordis 插件，卸载时 effect 自动回收。</text>
+<text x="80" y="754" class="t-anno-cap t-sans">cordis 示例 pin 上游 4.0.0-rc.14 · dsh 示例用 fork @deepseek-ai/cordis 4.1.0 · dsh 0.2.2-rc.5</text>
+<text x="80" y="778" class="t-anno-cap t-sans">inject 满足才 apply · effect 可逆，dispose 即回收</text>
+<g id="node-lab-examples" data-node-id="lab-examples">
+<title>29 个独立示例 · cordis 系 9 · dsh 系 20 · 一文一工程</title>
+<rect x="80" y="140" width="268" height="84" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="96" y="166" class="t-label t-sans">29 个独立示例</text>
+<text x="96" y="186" class="t-sub t-sans">cordis 系 9 · dsh 系 20</text>
+<text x="96" y="204" class="t-tag t-mono">一文一工程</text>
+</g>
+<g id="node-lab-plugins" data-node-id="lab-plugins">
+<title>自写插件 · anthropic-compat（llm 缝） · safety-guardrail（tools 缝）</title>
+<rect x="366" y="140" width="268" height="84" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="382" y="166" class="t-label t-sans">自写插件</text>
+<text x="382" y="186" class="t-sub t-sans">anthropic-compat（llm 缝）</text>
+<text x="382" y="204" class="t-tag t-mono">safety-guardrail（tools 缝）</text>
+</g>
+<g id="node-lab-tools" data-node-id="lab-tools">
+<title>示例工具插件 · word_count / scripted-adapter · 教学用的最小角色</title>
+<rect x="652" y="140" width="268" height="84" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="668" y="166" class="t-label t-sans">示例工具插件</text>
+<text x="668" y="186" class="t-sub t-sans">word_count / scripted-adapter</text>
+<text x="668" y="204" class="t-tag t-mono">教学用的最小角色</text>
+</g>
+<g id="node-lab-chat" data-node-id="lab-chat">
+<title>chat-demo 的 89 行清单 · 87 官方 + 2 自写 · 装配体量的上限样本</title>
+<rect x="938" y="140" width="268" height="84" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="954" y="166" class="t-label t-sans">chat-demo 的 89 行清单</text>
+<text x="954" y="186" class="t-sub t-sans">87 官方 + 2 自写</text>
+<text x="954" y="204" class="t-tag t-mono">装配体量的上限样本</text>
+</g>
+<g id="node-lab-runtime" data-node-id="lab-runtime">
+<title>runtime/ 工具链 · Node + Bun，根层零依赖 · 采集 / 校验 / 渲染</title>
+<rect x="1224" y="140" width="268" height="84" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="1240" y="166" class="t-label t-sans">runtime/ 工具链</text>
+<text x="1240" y="186" class="t-sub t-sans">Node + Bun，根层零依赖</text>
+<text x="1240" y="204" class="t-tag t-mono">采集 / 校验 / 渲染</text>
+</g>
+<g id="node-dsh-agent-loop" data-node-id="dsh-agent-loop">
+<title>agent-loop · turn / step 推进</title>
+<rect x="132" y="296" width="300" height="64" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="148" y="322" class="t-label t-sans">agent-loop</text>
+<text x="148" y="342" class="t-sub t-sans">turn / step 推进</text>
+</g>
+<g id="node-dsh-tools" data-node-id="dsh-tools">
+<title>tools · 注册 / 可见性 / pre-post</title>
+<rect x="452" y="296" width="300" height="64" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="468" y="322" class="t-label t-sans">tools</text>
+<text x="468" y="342" class="t-sub t-sans">注册 / 可见性 / pre-post</text>
+</g>
+<g id="node-dsh-llm" data-node-id="dsh-llm">
+<title>llm · 路由 / 适配器</title>
+<rect x="772" y="296" width="300" height="64" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="788" y="322" class="t-label t-sans">llm</text>
+<text x="788" y="342" class="t-sub t-sans">路由 / 适配器</text>
+</g>
+<g id="node-dsh-approval" data-node-id="dsh-approval">
+<title>approval · 审批 waterfall</title>
+<rect x="1092" y="296" width="300" height="64" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="1108" y="322" class="t-label t-sans">approval</text>
+<text x="1108" y="342" class="t-sub t-sans">审批 waterfall</text>
+</g>
+<g id="node-dsh-session" data-node-id="dsh-session">
+<title>session · 事件日志</title>
+<rect x="132" y="376" width="300" height="64" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="148" y="402" class="t-label t-sans">session</text>
+<text x="148" y="422" class="t-sub t-sans">事件日志</text>
+</g>
+<g id="node-dsh-sandbox" data-node-id="dsh-sandbox">
+<title>sandbox · 执行边界</title>
+<rect x="452" y="376" width="300" height="64" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="468" y="402" class="t-label t-sans">sandbox</text>
+<text x="468" y="422" class="t-sub t-sans">执行边界</text>
+</g>
+<g id="node-dsh-compaction" data-node-id="dsh-compaction">
+<title>compaction · 上下文压缩</title>
+<rect x="772" y="376" width="300" height="64" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="788" y="402" class="t-label t-sans">compaction</text>
+<text x="788" y="422" class="t-sub t-sans">上下文压缩</text>
+</g>
+<g id="node-dsh-storage" data-node-id="dsh-storage">
+<title>storage · 存储域 / 凭据</title>
+<rect x="1092" y="376" width="300" height="64" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="1108" y="402" class="t-label t-sans">storage</text>
+<text x="1108" y="422" class="t-sub t-sans">存储域 / 凭据</text>
+</g>
+<g id="node-core-context" data-node-id="core-context">
+<title>Context · 派生 / 依赖解析</title>
+<rect x="180" y="516" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="196" y="542" class="t-label t-sans">Context</text>
+<text x="196" y="562" class="t-sub t-sans">派生 / 依赖解析</text>
+</g>
+<g id="node-core-fiber" data-node-id="core-fiber">
+<title>Fiber · 生命周期 / effect</title>
+<rect x="410" y="516" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="426" y="542" class="t-label t-sans">Fiber</text>
+<text x="426" y="562" class="t-sub t-sans">生命周期 / effect</text>
+</g>
+<g id="node-core-service" data-node-id="core-service">
+<title>Service · 注册 / inject</title>
+<rect x="640" y="516" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="656" y="542" class="t-label t-sans">Service</text>
+<text x="656" y="562" class="t-sub t-sans">注册 / inject</text>
+</g>
+<g id="node-core-events" data-node-id="core-events">
+<title>Events · 五种派发</title>
+<rect x="870" y="516" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="886" y="542" class="t-label t-sans">Events</text>
+<text x="886" y="562" class="t-sub t-sans">五种派发</text>
+</g>
+<g id="node-core-loader" data-node-id="core-loader">
+<title>Loader · 配置树 → Fiber</title>
+<rect x="1100" y="516" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1116" y="542" class="t-label t-sans">Loader</text>
+<text x="1116" y="562" class="t-sub t-sans">配置树 → Fiber</text>
+</g>
+<g id="node-core-include" data-node-id="core-include">
+<title>Include · 子树 / patches</title>
+<rect x="180" y="576" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="196" y="602" class="t-label t-sans">Include</text>
+<text x="196" y="622" class="t-sub t-sans">子树 / patches</text>
+</g>
+<g id="node-core-group" data-node-id="core-group">
+<title>Group · 分组行</title>
+<rect x="410" y="576" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="426" y="602" class="t-label t-sans">Group</text>
+<text x="426" y="622" class="t-sub t-sans">分组行</text>
+</g>
+<g id="node-core-timer" data-node-id="core-timer">
+<title>Timer · 定时插件</title>
+<rect x="640" y="576" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="656" y="602" class="t-label t-sans">Timer</text>
+<text x="656" y="622" class="t-sub t-sans">定时插件</text>
+</g>
+<g id="node-core-hmr" data-node-id="core-hmr">
+<title>HMR · registry.replace</title>
+<rect x="870" y="576" width="220" height="56" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="886" y="602" class="t-label t-sans">HMR</text>
+<text x="886" y="622" class="t-sub t-sans">registry.replace</text>
+</g>
+<g id="legend">
+<rect x="60" y="833" width="12" height="12" rx="3" class="c-database" stroke-width="1"></rect>
+<text x="78" y="843" class="t-legend t-sans">示例 / 清单 / 自写插件</text>
+<rect x="212.28" y="833" width="12" height="12" rx="3" class="c-cloud" stroke-width="1"></rect>
+<text x="230.28" y="843" class="t-legend t-sans">dsh 官方能力包</text>
+<rect x="318.8" y="833" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="336.8" y="843" class="t-legend t-sans">cordis 运行时内核</text>
+<rect x="444.46" y="833" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="462.46" y="843" class="t-legend t-sans">仓库工具链</text>
+</g>
+</svg>
+</div>
+<ul class="notes">
+<li>自内而外：cordis（运行时内核 + built-in 插件系）→ dsh（官方能力包）→ dsh-lab（29 个示例 + 自写插件）；越靠内越稳定，越靠外越可替换。</li>
+<li>官方包与自写件在 cordis 眼里没有区别：都经各示例的装配清单挂成插件，卸载时 effect 自动回收。</li>
+<li>版本：cordis 示例 pin 上游 4.0.0-rc.14；dsh 示例用 fork @deepseek-ai/cordis 4.1.0 与 @deepseek-ai/* 0.2.2-rc.5。</li>
+</ul>
+</div>
+<script>
+document.getElementById('toggle').addEventListener('click', function () {
+  var body = document.body
+  body.dataset.theme = body.dataset.theme === 'dark' ? '' : 'dark'
+})
+</script>
+</body>
+</html>

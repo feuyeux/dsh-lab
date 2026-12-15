@@ -1,0 +1,7 @@
+# 根配置刻意留空。
+#
+# D17 不调用 boot()：`@deepseek-ai/dsh-scope` 是库，不是插件，没有可挂载的行。
+# 全部演示都在 `src/index.ts` 里 `new Context()` 起的进程内树上跑完——
+# 没有宿主清单，也就没有 DSH_HOME、没有 .dsh-home、没有 key。
+# 留空是如实记录这件事，不是把装配藏进代码：装配步骤在 README §2 逐行对照。
+[]

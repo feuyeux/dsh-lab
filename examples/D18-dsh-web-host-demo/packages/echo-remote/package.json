@@ -1,0 +1,32 @@
+{
+  "name": "@d18/echo-remote",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "D18 的自定义服务包：一个 Cordis Service + 一个 @Remote 方法，用作 typert 生成链路的输入。",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json",
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    }
+  },
+  "files": [
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "src"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.2.0"
+  }
+}

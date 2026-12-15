@@ -1,0 +1,43 @@
+# 一个故事讲明白 isolate：正式区（root）与测试沙箱（sandbox）
+# - notifier（通知服务）被隔离：正式区走「正式短信」，沙箱区走「沙箱假发信」
+# - logbook（日志本服务）未隔离：两边共用同一个「全局日志本」，不写进 isolate 就自动穿透
+
+# ── 正式区（root 默认域）─────────────────────────────────────────────
+- id: prod-notifier
+  name: ./src/plugins/notifier-provider.ts
+  config:
+    channel: 正式短信
+
+- id: prod-logbook
+  name: ./src/plugins/logbook-provider.ts
+  config:
+    label: 全局日志本
+
+- id: prod-audit
+  name: ./src/plugins/audit-listener.ts
+  config:
+    tag: 正式审计
+
+# ── 测试沙箱（sandbox 域）：只写了 notifier: sandbox，没写 logbook ─────
+- id: sandbox-notifier
+  name: ./src/plugins/notifier-provider.ts
+  isolate:
+    notifier: sandbox
+  config:
+    channel: 沙箱假发信
+
+- id: sandbox-audit
+  name: ./src/plugins/audit-listener.ts
+  isolate:
+    notifier: sandbox
+  config:
+    tag: 沙箱审计
+
+- id: sandbox-worker
+  name: ./src/plugins/worker.ts
+  isolate:
+    notifier: sandbox
+
+# ── 场景驱动 ──────────────────────────────────────────────────────────
+- id: runner
+  name: ./src/index.ts

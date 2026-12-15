@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C01 · cordis seam 示例的代码逻辑：清单 → seam 契约 → provider / consumer",
+    "locale": "zh-CN",
+    "output": "diagrams/seam-code-map.html",
+    "viewBox": [1200, 550],
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": { "label": "装配清单" },
+        "backend": { "label": "示例插件" },
+        "frontend": { "label": "场景驱动" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "全部插件在这里声明",
+      "tag": "代码里没有 ctx.plugin",
+      "pos": [60, 90],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C01-cordis-seam-demo/cordis.yml"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Include",
+      "sublabel": "Spec 句柄：update / dispose / await",
+      "pos": [460, 90],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C01-cordis-seam-demo/src/index.ts",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner（index.ts）",
+      "sublabel": "场景驱动：按行 id 翻转开关",
+      "tag": "inject: loader",
+      "pos": [860, 90],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C01-cordis-seam-demo/src/index.ts",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "type": "backend",
+      "label": "consumer",
+      "sublabel": "服务型：ctx.greeter.greet()",
+      "tag": "inject: greeter",
+      "pos": [60, 240],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C01-cordis-seam-demo/src/consumer.ts",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "seam",
+      "type": "backend",
+      "label": "seam.ts · Greeter",
+      "sublabel": "extends Service，契约 + 事件声明",
+      "tag": "服务名 'greeter'",
+      "pos": [460, 240],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C01-cordis-seam-demo/src/seam.ts",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "provider-en",
+      "type": "backend",
+      "label": "provider-en",
+      "sublabel": "EnglishGreeter：注册 + emit",
+      "tag": "provide: greeter",
+      "pos": [860, 240],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C01-cordis-seam-demo/src/provider-en.ts",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "provider-pirate",
+      "type": "backend",
+      "label": "provider-pirate",
+      "sublabel": "PirateGreeter：同一条 seam 的另一实现",
+      "tag": "yml 里 disabled: true",
+      "pos": [460, 390],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C01-cordis-seam-demo/src/provider-pirate.ts",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "audit",
+      "sublabel": "事件型：ctx.on('greeter/greet')",
+      "pos": [860, 390],
+      "size": [280, 84],
+      "sources": [
+        {
+          "path": "examples/C01-cordis-seam-demo/src/audit.ts",
+          "line": 5
+        }
+      ]
+    }
+  ],
+  "connections": [
+    { "id": "yml-loader", "from": "yml", "to": "loader", "label": "清单", "fromSide": "right", "toSide": "left" },
+    { "id": "runner-loader", "from": "runner", "to": "loader", "label": "Spec 句柄", "fromSide": "left", "toSide": "right" },
+    { "id": "consumer-seam", "from": "consumer", "to": "seam", "label": "调用", "fromSide": "right", "toSide": "left" },
+    { "id": "seam-provider-en", "from": "seam", "to": "provider-en", "label": "实现", "fromSide": "right", "toSide": "left" },
+    { "id": "provider-en-audit", "from": "provider-en", "to": "audit", "label": "广播", "fromSide": "bottom", "toSide": "top" },
+    { "id": "seam-provider-pirate", "from": "seam", "to": "provider-pirate", "label": "另一实现", "fromSide": "bottom", "toSide": "top" },
+    { "id": "provider-pirate-audit", "from": "provider-pirate", "to": "audit", "label": "广播", "fromSide": "right", "toSide": "left" },
+    { "id": "runner-provider", "from": "runner", "to": "provider-en", "label": "ctx.get('greeter').greet('root')", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "四条接缝",
+      "items": [
+        "服务接缝：Greeter extends Service，构造即注册（super(ctx, 'greeter')），注册落在 provider 插件的 fiber 上",
+        "事件接缝：'greeter/greet' 广播——provider 的 greet() 一边返回结果，一边 emit 这次问候",
+        "配置接缝：插件全部在 cordis.yml 声明，代码里没有一处 ctx.use / ctx.plugin",
+        "effect 接缝：provider 与 consumer 的卸载钩子都挂在 ctx.effect 上，销毁时按注册逆序回收"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "运行时开关",
+      "items": [
+        "runner 只通过 loader 的Spec 句柄操作插件：row(ctx, id).update({ disabled }) / .dispose()",
+        "禁用 provider-en：先卸载依赖它的 consumer，再注销服务；audit 是事件订阅，不受影响",
+        "启用 provider-pirate：同一条 seam 换实现，服务型与事件型 consumer 都被重新触发，consumer 代码一行没改",
+        "runner 的 apply 同步返回、run() 异步等整棵树：不让两个 fiber 互相等待"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "读法",
+      "items": [
+        "场景②：没声明 inject 的插件直接读 ctx.greeter 会抛错——服务不是全局单例",
+        "场景③：root 侧 ctx.get('greeter') 直接调用服务，事件照样广播",
+        "seam-lifecycle 那张时序图讲的是 pending → 激活 → 有序卸载；这张图讲的是谁和谁接线"
+      ]
+    }
+  ]
+}

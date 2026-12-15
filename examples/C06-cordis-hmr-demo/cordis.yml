@@ -1,0 +1,15 @@
+# HMR 示例的装配清单：插件由 loader 动态 import，正是 HMR 能追踪的形态
+- id: pricing
+  name: ./src/plugins/pricing.ts    # 被热改写的定价插件（9折 → 8折 → 写坏 → 7折）
+- id: checkout
+  name: ./src/plugins/checkout.ts   # 依赖 pricing：热替换时自动随 epoch 刷新
+- id: heartbeat
+  name: ./src/plugins/heartbeat.ts  # 无关插件：全程不重启，apply 计数保持 #1
+- id: hmr
+  name: '@cordisjs/hmr'             # 只在 Node 启用（构造需要 --expose-internals）
+  disabled: true
+  config:
+    watch:
+      enabled: false                # 关闭文件 watch，由 runner 手动触发 reconcile
+- id: runner
+  name: ./src/index.ts

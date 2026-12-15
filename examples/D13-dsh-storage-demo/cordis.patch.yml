@@ -1,0 +1,120 @@
+# 结构化状态的最小树：九行 base + 两行 fs/工作目录 + 三组状态设施 + 会话读取面。
+# 本示例不跑真实模型：S5 用脚本化适配器播种一条真实 turn（离线）。
+# 依赖链：storage-domain/storage-json 注入 storage；
+#         attachment-local/credentials-local/file-reference-local 都是服务基类的
+#         子类（自己注册服务），只挂 local 一行，不能再挂基类行；
+#         file-reference-local 注入 agents + workingDirectory（提示段还要 read 工具在位）；
+#         tool-fs 注入 tools + fs + systemPrompt + workingDirectory；
+#         session-reference 注入 sessionQuery（session-query-sqlite 提供）。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # ── fs 与工作目录：tool-fs / file-reference-local 的 inject 依赖 ───────
+    - id: fs-local
+      name: '@deepseek-ai/dsh-fs-local'
+
+    - id: working-directory
+      name: '@deepseek-ai/dsh-working-directory'
+
+    # ── S1 存储域：路由（storage）+ 后端（json）+ 领域语义（domain）────────
+    # backend 必填：没有 universally correct 的介质，部署必须显式选择。
+    - id: storage
+      name: '@deepseek-ai/dsh-storage'
+
+    - id: storage-json
+      name: '@deepseek-ai/dsh-storage-json'
+      config:
+        root: !!js dshHomePath('storages')
+
+    - id: storage-domain
+      name: '@deepseek-ai/dsh-storage-domain'
+      config:
+        backend: json
+
+    # ── S2 附件：LocalAttachmentStore  extends AttachmentStore，一行即服务 ───
+    - id: attachment-local
+      name: '@deepseek-ai/dsh-attachment-local'
+
+    # ── S3 凭据：LocalCredentialProvider extends CredentialProvider ─────────
+    # 文档在 DSH_HOME/.credentials.yaml；watch 默认开，外部编辑热发布。
+    - id: credentials-local
+      name: '@deepseek-ai/dsh-credentials-local'
+
+    # ── S4 文件引用：LocalFileReferenceService extends FileReferenceService ──
+    - id: file-reference-local
+      name: '@deepseek-ai/dsh-file-reference-local'
+
+    # 只开 read/read_image：write/edit 关掉，本示例不改文件。
+    - id: tool-fs
+      name: '@deepseek-ai/dsh-tool-fs'
+      config:
+        write: false
+        edit: false
+
+    # ── S5 跨会话引用：会话读取面五行（同 dsh-session-demo 配方）───────────
+    - id: session-log-deepseek
+      name: '@deepseek-ai/dsh-session-log-deepseek'
+
+    # session-log-deepseek 注入 deepseekLlmApiExtensions；缺这一行它永远 pending。
+    - id: deepseek-llm-api-extensions
+      name: '@deepseek-ai/dsh-deepseek-llm-api-extensions'
+
+    - id: session-persistence-jsonl
+      name: '@deepseek-ai/dsh-session-persistence-jsonl'
+      config:
+        root: !!js dshHomePath('sessions')
+        compression: none
+
+    # openAt: never = 不落 SQLite 索引文件；精确读/列表/可见历史照常可用。
+    - id: session-query-sqlite
+      name: '@deepseek-ai/dsh-session-query-sqlite'
+      config:
+        path: ':memory:'
+        openAt: never
+
+    - id: session-title
+      name: '@deepseek-ai/dsh-session-title'
+      config:
+        fallbackMaxWords: 5
+        fallbackMaxBytes: 40
+        maxTitleBytes: 80
+
+    # 引用服务：显式字节预算，不依赖模型路由的 context window 估算。
+    - id: session-reference
+      name: '@deepseek-ai/dsh-session-reference'
+      config:
+        maxReferenceBytes: 65536
+
+    # 自写插件也走声明式：脚本化适配器全程在位（S5 才用到），随整树 dispose 回收。
+    - id: scripted-adapter
+      name: ./src/plugins/scripted-adapter.ts

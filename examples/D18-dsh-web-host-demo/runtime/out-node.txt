@@ -1,0 +1,37 @@
+runtime = <runtime>
+[host] boot ok: loader entries=7
+[host] webServer bind=127.0.0.1 port=OS-assigned protocol=http:
+
+=== S1 named route：exact 先于 prefix，长 prefix 先于短 prefix ===
+[route] S1 exact       /demo/hello        status=200 seat=exact
+[route] S1 short-prefix /demo/anything     status=200 seat=prefix
+[route] S1 long-prefix /demo/long/probe   status=200 seat=long-prefix
+
+=== S2 SSE：/demo/events/* 的长 prefix 座位，读 2 条后 abort ===
+[sse] id=1 event=session/created text=会话已创建（脚本第 1 条）
+[sse] id=2 event=assistant/delta text=第一段流式增量（脚本第 2 条）
+[sse] events=2 aborted=true
+[sse] subscribers=0
+
+=== S3 fallback：没有 named route 认领 → 唯一 fallback 座位 ===
+[route] S3 fallback    /nope/at/all       status=404 seat=fallback
+
+=== S4 upgrade：只按 pathname 精确匹配，协议由 handler 自己写 ===
+[upgrade] HTTP/1.1 101 Switching Protocols
+[upgrade] seat=upgrade path=/demo/upgrade
+
+=== S5 typert：Host 描述符 → Gateway 派发 → Client $mount() → ctx.remote ===
+[typert] ctx.typert.local 由 typert-loader 填入：total=2
+[typert]   generated(@deepseek-ai/*)=@deepseek-ai/dsh-api-remote-access#remoteAccess/follow
+[typert]   handwritten(@d18/*)=@d18/echo-remote#echoRemote/echo
+[typert] hasSeen(echoRemote/echo)=true
+[typert] direct invoke -> {"service":"echoRemote","message":"direct gateway.invoke","calls":1}
+[typert] client call#1 -> ok=true {"service":"echoRemote","message":"hello via $mount","calls":2}
+[typert] client call#2 -> ok=true {"service":"echoRemote","message":"second call","calls":3}
+[typert] client missing-field -> ok=false code=gateway/arguments-invalid
+[typert] after $mount dispose: namespace=gone
+
+=== S6 dispose：逆序回收后端口应释放 ===
+[dispose] port <port> free=true
+
+WEB_HOST_DEMO_OK

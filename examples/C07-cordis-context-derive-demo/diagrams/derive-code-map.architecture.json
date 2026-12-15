@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C07 · ts 文件关系：两条装配路径、四个插件文件、一份契约",
+    "locale": "zh-CN",
+    "output": "diagrams/derive-code-map.html",
+    "viewBox": [1490, 540],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": { "label": "装配清单" },
+        "backend": { "label": "示例文件 / 插件" },
+        "frontend": { "label": "场景驱动" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "5 行：四个插件 + runner",
+      "tag": "装配路径 A：交给 loader",
+      "pos": [60, 90],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/cordis.yml" }]
+    },
+    {
+      "id": "greeter",
+      "type": "backend",
+      "label": "plugins/greeter.ts",
+      "sublabel": "类形态：export default class",
+      "tag": "import { Greeter } · 构造即挂载",
+      "pos": [430, 90],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/plugins/greeter.ts", "line": 11 }]
+    },
+    {
+      "id": "contract",
+      "type": "backend",
+      "label": "src/contract.ts",
+      "sublabel": "Greeter 契约 + Context 增强",
+      "tag": "只写类型与事件名",
+      "pos": [800, 90],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/contract.ts", "line": 32 }]
+    },
+    {
+      "id": "ticket",
+      "type": "backend",
+      "label": "plugins/ticket.ts",
+      "sublabel": "函数形态：apply + name + inject",
+      "tag": "accessor 提供 ctx.ticket",
+      "pos": [60, 240],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/plugins/ticket.ts", "line": 20 }]
+    },
+    {
+      "id": "assemblies",
+      "type": "backend",
+      "label": "src/assemblies.ts",
+      "sublabel": "recipe 四行 + assemble(ctx)",
+      "tag": "import 四个插件，逐个 ctx.use",
+      "pos": [430, 240],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/assemblies.ts", "line": 23 }]
+    },
+    {
+      "id": "index",
+      "type": "frontend",
+      "label": "src/index.ts（runner）",
+      "sublabel": "拍两份快照 + 六段派生演示",
+      "tag": "inject: loader / greeter",
+      "pos": [800, 240],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/index.ts", "line": 25 }]
+    },
+    {
+      "id": "fixtures",
+      "type": "backend",
+      "label": "src/fixtures.ts",
+      "sublabel": "createConsumer / mountCounter",
+      "tag": "runner 与测试共用的探针",
+      "pos": [1170, 240],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/fixtures.ts", "line": 11 }]
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "plugins/pipeline.ts",
+      "sublabel": "嵌套形态：apply 里再 ctx.use",
+      "tag": "inject: greeter + audit",
+      "pos": [60, 390],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/plugins/pipeline.ts", "line": 16 }]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "plugins/audit.ts",
+      "sublabel": "对象形态：{ name, inject, apply }",
+      "tag": "provide audit · 订阅事件",
+      "pos": [430, 390],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/plugins/audit.ts", "line": 9 }]
+    },
+    {
+      "id": "snapshot",
+      "type": "backend",
+      "label": "src/snapshot.ts",
+      "sublabel": "Snapshot：两路径一致性比对",
+      "tag": "只读公开的 ctx 面",
+      "pos": [800, 390],
+      "size": [260, 80],
+      "sources": [{ "path": "examples/C07-cordis-context-derive-demo/src/snapshot.ts", "line": 24 }]
+    }
+  ],
+  "connections": [
+    {
+      "id": "yml-greeter",
+      "from": "yml",
+      "to": "greeter",
+      "label": "loader 装配",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "greeter-contract",
+      "from": "greeter",
+      "to": "contract",
+      "label": "继承 Greeter",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "assemblies-greeter",
+      "from": "assemblies",
+      "to": "greeter",
+      "label": "recipe ①",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "assemblies-audit",
+      "from": "assemblies",
+      "to": "audit",
+      "label": "recipe ②",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "assemblies-ticket",
+      "from": "assemblies",
+      "to": "ticket",
+      "label": "recipe ③",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "index-assemblies",
+      "from": "index",
+      "to": "assemblies",
+      "label": "import",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "index-snapshot",
+      "from": "index",
+      "to": "snapshot",
+      "label": "import snapshot",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "index-fixtures",
+      "from": "index",
+      "to": "fixtures",
+      "label": "import 探针",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "audit-pipeline",
+      "from": "audit",
+      "to": "pipeline",
+      "label": "inject audit",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两条装配路径，同一批插件文件",
+      "items": [
+        "路径 A：cordis.yml 的 5 行交给 loader 逐行 import 挂载；图上只画到 greeter 一行，audit / ticket / pipeline 同样由 loader 挂",
+        "路径 B：src/index.ts import src/assemblies.ts，recipe 四行逐个 ctx.use——装的是同一批插件文件、同一批 config",
+        "greeter 同时收下两条边（左侧 loader、下方 recipe ①），这就是「同一份插件、两条装配路」在文件图上的样子"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "文件之间的关系只有三种",
+      "items": [
+        "import（编译期）：index → assemblies / snapshot / fixtures，assemblies → 四个插件，greeter → contract",
+        "装配（运行期）：cordis.yml 交给 loader 按行 import；assemblies.ts 在 assemble(ctx) 里逐个 ctx.use，都不是编译期引用",
+        "运行期注入：pipeline 在 apply 里继续 ctx.use 两个匿名对象插件（pipeline/echo、pipeline/count）——它们没有对应文件，所以不在图上"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读 / 省略了什么",
+      "items": [
+        "先看第一行：清单 → 被装配的类插件 → 它继承的契约；再看中间：assemblies 是枢纽，recipe 四行从这里散到插件文件；最后看 runner 往右、往下取 fixtures 与 snapshot",
+        "省略：src/index.test.ts 的 6 组断言（import assemblies / fixtures / snapshot / greeter / ticket）、audit 与 ticket 的 inject 边、pipeline 的 recipe ④ 边",
+        "四种插件形态各是什么语义（构造即挂载 / 对象 / 函数 / 嵌套）见 derive-axes 图；这张只回答「哪个文件 import 哪个文件」"
+      ]
+    }
+  ]
+}

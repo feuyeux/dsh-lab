@@ -1,0 +1,36 @@
+runtime = <runtime>
+
+=== S1 委派工具与 provider ===
+委派工具：subagent, subagent_fork
+provider spawn：inheritsParentContext=false，depthLimit=true
+provider fork：inheritsParentContext=true，depthLimit=true
+
+=== S2 spawn：独立子 agent ===
+子 agent 已创建：会话头 origin=subagent，delegationDepth=1，父 origin=(无)，注册表可见=true
+子 agent 与父 agent 已释放
+
+=== S3 fork：继承父会话前缀 ===
+父会话事件数：16
+fork 事件数：17，继承前缀：16，前缀逐条同型：true
+
+=== S4 真实 subagent 工具 ===
+工具返回：isError=false，kind=activation，name=agent-1，started subagent agent-1
+子 agent 跑完：事件 19 条，turn × 1，tool/call × 1
+rootOf(子)===父：true
+
+=== S5 深度预算 ===
+subagents.resolveMaxDepth() = 1
+深度 1 再委派：isError=true，Error: subagent depth 2 exceeds maxDepth 1
+
+=== S6 四个外部 driver 的能力探测 ===
+acp：provider=已注册，capabilities(agentOptions=false, agentPreset=false, outputSchema=false, depthLimit=false)，inheritsParentContext=false
+acp：可用（stdio: dsh (ACP)）→ 跳过真实调用（不 spawn 子进程）
+claude-code：provider=已注册，capabilities(agentOptions=false, agentPreset=false, outputSchema=false, depthLimit=false)，inheritsParentContext=false
+claude-code：不可用 claude-code 能力探测失败 [D10_CLAUDE_CODE_CREDENTIAL_MISSING]：缺少 Claude 凭据（ANTHROPIC_API_KEY / CLAUDE_CODE_OAUTH_TOKEN / ~/.claude/.credentials.json）（env 无凭据，且 ~/.claude/.credentials.json 不存在）；不会回落到 spawn/fork in-process provider
+codex：provider=已注册，capabilities(agentOptions=false, agentPreset=false, outputSchema=false, depthLimit=false)，inheritsParentContext=false
+codex：不可用 codex 能力探测失败 [D10_CODEX_CREDENTIAL_MISSING]：缺少 Codex 凭据（OPENAI_API_KEY / CODEX_API_KEY / ~/.codex/auth.json 非空）（env 无凭据，且 ~/.codex/auth.json 为空或不存在）；不会回落到 spawn/fork in-process provider
+dsh-sdk：provider=已注册，capabilities(agentOptions=true, agentPreset=false, outputSchema=false, depthLimit=false)，inheritsParentContext=false
+dsh-sdk：不可用 dsh-sdk 能力探测失败 [D10_DSH_SDK_CREDENTIAL_MISSING]：缺少 DEEPSEEK_API_KEY（子运行时 deepseek-official 路由的凭据）（DEEPSEEK_API_KEY 未设置）；不会回落到 spawn/fork in-process provider
+外部 driver：4 个，可用 1，不可用 3；失败均为显式错误，未回落 in-process
+
+SUBAGENT_OK

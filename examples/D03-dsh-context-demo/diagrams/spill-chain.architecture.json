@@ -1,0 +1,427 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "D03 · S5 溢写调用链：callTool → post-execute 瀑布 → spill-policy → 模型可见",
+  "locale": "zh-CN",
+  "output": "diagrams/spill-chain.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/OWNER/dsh-lab",
+   "provider": "gitlab",
+   "link_mode": "local-only",
+   "revision": "HEAD"
+  },
+  "legend": {
+   "mode": "auto",
+   "entries": {
+    "database": {
+     "label": "装配清单 / 溢写文件"
+    },
+    "backend": {
+     "label": "dsh / cordis 运行期"
+    },
+    "frontend": {
+     "label": "场景代码"
+    },
+    "messagebus": {
+     "label": "事件瀑布"
+    },
+    "security": {
+     "label": "节流机制（spill 在链上 · pruner 被关）"
+    },
+    "external": {
+     "label": "模型可见内容"
+    }
+   }
+  }
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "cfg",
+   "type": "database",
+   "label": "cordis.patch.yml",
+   "sublabel": "15 行清单 + noprune overlay",
+   "tag": "spill 两行 + big-text",
+   "pos": [
+    40,
+    60
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "examples/D03-dsh-context-demo/cordis.patch.yml"
+    },
+    {
+     "path": "examples/D03-dsh-context-demo/cordis.noprune.yml"
+    }
+   ]
+  },
+  {
+   "id": "boot2",
+   "type": "backend",
+   "label": "boot() #2",
+   "sublabel": "第二棵树：patch + overlay",
+   "tag": "src/index.ts:141",
+   "pos": [
+    40,
+    180
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "examples/D03-dsh-context-demo/src/index.ts",
+     "line": 141
+    }
+   ]
+  },
+  {
+   "id": "calltool",
+   "type": "frontend",
+   "label": "callTool(big_text)",
+   "sublabel": "size: huge · 带会话 owner",
+   "tag": "src/index.ts:152",
+   "pos": [
+    40,
+    300
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "examples/D03-dsh-context-demo/src/index.ts",
+     "line": 152
+    }
+   ]
+  },
+  {
+   "id": "batch",
+   "type": "backend",
+   "label": "ctx.tools.execute()",
+   "sublabel": "批接口：注册→可见→pre→执行",
+   "tag": "tools.ts:41",
+   "pos": [
+    40,
+    420
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "examples/D03-dsh-context-demo/src/tools.ts",
+     "line": 41
+    }
+   ]
+  },
+  {
+   "id": "bigtext",
+   "type": "backend",
+   "label": "big_text 执行",
+   "sublabel": "16000 词 / 148889 字符",
+   "tag": "big-text.ts:30",
+   "pos": [
+    40,
+    540
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "examples/D03-dsh-context-demo/src/plugins/big-text.ts",
+     "line": 30
+    }
+   ]
+  },
+  {
+   "id": "pruner",
+   "type": "security",
+   "label": "tool-result-pruner",
+   "sublabel": "disabled: true · 不在链上",
+   "tag": "cordis.noprune.yml",
+   "pos": [
+    340,
+    300
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "examples/D03-dsh-context-demo/cordis.noprune.yml"
+    }
+   ]
+  },
+  {
+   "id": "postexec",
+   "type": "messagebus",
+   "label": "tools/post-execute",
+   "sublabel": "瀑布链：prepend 者先跑",
+   "tag": "spill-policy/src/index.ts:134",
+   "pos": [
+    340,
+    540
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "sources/deepseek-harness/packages/spill/spill-policy/src/index.ts",
+     "line": 134
+    }
+   ]
+  },
+  {
+   "id": "spill",
+   "type": "security",
+   "label": "spill-policy 第一环",
+   "sublabel": "await next() → 拿下游 accept",
+   "tag": "index.ts:134-135",
+   "pos": [
+    640,
+    540
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "sources/deepseek-harness/packages/spill/spill-policy/src/index.ts",
+     "line": 134
+    }
+   ]
+  },
+  {
+   "id": "price",
+   "type": "security",
+   "label": "bound() 计价",
+   "sublabel": "超 12500 token 预算",
+   "tag": "index.ts:99",
+   "pos": [
+    640,
+    660
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "sources/deepseek-harness/packages/spill/spill-policy/src/index.ts",
+     "line": 99
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "type": "backend",
+   "label": "spillStore.saveText()",
+   "sublabel": "spill-local 后端 · 全文落盘",
+   "tag": "index.ts:104",
+   "pos": [
+    640,
+    780
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "sources/deepseek-harness/packages/spill/spill-policy/src/index.ts",
+     "line": 104
+    }
+   ]
+  },
+  {
+   "id": "file",
+   "type": "database",
+   "label": "溢写文件",
+   "sublabel": "SpillRef：路径 + 取回指引",
+   "tag": "spill-local/src/store.ts",
+   "pos": [
+    940,
+    780
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "sources/deepseek-harness/packages/spill/spill-local/src/store.ts"
+    }
+   ]
+  },
+  {
+   "id": "retain",
+   "type": "security",
+   "label": "retainContent()",
+   "sublabel": "头/尾各半预算 · fitText 二分",
+   "tag": "retention.ts:57",
+   "pos": [
+    640,
+    900
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "sources/deepseek-harness/packages/spill/spill-policy/src/retention.ts",
+     "line": 57
+    }
+   ]
+  },
+  {
+   "id": "visible",
+   "type": "external",
+   "label": "头 + [...] + 尾 + 通知",
+   "sublabel": "相邻 text 合并 → 49932 字符",
+   "tag": "index.ts:117-126",
+   "pos": [
+    640,
+    1020
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "sources/deepseek-harness/packages/spill/spill-policy/src/index.ts",
+     "line": 117
+    }
+   ]
+  },
+  {
+   "id": "print",
+   "type": "frontend",
+   "label": "场景打印「模型可见」",
+   "sublabel": "头 80 字 / 尾 260 字 / 通知",
+   "tag": "src/index.ts:154",
+   "pos": [
+    340,
+    1020
+   ],
+   "size": [
+    220,
+    72
+   ],
+   "sources": [
+    {
+     "path": "examples/D03-dsh-context-demo/src/index.ts",
+     "line": 154
+    }
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "cfg-boot2",
+   "from": "cfg",
+   "to": "boot2",
+   "label": "15 行清单",
+   "route": "straight"
+  },
+  {
+   "id": "boot2-pruner",
+   "from": "boot2",
+   "to": "pruner",
+   "label": "overlay 关掉",
+   "variant": "dashed"
+  },
+  {
+   "id": "boot2-calltool",
+   "from": "boot2",
+   "to": "calltool",
+   "label": "S5 驱动",
+   "route": "straight"
+  },
+  {
+   "id": "calltool-batch",
+   "from": "calltool",
+   "to": "batch",
+   "label": "批接口",
+   "route": "straight"
+  },
+  {
+   "id": "batch-bigtext",
+   "from": "batch",
+   "to": "bigtext",
+   "label": "execute",
+   "route": "straight"
+  },
+  {
+   "id": "bigtext-postexec",
+   "from": "bigtext",
+   "to": "postexec",
+   "label": "148889 字符"
+  },
+  {
+   "id": "postexec-spill",
+   "from": "postexec",
+   "to": "spill",
+   "label": "第一环"
+  },
+  {
+   "id": "spill-price",
+   "from": "spill",
+   "to": "price",
+   "label": "下游 accept",
+   "route": "straight"
+  },
+  {
+   "id": "price-save",
+   "from": "price",
+   "to": "save",
+   "label": "超预算",
+   "route": "straight"
+  },
+  {
+   "id": "save-file",
+   "from": "save",
+   "to": "file",
+   "label": "SpillRef"
+  },
+  {
+   "id": "save-retain",
+   "from": "save",
+   "to": "retain",
+   "label": "剩余预算",
+   "route": "straight"
+  },
+  {
+   "id": "retain-visible",
+   "from": "retain",
+   "to": "visible",
+   "label": "拼装",
+   "route": "straight"
+  },
+  {
+   "id": "visible-print",
+   "from": "visible",
+   "to": "print",
+   "label": "content"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "dsh-scope-demo",
+  "private": true,
+  "type": "module",
+  "description": "scope 两级隔离：createScope 铸造父子 scope，ScopedLayers 做注册视图（nearest wins），scopeTarget 做事件向上路由，并与 cordis isolate realm 的服务可见性对照。全程 in-process，不需要 key。",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --import tsx/esm src/index.ts",
+    "start:bun": "bun src/index.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx/esm --test src/scope.test.ts",
+    "test:bun": "bun test src/scope.test.ts"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/dsh-scope": "0.3.0-rc.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.9.3",
+    "tsx": "4.23.15"
+  }
+}

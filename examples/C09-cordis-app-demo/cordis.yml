@@ -1,0 +1,15 @@
+# cordis.yml 是 cordis CLI 的唯一入口。
+# 这一份清单就是一个「小应用」的装配：六个行，四个角色。
+# 顺序不重要——cordis 按 inject 声明的依赖关系调度，谁先就绪谁先激活。
+- id: timer
+  name: '@cordisjs/timer'          # 基础设施：提供 std:timer 服务（心跳要用）
+- id: queue
+  name: ./src/plugins/queue.ts     # provider：实现 queue 服务，广播入队/完成
+- id: worker
+  name: ./src/plugins/worker.ts    # 消费者（服务型）：inject queue，处理任务
+- id: audit
+  name: ./src/plugins/audit.ts     # 消费者（事件型）：只记录事实，不 inject
+- id: heartbeat
+  name: ./src/plugins/heartbeat.ts # 定时器：inject std:timer，卸载即回收
+- id: runner
+  name: ./src/index.ts             # 场景驱动：只读探针，不改插件内部状态

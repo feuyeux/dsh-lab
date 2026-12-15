@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D17 · scope 的两级隔离：注册视图与事件路由",
+    "output": "scope-two-levels.svg",
+    "viewBox": [
+      1240,
+      540
+    ],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": {
+          "label": "父 scope"
+        },
+        "cloud": {
+          "label": "子 scope"
+        },
+        "frontend": {
+          "label": "事件路由"
+        },
+        "external": {
+          "label": "对照：isolate"
+        },
+        "database": {
+          "label": "同名注册条目"
+        }
+      }
+    },
+    "notes": [
+      "注册视图：子 scope 读到自己的那份（nearest wins），父仍读父的。",
+      "事件路由：祖先 scope 的监听器能收到子 scope 派发的事件，反向不行。",
+      "scope 改事件路由与注册视图，isolate 改服务可见性——两者不能混用。"
+    ]
+  },
+  "components": [
+    {
+      "id": "parent-scope",
+      "type": "backend",
+      "label": "父 scope",
+      "sublabel": "注册条目 A（父的一份）",
+      "tag": "tag = scope:parent",
+      "pos": [
+        60,
+        80
+      ],
+      "size": [
+        300,
+        86
+      ]
+    },
+    {
+      "id": "parent-entry",
+      "type": "database",
+      "label": "同名条目 · 父视角",
+      "sublabel": "父 scope 读到的是这一份",
+      "tag": "nearest wins",
+      "pos": [
+        60,
+        250
+      ],
+      "size": [
+        300,
+        86
+      ]
+    },
+    {
+      "id": "child-scope",
+      "type": "cloud",
+      "label": "子 scope",
+      "sublabel": "注册条目 A（子的一份）",
+      "tag": "tag = scope:child",
+      "pos": [
+        470,
+        80
+      ],
+      "size": [
+        300,
+        86
+      ]
+    },
+    {
+      "id": "child-entry",
+      "type": "database",
+      "label": "同名条目 · 子视角",
+      "sublabel": "子 scope 读到的是这一份",
+      "tag": "nearest wins",
+      "pos": [
+        470,
+        250
+      ],
+      "size": [
+        300,
+        86
+      ]
+    },
+    {
+      "id": "routing",
+      "type": "frontend",
+      "label": "事件路由",
+      "sublabel": "子派发 → 父收得到；父派发 → 子收不到",
+      "tag": "父收子 ✓ ／ 子不收父 ✗",
+      "pos": [
+        920,
+        180
+      ],
+      "size": [
+        300,
+        86
+      ]
+    },
+    {
+      "id": "isolate-cmp",
+      "type": "external",
+      "label": "对照：ctx.isolate",
+      "sublabel": "改的是服务可见性",
+      "tag": "别把 scope 当 isolate 用",
+      "pos": [
+        920,
+        340
+      ],
+      "size": [
+        300,
+        86
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e-parent-entry",
+      "from": "parent-scope",
+      "to": "parent-entry",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "注册"
+    },
+    {
+      "id": "e-child-entry",
+      "from": "child-scope",
+      "to": "child-entry",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "注册"
+    },
+    {
+      "id": "e-parent-child",
+      "from": "parent-scope",
+      "to": "child-scope",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "父 → 子"
+    },
+    {
+      "id": "e-child-routing",
+      "from": "child-scope",
+      "to": "routing",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "子派发 → 父收到",
+      "variant": "emphasis"
+    }
+  ]
+}

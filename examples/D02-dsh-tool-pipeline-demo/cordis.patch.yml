@@ -1,0 +1,54 @@
+# 工具管线的最小树：在 dsh-boot-demo 的四行基础设施上再追加七行——
+# session / session-projection / agent / llm / agent-loop，
+# 因为"按 agent 收紧可见性"需要真实的 agent scope，而 agents.create() 需要
+# agent-loop 注册的 factory（否则报 no agent factory registered）；
+# 再加两个自写工具插件行 word-count / tool-shelf（都初始禁用，由场景开关驱动）。
+# 依赖链：systemPrompt → tools → tool-registry-native；
+#         sessionProjections → agent；
+#         agents + sessions + llm + tools + systemPrompt + sessionProjections → agent-loop。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    # 配置态 agent 保持空表：本示例的 agent 全部由运行时 agents.create() 创建。
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    # agent-loop 是 required 行：挂了就必须激活。它注册 AgentFactory，
+    # 没有它 agents.create() 直接抛 no agent factory registered。
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # 自写工具插件也走声明式：初始禁用，场景由运行时开关驱动
+    - id: word-count
+      name: ./src/plugins/word-count.ts
+      disabled: true
+
+    # 排序与呈现探针：四个工具（note_write / probe_zeta / note_read / probe_alpha），
+    # 注册顺序刻意非字典序，供 toolOrder 与 presentation 两个场景使用。
+    - id: tool-shelf
+      name: ./src/plugins/tool-shelf.ts
+      disabled: true

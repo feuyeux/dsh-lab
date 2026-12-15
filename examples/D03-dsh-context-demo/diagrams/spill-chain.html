@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D03 · S5 溢写调用链：callTool → post-execute 瀑布 → spill-policy → 模型可见</title>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+html, body { margin: 0; padding: 0; background: #f8fafc; color: #0f172a; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+h1 { font-size: 18px; margin: 0; }
+button { border: 1px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+button:hover { border-color: #94a3b8; }
+.card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: auto; }
+.card svg { display: block; width: 100%; height: auto; }
+.notes { margin: 20px 0 0; padding-left: 20px; color: #475569; font-size: 13px; line-height: 1.7; }
+[data-theme="dark"] body, body[data-theme="dark"] { background: #0f172a; color: #e2e8f0; }
+body[data-theme="dark"] .card { background: #111827; border-color: #334155; }
+body[data-theme="dark"] h1 { color: #e2e8f0; }
+</style>
+</head>
+<body data-node-ui="1">
+<div class="wrap">
+<div class="toolbar">
+<h1>D03 · S5 溢写调用链：callTool → post-execute 瀑布 → spill-policy → 模型可见</h1>
+<button id="toggle" type="button">切换明暗</button>
+</div>
+<div class="card">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1220 1162" width="1220" height="1162" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1220" height="1162" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">D03 · S5 溢写调用链：callTool → post-execute 瀑布 → spill-policy → 模型可见</text>
+<path d="M 150 132 L 150 180" marker-end="url(#arrowhead)" data-edge-id="cfg-boot2" data-edge-from="cfg" data-edge-to="boot2" class="a-default"></path>
+<g data-edge-id="cfg-boot2">
+<rect x="120.3" y="148" width="59.4" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="150" y="159.5" text-anchor="middle" class="t-edge t-sans">15 行清单</text>
+</g>
+<path d="M 260 216 L 326 216 L 326 336 L 340 336" marker-end="url(#arrowhead-dashed)" data-edge-id="boot2-pruner" data-edge-from="boot2" data-edge-to="pruner" class="a-dashed"></path>
+<g data-edge-id="boot2-pruner">
+<rect x="286.8" y="268" width="78.4" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="326" y="279.5" text-anchor="middle" class="t-edge t-sans">overlay 关掉</text>
+</g>
+<path d="M 150 252 L 150 300" marker-end="url(#arrowhead)" data-edge-id="boot2-calltool" data-edge-from="boot2" data-edge-to="calltool" class="a-default"></path>
+<g data-edge-id="boot2-calltool">
+<rect x="125.3" y="268" width="49.4" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="150" y="279.5" text-anchor="middle" class="t-edge t-sans">S5 驱动</text>
+</g>
+<path d="M 150 372 L 150 420" marker-end="url(#arrowhead)" data-edge-id="calltool-batch" data-edge-from="calltool" data-edge-to="batch" class="a-default"></path>
+<g data-edge-id="calltool-batch">
+<rect x="129" y="388" width="42" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="150" y="399.5" text-anchor="middle" class="t-edge t-sans">批接口</text>
+</g>
+<path d="M 150 492 L 150 540" marker-end="url(#arrowhead)" data-edge-id="batch-bigtext" data-edge-from="batch" data-edge-to="bigtext" class="a-default"></path>
+<g data-edge-id="batch-bigtext">
+<rect x="123.7" y="508" width="52.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="150" y="519.5" text-anchor="middle" class="t-edge t-sans">execute</text>
+</g>
+<path d="M 260 576 L 340 576" marker-end="url(#arrowhead)" data-edge-id="bigtext-postexec" data-edge-from="bigtext" data-edge-to="postexec" class="a-default"></path>
+<g data-edge-id="bigtext-postexec">
+<rect x="263.7" y="568" width="72.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="300" y="579.5" text-anchor="middle" class="t-edge t-sans">148889 字符</text>
+</g>
+<path d="M 560 576 L 640 576" marker-end="url(#arrowhead)" data-edge-id="postexec-spill" data-edge-from="postexec" data-edge-to="spill" class="a-default"></path>
+<g data-edge-id="postexec-spill">
+<rect x="579" y="568" width="42" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="600" y="579.5" text-anchor="middle" class="t-edge t-sans">第一环</text>
+</g>
+<path d="M 750 612 L 750 660" marker-end="url(#arrowhead)" data-edge-id="spill-price" data-edge-from="spill" data-edge-to="price" class="a-default"></path>
+<g data-edge-id="spill-price">
+<rect x="713.7" y="628" width="72.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="750" y="639.5" text-anchor="middle" class="t-edge t-sans">下游 accept</text>
+</g>
+<path d="M 750 732 L 750 780" marker-end="url(#arrowhead)" data-edge-id="price-save" data-edge-from="price" data-edge-to="save" class="a-default"></path>
+<g data-edge-id="price-save">
+<rect x="729" y="748" width="42" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="750" y="759.5" text-anchor="middle" class="t-edge t-sans">超预算</text>
+</g>
+<path d="M 860 816 L 940 816" marker-end="url(#arrowhead)" data-edge-id="save-file" data-edge-from="save" data-edge-to="file" class="a-default"></path>
+<g data-edge-id="save-file">
+<rect x="870.8" y="808" width="58.4" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="900" y="819.5" text-anchor="middle" class="t-edge t-sans">SpillRef</text>
+</g>
+<path d="M 750 852 L 750 900" marker-end="url(#arrowhead)" data-edge-id="save-retain" data-edge-from="save" data-edge-to="retain" class="a-default"></path>
+<g data-edge-id="save-retain">
+<rect x="724" y="868" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="750" y="879.5" text-anchor="middle" class="t-edge t-sans">剩余预算</text>
+</g>
+<path d="M 750 972 L 750 1020" marker-end="url(#arrowhead)" data-edge-id="retain-visible" data-edge-from="retain" data-edge-to="visible" class="a-default"></path>
+<g data-edge-id="retain-visible">
+<rect x="734" y="988" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="750" y="999.5" text-anchor="middle" class="t-edge t-sans">拼装</text>
+</g>
+<path d="M 640 1056 L 560 1056" marker-end="url(#arrowhead)" data-edge-id="visible-print" data-edge-from="visible" data-edge-to="print" class="a-default"></path>
+<g data-edge-id="visible-print">
+<rect x="573.7" y="1048" width="52.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="600" y="1059.5" text-anchor="middle" class="t-edge t-sans">content</text>
+</g>
+<g id="node-cfg" data-node-id="cfg">
+<title>cordis.patch.yml · 15 行清单 + noprune overlay · spill 两行 + big-text</title>
+<rect x="40" y="60" width="220" height="72" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="56" y="86" class="t-label t-sans">cordis.patch.yml</text>
+<text x="56" y="106" class="t-sub t-sans">15 行清单 + noprune overlay</text>
+<text x="56" y="124" class="t-tag t-mono">spill 两行 + big-text</text>
+<text x="246" y="82" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-boot2" data-node-id="boot2">
+<title>boot() #2 · 第二棵树：patch + overlay · src/index.ts:141</title>
+<rect x="40" y="180" width="220" height="72" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="56" y="206" class="t-label t-sans">boot() #2</text>
+<text x="56" y="226" class="t-sub t-sans">第二棵树：patch + overlay</text>
+<text x="56" y="244" class="t-tag t-mono">src/index.ts:141</text>
+<text x="246" y="202" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-calltool" data-node-id="calltool">
+<title>callTool(big_text) · size: huge · 带会话 owner · src/index.ts:152</title>
+<rect x="40" y="300" width="220" height="72" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="56" y="326" class="t-label t-sans">callTool(big_text)</text>
+<text x="56" y="346" class="t-sub t-sans">size: huge · 带会话 owner</text>
+<text x="56" y="364" class="t-tag t-mono">src/index.ts:152</text>
+<text x="246" y="322" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="node-batch" data-node-id="batch">
+<title>ctx.tools.execute() · 批接口：注册→可见→pre→执行 · tools.ts:41</title>
+<rect x="40" y="420" width="220" height="72" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="56" y="446" class="t-label t-sans">ctx.tools.execute()</text>
+<text x="56" y="466" class="t-sub t-sans">批接口：注册→可见→pre→执行</text>
+<text x="56" y="484" class="t-tag t-mono">tools.ts:41</text>
+<text x="246" y="442" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-bigtext" data-node-id="bigtext">
+<title>big_text 执行 · 16000 词 / 148889 字符 · big-text.ts:30</title>
+<rect x="40" y="540" width="220" height="72" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="56" y="566" class="t-label t-sans">big_text 执行</text>
+<text x="56" y="586" class="t-sub t-sans">16000 词 / 148889 字符</text>
+<text x="56" y="604" class="t-tag t-mono">big-text.ts:30</text>
+<text x="246" y="562" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-pruner" data-node-id="pruner">
+<title>tool-result-pruner · disabled: true · 不在链上 · cordis.noprune.yml</title>
+<rect x="340" y="300" width="220" height="72" rx="8" class="c-security" stroke-width="1.5"></rect>
+<text x="356" y="326" class="t-label t-sans">tool-result-pruner</text>
+<text x="356" y="346" class="t-sub t-sans">disabled: true · 不在链上</text>
+<text x="356" y="364" class="t-tag t-mono">cordis.noprune.yml</text>
+<text x="546" y="322" class="t-type t-mono" text-anchor="end" fill="#e11d48">SECURITY</text>
+</g>
+<g id="node-postexec" data-node-id="postexec">
+<title>tools/post-execute · 瀑布链：prepend 者先跑 · spill-policy/src/index.ts:134</title>
+<rect x="340" y="540" width="220" height="72" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="356" y="566" class="t-label t-sans">tools/post-execute</text>
+<text x="356" y="586" class="t-sub t-sans">瀑布链：prepend 者先跑</text>
+<text x="356" y="604" class="t-tag t-mono">spill-policy/src/index.ts:134</text>
+<text x="546" y="562" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-spill" data-node-id="spill">
+<title>spill-policy 第一环 · await next() → 拿下游 accept · index.ts:134-135</title>
+<rect x="640" y="540" width="220" height="72" rx="8" class="c-security" stroke-width="1.5"></rect>
+<text x="656" y="566" class="t-label t-sans">spill-policy 第一环</text>
+<text x="656" y="586" class="t-sub t-sans">await next() → 拿下游 accept</text>
+<text x="656" y="604" class="t-tag t-mono">index.ts:134-135</text>
+<text x="846" y="562" class="t-type t-mono" text-anchor="end" fill="#e11d48">SECURITY</text>
+</g>
+<g id="node-price" data-node-id="price">
+<title>bound() 计价 · 超 12500 token 预算 · index.ts:99</title>
+<rect x="640" y="660" width="220" height="72" rx="8" class="c-security" stroke-width="1.5"></rect>
+<text x="656" y="686" class="t-label t-sans">bound() 计价</text>
+<text x="656" y="706" class="t-sub t-sans">超 12500 token 预算</text>
+<text x="656" y="724" class="t-tag t-mono">index.ts:99</text>
+<text x="846" y="682" class="t-type t-mono" text-anchor="end" fill="#e11d48">SECURITY</text>
+</g>
+<g id="node-save" data-node-id="save">
+<title>spillStore.saveText() · spill-local 后端 · 全文落盘 · index.ts:104</title>
+<rect x="640" y="780" width="220" height="72" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="656" y="806" class="t-label t-sans">spillStore.saveText()</text>
+<text x="656" y="826" class="t-sub t-sans">spill-local 后端 · 全文落盘</text>
+<text x="656" y="844" class="t-tag t-mono">index.ts:104</text>
+<text x="846" y="802" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-file" data-node-id="file">
+<title>溢写文件 · SpillRef：路径 + 取回指引 · spill-local/src/store.ts</title>
+<rect x="940" y="780" width="220" height="72" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="956" y="806" class="t-label t-sans">溢写文件</text>
+<text x="956" y="826" class="t-sub t-sans">SpillRef：路径 + 取回指引</text>
+<text x="956" y="844" class="t-tag t-mono">spill-local/src/store.ts</text>
+<text x="1146" y="802" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-retain" data-node-id="retain">
+<title>retainContent() · 头/尾各半预算 · fitText 二分 · retention.ts:57</title>
+<rect x="640" y="900" width="220" height="72" rx="8" class="c-security" stroke-width="1.5"></rect>
+<text x="656" y="926" class="t-label t-sans">retainContent()</text>
+<text x="656" y="946" class="t-sub t-sans">头/尾各半预算 · fitText 二分</text>
+<text x="656" y="964" class="t-tag t-mono">retention.ts:57</text>
+<text x="846" y="922" class="t-type t-mono" text-anchor="end" fill="#e11d48">SECURITY</text>
+</g>
+<g id="node-visible" data-node-id="visible">
+<title>头 + [...] + 尾 + 通知 · 相邻 text 合并 → 49932 字符 · index.ts:117-126</title>
+<rect x="640" y="1020" width="220" height="72" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="656" y="1046" class="t-label t-sans">头 + [...] + 尾 + 通知</text>
+<text x="656" y="1066" class="t-sub t-sans">相邻 text 合并 → 49932 字符</text>
+<text x="656" y="1084" class="t-tag t-mono">index.ts:117-126</text>
+<text x="846" y="1042" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-print" data-node-id="print">
+<title>场景打印「模型可见」 · 头 80 字 / 尾 260 字 / 通知 · src/index.ts:154</title>
+<rect x="340" y="1020" width="220" height="72" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="356" y="1046" class="t-label t-sans">场景打印「模型可见」</text>
+<text x="356" y="1066" class="t-sub t-sans">头 80 字 / 尾 260 字 / 通知</text>
+<text x="356" y="1084" class="t-tag t-mono">src/index.ts:154</text>
+<text x="546" y="1042" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="legend">
+<rect x="60" y="1129" width="12" height="12" rx="3" class="c-database" stroke-width="1"></rect>
+<text x="78" y="1139" class="t-legend t-sans">装配清单 / 溢写文件</text>
+<rect x="193.14" y="1129" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="211.14" y="1139" class="t-legend t-sans">dsh / cordis 运行期</text>
+<rect x="335.08" y="1129" width="12" height="12" rx="3" class="c-frontend" stroke-width="1"></rect>
+<text x="353.08" y="1139" class="t-legend t-sans">场景代码</text>
+<rect x="405.08" y="1129" width="12" height="12" rx="3" class="c-messagebus" stroke-width="1"></rect>
+<text x="423.08" y="1139" class="t-legend t-sans">事件瀑布</text>
+<rect x="475.08" y="1129" width="12" height="12" rx="3" class="c-security" stroke-width="1"></rect>
+<text x="493.08" y="1139" class="t-legend t-sans">节流机制（spill 在链上 · pruner 被关）</text>
+<rect x="728.78" y="1129" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="746.78" y="1139" class="t-legend t-sans">模型可见内容</text>
+</g>
+</svg>
+</div>
+</div>
+<script>
+document.getElementById('toggle').addEventListener('click', function () {
+  var body = document.body
+  body.dataset.theme = body.dataset.theme === 'dark' ? '' : 'dark'
+})
+</script>
+</body>
+</html>

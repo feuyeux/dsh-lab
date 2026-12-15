@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "S4 · 取消的运行原理：空闲幂等清 inbox，在途沿 signal 真实中止",
+    "locale": "zh-CN",
+    "output": "diagrams/s4-cancel-semantics.html",
+    "viewBox": [1000, 930],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "宿主驱动" },
+        "backend": { "label": "driver / 运行时" },
+        "external": { "label": "脚本化适配器（模型缝）" },
+        "security": { "label": "取消信号" },
+        "messagebus": { "label": "会话日志" }
+      }
+    },
+    "notes": [
+      "cancel() 默认先 inbox.clear() 再中止在途活动；keepInbox: true 只中止、保留排队工作",
+      "cancel 的 cause（{ kind: 'user' }）沿 signal 传到适配器的 options.signal",
+      "hang 路由挂起等待 abort，抛出后被 LlmRuntime 规范化为 aborted 终局，turn/end 的 reason 如实记录",
+      "在途取消必须先用 agent/status 等到 running：立刻 cancel 可能打在空闲态上，测不到在途路径"
+    ]
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "idle-twice",
+      "type": "frontend",
+      "label": "空闲连按两次 cancel",
+      "sublabel": "幂等：不报错，status=idle",
+      "tag": "src/index.ts:137-139",
+      "pos": [40, 110],
+      "size": [360, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 137 }]
+    },
+    {
+      "id": "idle-default",
+      "type": "backend",
+      "label": "默认 cancel",
+      "sublabel": "先 inbox.clear() 再中止",
+      "tag": "排队剩 0 条",
+      "pos": [40, 270],
+      "size": [360, 100],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 192 }]
+    },
+    {
+      "id": "idle-keep",
+      "type": "backend",
+      "label": "cancel({ keepInbox: true })",
+      "sublabel": "只中止，保留排队工作",
+      "tag": "排队剩 1 条",
+      "pos": [40, 430],
+      "size": [360, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 145 }]
+    },
+    {
+      "id": "hang-start",
+      "type": "frontend",
+      "label": "followup 后等 running",
+      "sublabel": "agent/status 等到 running 再 cancel",
+      "tag": "src/index.ts:159-170",
+      "pos": [560, 110],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 159 }]
+    },
+    {
+      "id": "hang-stream",
+      "type": "external",
+      "label": "hang 路由：stream 挂起",
+      "sublabel": "block-start 后等 options.signal",
+      "tag": "scripted-adapter.ts:36-45",
+      "pos": [560, 270],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/plugins/scripted-adapter.ts", "line": 36 }]
+    },
+    {
+      "id": "hang-signal",
+      "type": "security",
+      "label": "cancel → signal 中止",
+      "sublabel": "throwIfAborted() 抛出",
+      "tag": "cause: { kind: 'user' }",
+      "pos": [560, 430],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 170 }]
+    },
+    {
+      "id": "hang-normalize",
+      "type": "backend",
+      "label": "LlmRuntime 规范化",
+      "sublabel": "抛出 → aborted 终局",
+      "tag": "llm/llm/src/types.ts:489-494",
+      "pos": [560, 590],
+      "size": [380, 100],
+      "sources": [{ "path": "sources/deepseek-harness/packages/llm/llm/src/types.ts", "line": 489 }]
+    },
+    {
+      "id": "hang-end",
+      "type": "messagebus",
+      "label": "turn/end reason=aborted",
+      "sublabel": "status 回到 idle",
+      "tag": "在途真实中止，不是标记",
+      "pos": [560, 750],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 173 }]
+    }
+  ],
+  "connections": [
+    { "id": "e-idle1", "from": "idle-twice", "to": "idle-default", "label": "再入队", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-idle2", "from": "idle-default", "to": "idle-keep", "label": "再入队", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-h1", "from": "hang-start", "to": "hang-stream", "label": "模型请求", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-h2", "from": "hang-stream", "to": "hang-signal", "label": "cancel", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-h3", "from": "hang-signal", "to": "hang-normalize", "label": "抛出", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-h4", "from": "hang-normalize", "to": "hang-end", "label": "落日志", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "annotations": [
+    { "text": "前半 · 空闲态的 inbox 语义（s4 路由）", "pos": [40, 96], "size": "caption" },
+    { "text": "后半 · hang 路由上的在途中止", "pos": [560, 96], "size": "caption" }
+  ]
+}

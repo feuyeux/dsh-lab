@@ -1,0 +1,53 @@
+runtime = <runtime>
+
+=== S1 注册工具与 effect 回收 ===
+启用前工具数：0（word-count 行初始禁用）
+启用后新增：word_count
+调用结果：3 词 / 31 字符
+禁用后工具集合已回收（0 个）
+
+=== S2 pre-execute 权限门 ===
+pre-execute 拦截 word_count
+模型看到的拒绝原因：Error: 本场景规定：word_count 一律拒绝
+
+=== S3 post-execute 结果变换 ===
+返回内容：3 词 / 13 字符 （本次结果由 post-execute 监听补充说明）
+
+=== S4 按 agent 收紧可见工具 ===
+全局可见工具数：1
+该 agent 可见：word_count（1 个）
+全局仍为 1 个（scoped 收紧不外溢）
+
+=== S5 单调守卫：只能拒绝，不能放行 ===
+guard 的拒绝原因：Error: 守卫禁止：word_count 在本场景不可用
+移除 guard 后恢复：2 词 / 13 字符
+
+=== S6 tools/change：注册、注销、可见性都触发 ===
+启用 tool-shelf → 4 次 change，每次新增一个：note_write, probe_zeta, note_read, probe_alpha
+回调实参个数：0（0.3.0-rc.2 的 tools/change 没有 payload，差值要观察者自己 diff）
+禁用 tool-shelf → 4 次 change，逐个消失：probe_alpha, note_read, probe_zeta, note_write
+agent 收紧可见性 → 1 次 change，全局差值全空（scoped 变化看不见）
+该 agent 可见：note_read
+
+=== S7 tools/execute 与 tools/result：同一次调用的两个观察点 ===
+tools/execute：name=word_count token=symbol 参数键=[text] 参数已冻结=true 入口 exec 已冻结=false
+  next() 之后（post-execute 之前）看到：3 词 / 13 字符
+tools/result：exec 已冻结=true result 已冻结=true isError=false value={"words":3,"chars":13}
+  post-execute 之后看到：3 词 / 13 字符 （S7 在 post-execute 追注）（比上一行多出追注）
+被 guard 拒绝的调用：tools/execute 增量 0 次，tools/result 增量 1 次（isError=true，error.code=undefined）
+
+=== S8 presentation：diff / generic / 默认回落 ===
+note_write.presentCall   → card=diff title=Write <demo>/.dsh-home\notes\presentation.txt diffs=1 locations=1
+note_write.presentResult → card=diff title=已写入 <demo>/.dsh-home\notes\presentation.txt diffs=1
+note_read.presentCall     → card=generic title=Read <demo>/.dsh-home\notes\presentation.txt kind=read locations=1
+probe_alpha.presentCall   → undefined（未声明 → UI 用默认卡片）
+写出的文件：.dsh-home\notes\presentation.txt（17 字符）
+
+=== S9 toolOrder：顺序由配置决定，不等于注册顺序 ===
+注册顺序（tool-shelf 里 register 的先后）：note_write → probe_zeta → note_read → probe_alpha
+未配置 toolOrder → note_read → note_write → probe_alpha → probe_zeta（字典序）
+toolOrder = [probe_zeta, <unlisted-tools>, note_write] → probe_zeta → note_read → probe_alpha → note_write
+toolOrder 写了未注册的 ghost → 装配失败：toolOrder lists unregistered tool "ghost"; known tools: note_read, note_write, probe_alpha, probe_zeta
+复位 toolOrder → note_read → note_write → probe_alpha → probe_zeta（回到字典序）
+
+TOOL_PIPELINE_OK

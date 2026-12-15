@@ -1,0 +1,57 @@
+   [pricing] 上线，当前折扣 = 9折
+   [checkout] apply #1，结账折扣 = 9折
+   [heartbeat] apply #1（与 pricing 无关）
+C06 · HMR 原位替换（Bun · registry.replace 缝）
+
+① 基线：pricing uid = 10，当前折扣 = 9折
+
+② 把 pricing.ts 从「9折」改成「8折」并热替换：
+   改动前后 src/plugins/.pricing-r2.ts（新文件 → 14 行，只列有变化的行）：
+   +  1 │ import type { Context } from 'cordis'
+   +  2 │ import type {} from '../seam.ts'
+   +  3 │ import { logApply } from '../seam.ts'
+   +  4 │
+   +  5 │ export const name = 'pricing'
+   +  6 │ export const rate = '8折'
+   +  7 │
+   +  8 │ let applies = 0
+   +  9 │
+   + 10 │ export function apply(ctx: Context) {
+   + 11 │   applies += 1
+   + 12 │   logApply('pricing', applies, `   [pricing] 上线，当前折扣 = ${rate}`)
+   + 13 │   ctx.provide('pricing', { rate })
+   + 14 │ }
+   [pricing] 上线，当前折扣 = 8折
+   [checkout] apply #2，结账折扣 = 8折
+   替换成功：uid 不变 = true，当前折扣 = 8折（checkout 已自动刷新，heartbeat 保持 #1）
+
+③ 把 pricing.ts 写成坏导出（apply = 42）再试：
+   改动前后 src/plugins/.pricing-r3.ts（新文件 → 2 行，只列有变化的行）：
+   +  1 │ export const rate = '坏版本'
+   +  2 │ export const apply = 42
+   替换拦截：ok=false，当前折扣仍 = 8折（旧组件稳跑）
+   原因：导出校验失败：apply 不是函数
+   修好为「7折」后再次热替换：
+   改动前后 src/plugins/.pricing-r4.ts（新文件 → 14 行，只列有变化的行）：
+   +  1 │ import type { Context } from 'cordis'
+   +  2 │ import type {} from '../seam.ts'
+   +  3 │ import { logApply } from '../seam.ts'
+   +  4 │
+   +  5 │ export const name = 'pricing'
+   +  6 │ export const rate = '7折'
+   +  7 │
+   +  8 │ let applies = 0
+   +  9 │
+   + 10 │ export function apply(ctx: Context) {
+   + 11 │   applies += 1
+   + 12 │   logApply('pricing', applies, `   [pricing] 上线，当前折扣 = ${rate}`)
+   + 13 │   ctx.provide('pricing', { rate })
+   + 14 │ }
+   [pricing] 上线，当前折扣 = 7折
+   [checkout] apply #3，结账折扣 = 7折
+   恢复成功：uid 不变 = true，当前折扣 = 7折
+
+④ 静态主入口依赖边界（src/host.ts 静态 import 的 host-marker.ts）：
+   skipped = host-module 属于 Node 模块缓存层边界；Bun 侧演示 core registry.replace 缝
+
+演示结束（插件文件已恢复原状）

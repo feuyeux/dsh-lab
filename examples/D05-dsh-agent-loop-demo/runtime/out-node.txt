@@ -1,0 +1,42 @@
+runtime = <runtime>
+
+=== S1 脚本化 turn：turn/step 边界 ===
+边界事件：turn/start → step/start → step/end → step/start → step/end → turn/end
+tool/call × 1，assistant/message × 2
+step/start × 2（工具步 + 回答步）
+
+=== S2 turn-stopping 时 steer ===
+turn 1 即将结束，steer 注入续跑消息
+steer 触发：true，本 turn 共 3 个 step（S1 无 steer 时实测 2 个）
+
+=== S3 inbox 三通道：followup / steer / inject ===
+初始：next-turn 0 条，next-step 0 条
+send(next-turn, wakeup=false) 后：next-turn 1 条，status=idle
+inject 后：next-step 1 条，status=idle
+clear 后：next-turn 0 条，next-step 0 条
+
+=== S4 取消在途工作 ===
+空闲时连续 cancel 不报错，status=idle
+默认 cancel 清空 inbox：剩 0 条
+keepInbox cancel 保留排队：剩 1 条
+turn 已在途：status=running
+cancel 后：status=idle，turn/end reason=aborted
+
+=== S5 agent/status 事件 ===
+初始 status：idle
+status 变化：running → idle
+
+=== S6 agent 事件五连：created / pre-step / request / request-error / disposed ===
+created → id=agent-loop-s6-<id>，source=startup，signal=未中止
+created → id=agent-loop-s6-<id>-<id>，source=startup，signal=未中止
+pre-step → turn=1，step=1，messages=1，路由=lab-scripted/s6
+pre-step → turn=1，step=2，messages=0，路由=lab-scripted/s6
+pre-step → turn=1，step=1，messages=1，路由=lab-scripted/fail
+request → turn=1，step=1，路由=lab-scripted/s6，maxTokens=未设
+request → turn=1，step=2，路由=lab-scripted/s6，maxTokens=未设
+request → turn=1，step=1，路由=lab-scripted/fail，maxTokens=未设
+request-error → turn=1，step=1，provider=lab-scripted，code=RATE_LIMIT，retryPolicy=normal/maxRetries=5
+disposed → id=agent-loop-s6-<id>
+disposed → id=agent-loop-s6-<id>-<id>
+
+AGENT_LOOP_OK

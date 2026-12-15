@@ -1,0 +1,43 @@
+C08 · include 与 patches：把公共配置拆出去，父清单按需覆盖
+  结构：cordis.yml（根清单）──include──▶ profiles/base.yml（子清单）
+  启动插件：digest(daily), email(smtp), welcome(slack)
+  （debug-log 因 !!js true 禁用未启动；welcome 的 slack 与 webhook 均来自根清单 patches）
+
+=== ① include：每层 Include 拥有自己的声明 ===
+  根清单的 Include：cordis.yml
+  root.resolve('base')    ✓ 命中（根清单里的一行）
+  root.resolve('welcome') ✗ 失败：welcome 不归根 Include 管
+  子清单的 Include：base.yml
+  base.resolve('welcome') ✓ 命中（子清单里的一行）
+  路径基准：子文件里的 ../src/plugins/notifier.ts 相对 profiles/ 解析，不是根目录。
+  跨文件定位要拿对应的 Include 实例；id 不再加 <include>:<local> 前缀。
+
+=== ② patches：父清单在不改子文件的前提下，覆盖树里的配置 ===
+  1) 改字段（patch[0]：welcome.config.channel = slack）
+     磁盘 profiles/base.yml：channel=console
+     运行树里的实际配置：     channel=slack
+     手改子文件成 manual 再 refresh()：磁盘=manual，树里仍=slack（父清单赢，且不改子文件）
+  2) 加行（patch[1]：往 notify-group 插入 webhook）
+     磁盘 profiles/base.yml：子行=[email]（无 webhook）
+     运行树 notify-group：    webhook 行 存在（只活在内存树里）
+  3) name 校验（patch[2]：对 email 设 disabled=true，但 name 写错成 ./src/plugins/wrong-plugin.ts）
+     实际 name 是 ../src/plugins/notifier.ts → 整条 patch 跳过，email 仍为 ACTIVE
+
+=== ③ 运行时写回与 !!js：改子清单的一行，只写回它自己的文件 ===
+  执行：base.update('digest', { disabled: true }) + base.settle()
+  插件生命周期：    digest 已卸载（dispose）
+  cordis.yml：      字节未变
+  profiles/base.yml：已重写，digest 行新增 disabled: true（注释 10 处 → 0 处）
+  !!js 标签保留：   debug-log 仍是 disabled: !!js true，email 仍是 disabled: !!js false
+  求值时机：        只在加载时算一次（email 仍 ACTIVE，没有被 truthy 对象误禁）
+
+=== ④ 删掉子文件：不崩溃、改动留内存，文件回来后以文件为准 ===
+  1) 删除 profiles/base.yml 并 refresh()：不抛错，welcome 仍为 ACTIVE
+  2) 文件缺失时 update 两行 + settle()（文件存在=false）：
+     内存树：email.channel=from-memory，digest.channel=after-delete
+  3) 外部放回 profiles/base.yml（别人把 email.channel 改成了 from-file），再 refresh()：
+     - email.channel  = from-file  ← 冲突键：file wins，内存的 from-memory 被丢弃（插件已按 from-file 重启）
+     - digest.channel = after-delete  ← 无冲突键：自动补写回磁盘（磁盘核对=after-delete）
+
+演示完成；profiles/base.yml 已还原。
+C08_INCLUDE_PATCHES_OK

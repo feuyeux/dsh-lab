@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "S1 · 一个脚本化 turn 的运行原理：边界事件全部落在会话日志",
+    "locale": "zh-CN",
+    "output": "diagrams/s1-turn-steps.html",
+    "viewBox": [1000, 920],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "宿主驱动" },
+        "backend": { "label": "dsh-agent-loop 推进" },
+        "external": { "label": "脚本化适配器（模型缝）" },
+        "messagebus": { "label": "事件观察" }
+      }
+    },
+    "notes": [
+      "宿主只做两件事：followup 塞消息、session/event 收边界——推进归 driver",
+      "实测边界：turn/start → step/start → step/end → step/start → step/end → turn/end",
+      "tool/call × 1 是脚本第 1 步的 word_count 调用真被执行；assistant/message × 2 是两步各一条",
+      "baselineSteps = 2 由本场景实测传出，S2 拿它做对照，不写死数字"
+    ]
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "followup",
+      "type": "frontend",
+      "label": "agent.followup(msg)",
+      "sublabel": "send(next-turn, true)：入队并唤醒",
+      "tag": "src/index.ts:72",
+      "pos": [40, 80],
+      "size": [360, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 72 }]
+    },
+    {
+      "id": "turn-start",
+      "type": "backend",
+      "label": "driver 唤醒，开 turn",
+      "sublabel": "turn/start 先落会话日志",
+      "tag": "core/agent-loop/src/agent.ts:360-407",
+      "pos": [40, 240],
+      "size": [360, 100],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 360 }]
+    },
+    {
+      "id": "observer",
+      "type": "messagebus",
+      "label": "session/event 观察者",
+      "sublabel": "收 6 个边界事件并计数",
+      "tag": "tool/call × 1 · assistant/message × 2",
+      "pos": [560, 240],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 66 }]
+    },
+    {
+      "id": "step1",
+      "type": "backend",
+      "label": "step 1：工具步",
+      "sublabel": "step/start → 请求 → 执行工具批 → step/end",
+      "tag": "word_count 真被执行 · tool/call × 1",
+      "pos": [40, 400],
+      "size": [360, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 360 }]
+    },
+    {
+      "id": "script1",
+      "type": "external",
+      "label": "脚本化 s1 路由 · 第 1 步",
+      "sublabel": "产出 word_count 工具调用",
+      "tag": "finish: tool-calls",
+      "pos": [560, 400],
+      "size": [380, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/plugins/scripted-adapter.ts", "line": 54 }]
+    },
+    {
+      "id": "step2",
+      "type": "backend",
+      "label": "step 2：回答步",
+      "sublabel": "再请求 → 最终文本 → step/end",
+      "tag": "assistant/message × 2（两步各一条）",
+      "pos": [40, 570],
+      "size": [360, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 360 }]
+    },
+    {
+      "id": "script2",
+      "type": "external",
+      "label": "脚本化 s1 路由 · 第 2 步",
+      "sublabel": "给最终文本回答",
+      "tag": "finish: stop",
+      "pos": [560, 570],
+      "size": [380, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/plugins/scripted-adapter.ts", "line": 66 }]
+    },
+    {
+      "id": "turn-end",
+      "type": "backend",
+      "label": "turn/end：completed",
+      "sublabel": "循环停止，agent 回到 idle",
+      "tag": "边界：turn/start → 2×step → turn/end",
+      "pos": [40, 740],
+      "size": [360, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 75 }]
+    }
+  ],
+  "connections": [
+    { "id": "e-wake", "from": "followup", "to": "turn-start", "label": "唤醒", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-observe", "from": "turn-start", "to": "observer", "label": "边界与计数", "fromSide": "right", "toSide": "left" },
+    { "id": "e-step1", "from": "turn-start", "to": "step1", "label": "推进", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-req1", "from": "step1", "to": "script1", "label": "模型请求", "fromSide": "right", "toSide": "left" },
+    { "id": "e-step2", "from": "step1", "to": "step2", "label": "工具结果回填", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-req2", "from": "step2", "to": "script2", "label": "模型请求", "fromSide": "right", "toSide": "left" },
+    { "id": "e-end", "from": "step2", "to": "turn-end", "label": "收尾", "fromSide": "bottom", "toSide": "top" }
+  ]
+}

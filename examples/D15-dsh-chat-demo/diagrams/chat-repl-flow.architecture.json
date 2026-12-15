@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D15 · dsh 交互式终端：一次输入到一次 turn 的完整路径",
+    "locale": "zh-CN",
+    "output": "diagrams/chat-repl-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": {
+          "label": "dsh / cordis 运行期动作"
+        },
+        "database": {
+          "label": "落盘与自检"
+        },
+        "external": {
+          "label": "退出"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "bin",
+      "type": "backend",
+      "label": "bin.ts",
+      "sublabel": "commander · 四个子命令",
+      "tag": "src/cli/bin.ts:56",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/bin.ts",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "bootChatDemo()",
+      "sublabel": "装出 ctx · 89 行 patch",
+      "tag": "src/boot.ts:148",
+      "pos": [
+        320,
+        40
+      ],
+      "size": [
+        220,
+        96
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/boot.ts",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "id": "repl",
+      "type": "backend",
+      "label": "Repl.run",
+      "sublabel": "起 REPL 循环",
+      "tag": "src/cli/repl.ts:67",
+      "pos": [
+        320,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/repl.ts",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "type": "backend",
+      "label": "agents.create / resume",
+      "sublabel": "agent 作用域接缝",
+      "tag": "repl.ts:152",
+      "pos": [
+        320,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/repl.ts",
+          "line": 152
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "type": "backend",
+      "label": "agent.followup",
+      "sublabel": "普通输入进 inbox",
+      "tag": "repl.ts:345",
+      "pos": [
+        320,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/repl.ts",
+          "line": 345
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "type": "backend",
+      "label": "composeAgentScope",
+      "sublabel": "装两个回答器",
+      "tag": "repl.ts:171",
+      "pos": [
+        600,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/repl.ts",
+          "line": 171
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "type": "backend",
+      "label": "approval/request",
+      "sublabel": "终端 y/n 菜单",
+      "tag": "repl.ts:173",
+      "pos": [
+        600,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/repl.ts",
+          "line": 173
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "type": "backend",
+      "label": "user-questions/request",
+      "sublabel": "选择题 + 自由回答",
+      "tag": "repl.ts:182",
+      "pos": [
+        600,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/repl.ts",
+          "line": 182
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "type": "backend",
+      "label": "agent/assistant-stream",
+      "sublabel": "文本 / 推理 / 工具增量",
+      "tag": "repl.ts:212",
+      "pos": [
+        880,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/repl.ts",
+          "line": 212
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "type": "backend",
+      "label": "session/event",
+      "sublabel": "tool/call · tool/result 一行摘要",
+      "tag": "repl.ts:246",
+      "pos": [
+        880,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/repl.ts",
+          "line": 246
+        }
+      ]
+    },
+    {
+      "id": "persist",
+      "type": "database",
+      "label": "session-persistence-jsonl",
+      "sublabel": "会话 append-only 落盘",
+      "tag": "cordis.patch.yml:96",
+      "pos": [
+        880,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/cordis.patch.yml",
+          "line": 96
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "type": "backend",
+      "label": "sessionQuery.readSession",
+      "sublabel": "读回事件流",
+      "tag": "src/cli/traj.ts:235",
+      "pos": [
+        1160,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/traj.ts",
+          "line": 235
+        }
+      ]
+    },
+    {
+      "id": "fold",
+      "type": "backend",
+      "label": "foldTurns",
+      "sublabel": "turn 折叠 + surface",
+      "tag": "src/cli/traj.ts:49",
+      "pos": [
+        1160,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/traj.ts",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "id": "probe",
+      "type": "database",
+      "label": "BOOT_PROBE",
+      "sublabel": "19 服务 + 工具目录断言",
+      "tag": "bin.ts:213",
+      "pos": [
+        1160,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D15-dsh-chat-demo/src/cli/bin.ts",
+          "line": 213
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "bin-boot",
+      "from": "bin",
+      "to": "boot",
+      "label": "chat",
+      "route": "straight"
+    },
+    {
+      "id": "fan-repl",
+      "from": "boot",
+      "to": "repl",
+      "label": "S1"
+    },
+    {
+      "id": "fan-scope",
+      "from": "boot",
+      "to": "scope",
+      "label": "S2"
+    },
+    {
+      "id": "fan-stream",
+      "from": "boot",
+      "to": "stream",
+      "label": "S3"
+    },
+    {
+      "id": "fan-read",
+      "from": "boot",
+      "to": "read",
+      "label": "S4"
+    },
+    {
+      "id": "repl-agents",
+      "from": "repl",
+      "to": "agents",
+      "route": "straight"
+    },
+    {
+      "id": "agents-followup",
+      "from": "agents",
+      "to": "followup",
+      "route": "straight"
+    },
+    {
+      "id": "scope-approval",
+      "from": "scope",
+      "to": "approval",
+      "route": "straight"
+    },
+    {
+      "id": "approval-questions",
+      "from": "approval",
+      "to": "questions",
+      "route": "straight"
+    },
+    {
+      "id": "stream-events",
+      "from": "stream",
+      "to": "events",
+      "route": "straight"
+    },
+    {
+      "id": "events-persist",
+      "from": "events",
+      "to": "persist",
+      "route": "straight"
+    },
+    {
+      "id": "read-fold",
+      "from": "read",
+      "to": "fold",
+      "route": "straight"
+    },
+    {
+      "id": "fold-probe",
+      "from": "fold",
+      "to": "probe",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "一个能用的终端拼了什么",
+      "items": [
+        "89 行 cordis.patch.yml 装出整棵服务树：模型路由、会话、存储、工具、审批、委派、长期运行、外部能力",
+        "两份副本的代价：anthropic-compat 与 safety-guardrail 与 10 / 20 号示例同源但互不引用——拷走本目录不用带兄弟示例",
+        "bootChatDemo() 只做三件事：DSH_HOME 指到示例内、loadOverlayPatches 校验清单、boot() 装树",
+        "沙箱临时根有真实坑：Windows 沙箱要给临时目录加临时写 SID 的 ACL，父目录权限不对就直接失败"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "人机交互在同一条 waterfall 上",
+      "items": [
+        "审批：护栏返回 ask → 管线调 approval/request → 终端翻成 y/n → allowed-once / rejected",
+        "提问：user-questions/request 的结构化选择题在终端渲染，还能自填答案",
+        "两个回答器都装在 agent 作用域（setup 回调）里：agent 释放时自动解绑",
+        "斜杠命令走 commands 服务；/new /model /traj /sessions 是本工程私有的本地视图，不进会话日志"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "渲染与自检",
+      "items": [
+        "session/event 的签名是 (session, event) 两个位置参数——按 payload 解构会静默收不到事件",
+        "流式帧、工具调用、turn 边界分别着色渲染；运行期错误必须可见",
+        "会话 append-only 落盘后，traj 子命令读回事件流并折叠成 turn，可选打印模型可见历史",
+        "info 子命令是启动探针：断言 19 必检服务在场 + 27 个工具的名字目录（不只数数量）"
+      ]
+    }
+  ]
+}

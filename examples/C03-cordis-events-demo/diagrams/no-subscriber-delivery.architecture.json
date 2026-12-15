@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "无人订阅时的派发：空转、兜底与不重放",
+    "output": "no-subscriber-delivery.html",
+    "viewBox": [1500, 640],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "场景驱动" },
+        "messagebus": { "label": "事件派发点" },
+        "database": { "label": "钩子表" },
+        "backend": { "label": "派发结果" },
+        "cloud": { "label": "设计边界" }
+      }
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "call",
+      "type": "frontend",
+      "label": "派发调用（无人订阅）",
+      "sublabel": "ctx.emit('evt') 等五种模式",
+      "tag": "五种模式共用 _resolve",
+      "pos": [60, 250],
+      "size": [250, 100]
+    },
+    {
+      "id": "resolve",
+      "type": "messagebus",
+      "label": "_resolve 预处理",
+      "sublabel": "shift thisArg 与事件名",
+      "tag": "events.ts:84-94",
+      "pos": [410, 250],
+      "size": [280, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 84 }]
+    },
+    {
+      "id": "meta",
+      "type": "messagebus",
+      "label": "internal/dispatch 元事件",
+      "sublabel": "零订阅也触发：观测派发尝试",
+      "tag": "internal/ 前缀的事件不上报",
+      "pos": [410, 450],
+      "size": [280, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 87 }]
+    },
+    {
+      "id": "empty",
+      "type": "database",
+      "label": "空钩子桶",
+      "sublabel": "_hooks[name] || [] → 空数组",
+      "tag": "不报错 · 不告警 · 不入队",
+      "pos": [780, 250],
+      "size": [280, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 45 }]
+    },
+    {
+      "id": "silent",
+      "type": "backend",
+      "label": "四种静默空操作",
+      "sublabel": "emit · parallel · serial · bail",
+      "tag": "返回 undefined / 已决议 Promise",
+      "pos": [1150, 90],
+      "size": [290, 100]
+    },
+    {
+      "id": "waterfall",
+      "type": "backend",
+      "label": "waterfall：唯一例外",
+      "sublabel": "链为空 → 兜底 inner() 照常执行",
+      "tag": "inner 以无参形式调用",
+      "pos": [1150, 250],
+      "size": [290, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 144 }]
+    },
+    {
+      "id": "replay",
+      "type": "cloud",
+      "label": "无队列 · 无重放",
+      "sublabel": "晚到的订阅者收不到历史事件",
+      "tag": "迟到状态读服务，不补发事件",
+      "pos": [1150, 410],
+      "size": [290, 100]
+    }
+  ],
+  "connections": [
+    { "id": "call-resolve", "from": "call", "to": "resolve", "label": "五种模式共用", "route": "straight" },
+    { "id": "resolve-empty", "from": "resolve", "to": "empty", "label": "过滤后为空", "route": "straight" },
+    { "id": "empty-waterfall", "from": "empty", "to": "waterfall", "label": "链为空", "route": "straight" },
+    { "id": "empty-silent", "from": "empty", "to": "silent", "label": "四种模式空转", "fromSide": "top", "toSide": "left" },
+    { "id": "empty-replay", "from": "empty", "to": "replay", "label": "无缓冲", "fromSide": "bottom", "toSide": "left" },
+    { "id": "resolve-meta", "from": "resolve", "to": "meta", "label": "筛选之前补发", "route": "straight" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "实测（双版本一致）",
+      "items": [
+        "emit / bail / serial / parallel 对未注册事件名：返回 undefined，无异常、无日志",
+        "waterfall('nobody/home', 'p', () => 'inner-fallback') 返回 'inner-fallback'",
+        "先 emit 再 on：后注册的监听器收不到之前那次派发"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "为什么这样设计",
+      "items": [
+        "事件是通知不是队列：框架不替插件缓存消息",
+        "需要「迟到也能拿到状态」时读服务（ctx.xxx），不要等事件重放",
+        "filter 全排除与无订阅同构：都得到空回调数组"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "观测口径",
+      "items": [
+        "internal/dispatch 在筛选之前补发，零订阅也触发",
+        "它观测的是「派发尝试」，不是「投递成功」",
+        "internal/ 开头的事件自身不上报，避免递归观测"
+      ]
+    }
+  ]
+}

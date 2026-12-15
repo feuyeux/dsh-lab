@@ -1,0 +1,30 @@
+{
+  "name": "dsh-settings-demo",
+  "private": true,
+  "type": "module",
+  "description": "配置命名空间：dsh-settings 的 namespace 表单、schemastery 校验、volatile 字段热更新、revision 冲突、secret 脱敏，以及与 bundle/preset 的关系。Node 与 Bun 双运行时，全程离线。",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --import tsx/esm src/index.ts",
+    "start:bun": "bun src/index.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx/esm --test src/settings.test.ts",
+    "test:bun": "bun test src/settings.test.ts"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/cordis-plugin-loader": "1.2.0",
+    "@deepseek-ai/dsh-app-boot": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-config-editor": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "3.20.0",
+    "d19-settings-bundle": "link:./bundle"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.9.3",
+    "tsx": "4.23.15"
+  }
+}

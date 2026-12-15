@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D08 · 人机协作：会话归属 → 审批判决链 · 提问 / 命令 / 清单",
+    "locale": "zh-CN",
+    "output": "diagrams/hitl-interactions.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单与审计落档"
+        },
+        "backend": {
+          "label": "示例代码与运行期服务"
+        },
+        "frontend": {
+          "label": "宿主回答器（人）"
+        },
+        "external": {
+          "label": "封闭结果词汇"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "patch",
+      "type": "database",
+      "label": "cordis.patch.yml",
+      "sublabel": "十五行最小树",
+      "tag": "九行 base + 四行交互面",
+      "pos": [40, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/cordis.patch.yml",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "装配 patch 层 → 最小树",
+      "tag": "src/index.ts:39",
+      "pos": [340, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "ctx.agents.create()",
+      "sublabel": "场景 agent s1…s6",
+      "tag": "provider lab-scripted",
+      "pos": [640, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "backend",
+      "label": "agent.session",
+      "sublabel": "归属会话 · 四个面的挂载点",
+      "tag": "src/index.ts:55",
+      "pos": [640, 190],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "type": "backend",
+      "label": "agent.followup()",
+      "sublabel": "一个真实 turn · insideTurn 挂点",
+      "tag": "src/index.ts:67",
+      "pos": [940, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "type": "backend",
+      "label": "ctx.userQuestions.ask()",
+      "sublabel": "结构化提问 · 答案按 id 回声",
+      "tag": "src/index.ts:229",
+      "pos": [340, 190],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 229
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "type": "backend",
+      "label": "ctx.commands.execute()",
+      "sublabel": "斜杠命令 · 不经模型",
+      "tag": "src/index.ts:258",
+      "pos": [340, 340],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 258
+        }
+      ]
+    },
+    {
+      "id": "todo",
+      "type": "backend",
+      "label": "todo_write",
+      "sublabel": "counts 汇总 · 需归属会话",
+      "tag": "src/index.ts:294",
+      "pos": [340, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 294
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "backend",
+      "label": "setApprovalPolicy('never')",
+      "sublabel": "会话级覆盖 · 先于回答器",
+      "tag": "src/index.ts:159",
+      "pos": [640, 340],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "id": "pretool",
+      "type": "backend",
+      "label": "tools/pre-execute",
+      "sublabel": "返回 ask → 管线代问",
+      "tag": "src/index.ts:175",
+      "pos": [940, 190],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 175
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "type": "backend",
+      "label": "ctx.approval.request()",
+      "sublabel": "审批缝 · turn 内才可发起",
+      "tag": "src/index.ts:108",
+      "pos": [940, 340],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 108
+        }
+      ]
+    },
+    {
+      "id": "waterfall",
+      "type": "frontend",
+      "label": "approval/request waterfall",
+      "sublabel": "回答器认领 · 未认领继续",
+      "tag": "src/index.ts:107",
+      "pos": [940, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 107
+        }
+      ]
+    },
+    {
+      "id": "outcome",
+      "type": "external",
+      "label": "allowed-once / rejected",
+      "sublabel": "unavailable / cancelled",
+      "tag": "fail-closed 兜底",
+      "pos": [940, 640],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 132
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "approval/asked + decided",
+      "sublabel": "审计对落会话日志",
+      "tag": "src/index.ts:92",
+      "pos": [640, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D08-dsh-hitl-demo/src/index.ts",
+          "line": 92
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "patch-boot",
+      "from": "patch",
+      "to": "boot",
+      "route": "straight"
+    },
+    {
+      "id": "boot-agent",
+      "from": "boot",
+      "to": "agent",
+      "route": "straight"
+    },
+    {
+      "id": "agent-turn",
+      "from": "agent",
+      "to": "turn",
+      "route": "straight"
+    },
+    {
+      "id": "agent-session",
+      "from": "agent",
+      "to": "session",
+      "route": "straight"
+    },
+    {
+      "id": "session-questions",
+      "from": "session",
+      "to": "questions",
+      "route": "straight"
+    },
+    {
+      "id": "session-commands",
+      "from": "session",
+      "to": "commands",
+      "route": "straight"
+    },
+    {
+      "id": "session-todo",
+      "from": "session",
+      "to": "todo",
+      "route": "straight"
+    },
+    {
+      "id": "session-policy",
+      "from": "session",
+      "to": "policy",
+      "route": "straight"
+    },
+    {
+      "id": "policy-waterfall",
+      "from": "policy",
+      "to": "waterfall",
+      "route": "straight"
+    },
+    {
+      "id": "turn-pretool",
+      "from": "turn",
+      "to": "pretool",
+      "label": "工具调用",
+      "route": "straight"
+    },
+    {
+      "id": "pretool-approval",
+      "from": "pretool",
+      "to": "approval",
+      "label": "ask",
+      "route": "straight"
+    },
+    {
+      "id": "approval-waterfall",
+      "from": "approval",
+      "to": "waterfall",
+      "route": "straight"
+    },
+    {
+      "id": "waterfall-outcome",
+      "from": "waterfall",
+      "to": "outcome",
+      "route": "straight"
+    },
+    {
+      "id": "outcome-audit",
+      "from": "outcome",
+      "to": "audit",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "装配与归属",
+      "items": [
+        "十五行 = 九行 base + 四行交互面（user-approval / user-questions / commands / tool-todo）+ 两行自写插件（word-count / scripted-adapter）；根 cordis.yml 留空 []，代码里没有一处 ctx.plugin()",
+        "四个面共用同一条宿主接缝：以 agent 会话为归属，没有归属就明确拒绝——审批要 open turn、提问要精确活实例、命令必须指定 agent、todo_write 必须有 owning agent session",
+        "模型侧不挂真实 provider：scripted-adapter 插件一句 registerAdapter(['lab-scripted'], …) 把离线剧本挂上，每个场景用不同 model id 互不串步"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "审批不是弹个框",
+      "items": [
+        "ApprovalOutcome 是封闭联合：allowed-once / rejected / cancelled / unavailable；五路走一遍 = 五对审计事件（approval/asked + approval/decided，同一 id 配对）",
+        "没有回答器 → waterfall 兜底 unavailable（fail-closed，不抛错）；回答器抛错 → 问题关闭为 unavailable，异常不漏给调用方；signal abort 赢得竞态 → cancelled，迟到的回答被丢弃",
+        "turn 外裸调 approval.request() 直接抛 outside an open turn：审计对必须被 turn 包络"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "策略、提问、命令与清单",
+      "items": [
+        "setApprovalPolicy(session, 'never') 落一条 approval/policy 事件：never 在服务自己的请求路径上先于任何 waterfall 分发判决，注册顺序再靠前也拦不住它",
+        "提问走 user-questions/request waterfall：回答器返回答案即认领，答案按问题 id 回声；空问题批报 UserQuestionError EMPTY_QUESTIONS",
+        "命令不经模型：register / list / execute，生命周期落 command/run + command/done，未注册命令返回 undefined",
+        "todo_write 的清单是每 agent 会话的状态，没有归属会话的调用被拒绝而不是静默 no-op"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,427 @@
+{
+  "schema_version": 2,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "dsh-lab · 三层结构：可替换的示例 → 官方能力包 → 运行时内核",
+    "locale": "zh-CN",
+    "output": "stack-rings.html",
+    "viewBox": [
+      1560,
+      880
+    ],
+    "quality_profile": "showcase",
+    "showTypeBadge": false,
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "示例 / 清单 / 自写插件"
+        },
+        "cloud": {
+          "label": "dsh 官方能力包"
+        },
+        "backend": {
+          "label": "cordis 运行时内核"
+        },
+        "external": {
+          "label": "仓库工具链"
+        }
+      }
+    },
+    "notes": [
+      "自内而外：cordis（运行时内核 + built-in 插件系）→ dsh（官方能力包）→ dsh-lab（29 个示例 + 自写插件）；越靠内越稳定，越靠外越可替换。",
+      "官方包与自写件在 cordis 眼里没有区别：都经各示例的装配清单挂成插件，卸载时 effect 自动回收。",
+      "版本：cordis 示例 pin 上游 4.0.0-rc.14；dsh 示例用 fork @deepseek-ai/cordis 4.1.0 与 @deepseek-ai/* 0.2.2-rc.5。"
+    ]
+  },
+  "frames": [
+    {
+      "id": "f-lab",
+      "tone": "frame-root",
+      "label": "dsh-lab · 可替换的一层：29 个独立示例 + 自写插件（各自一份装配清单）",
+      "pos": [
+        60,
+        96
+      ],
+      "size": [
+        1440,
+        700
+      ]
+    },
+    {
+      "id": "f-dsh",
+      "tone": "frame-subtree",
+      "label": "dsh · 官方能力包：每一行都是可挂载 / 卸载的 cordis 插件",
+      "pos": [
+        108,
+        248
+      ],
+      "size": [
+        1344,
+        430
+      ]
+    },
+    {
+      "id": "f-cordis",
+      "tone": "frame-fiber",
+      "label": "cordis · 运行时内核：不理解 agent，只负责插件树",
+      "pos": [
+        156,
+        468
+      ],
+      "size": [
+        1248,
+        200
+      ]
+    }
+  ],
+  "annotations": [
+    {
+      "text": "读法：从外向内 = 可替换的示例与自写插件 → 官方能力包 → 稳定的运行时语义。",
+      "pos": [
+        80,
+        706
+      ]
+    },
+    {
+      "text": "插件不分官方与自写：都经装配清单挂成 cordis 插件，卸载时 effect 自动回收。",
+      "size": "caption",
+      "pos": [
+        80,
+        730
+      ]
+    },
+    {
+      "text": "cordis 示例 pin 上游 4.0.0-rc.14 · dsh 示例用 fork @deepseek-ai/cordis 4.1.0 · dsh 0.2.2-rc.5",
+      "size": "caption",
+      "pos": [
+        80,
+        754
+      ]
+    },
+    {
+      "text": "inject 满足才 apply · effect 可逆，dispose 即回收",
+      "size": "caption",
+      "pos": [
+        80,
+        778
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "lab-examples",
+      "type": "database",
+      "label": "29 个独立示例",
+      "sublabel": "cordis 系 9 · dsh 系 20",
+      "tag": "一文一工程",
+      "pos": [
+        80,
+        140
+      ],
+      "size": [
+        268,
+        84
+      ]
+    },
+    {
+      "id": "lab-plugins",
+      "type": "database",
+      "label": "自写插件",
+      "sublabel": "anthropic-compat（llm 缝）",
+      "tag": "safety-guardrail（tools 缝）",
+      "pos": [
+        366,
+        140
+      ],
+      "size": [
+        268,
+        84
+      ]
+    },
+    {
+      "id": "lab-tools",
+      "type": "database",
+      "label": "示例工具插件",
+      "sublabel": "word_count / scripted-adapter",
+      "tag": "教学用的最小角色",
+      "pos": [
+        652,
+        140
+      ],
+      "size": [
+        268,
+        84
+      ]
+    },
+    {
+      "id": "lab-chat",
+      "type": "database",
+      "label": "chat-demo 的 89 行清单",
+      "sublabel": "87 官方 + 2 自写",
+      "tag": "装配体量的上限样本",
+      "pos": [
+        938,
+        140
+      ],
+      "size": [
+        268,
+        84
+      ]
+    },
+    {
+      "id": "lab-runtime",
+      "type": "external",
+      "label": "runtime/ 工具链",
+      "sublabel": "Node + Bun，根层零依赖",
+      "tag": "采集 / 校验 / 渲染",
+      "pos": [
+        1224,
+        140
+      ],
+      "size": [
+        268,
+        84
+      ]
+    },
+    {
+      "id": "dsh-agent-loop",
+      "type": "cloud",
+      "label": "agent-loop",
+      "sublabel": "turn / step 推进",
+      "pos": [
+        132,
+        296
+      ],
+      "size": [
+        300,
+        64
+      ]
+    },
+    {
+      "id": "dsh-tools",
+      "type": "cloud",
+      "label": "tools",
+      "sublabel": "注册 / 可见性 / pre-post",
+      "pos": [
+        452,
+        296
+      ],
+      "size": [
+        300,
+        64
+      ]
+    },
+    {
+      "id": "dsh-llm",
+      "type": "cloud",
+      "label": "llm",
+      "sublabel": "路由 / 适配器",
+      "pos": [
+        772,
+        296
+      ],
+      "size": [
+        300,
+        64
+      ]
+    },
+    {
+      "id": "dsh-approval",
+      "type": "cloud",
+      "label": "approval",
+      "sublabel": "审批 waterfall",
+      "pos": [
+        1092,
+        296
+      ],
+      "size": [
+        300,
+        64
+      ]
+    },
+    {
+      "id": "dsh-session",
+      "type": "cloud",
+      "label": "session",
+      "sublabel": "事件日志",
+      "pos": [
+        132,
+        376
+      ],
+      "size": [
+        300,
+        64
+      ]
+    },
+    {
+      "id": "dsh-sandbox",
+      "type": "cloud",
+      "label": "sandbox",
+      "sublabel": "执行边界",
+      "pos": [
+        452,
+        376
+      ],
+      "size": [
+        300,
+        64
+      ]
+    },
+    {
+      "id": "dsh-compaction",
+      "type": "cloud",
+      "label": "compaction",
+      "sublabel": "上下文压缩",
+      "pos": [
+        772,
+        376
+      ],
+      "size": [
+        300,
+        64
+      ]
+    },
+    {
+      "id": "dsh-storage",
+      "type": "cloud",
+      "label": "storage",
+      "sublabel": "存储域 / 凭据",
+      "pos": [
+        1092,
+        376
+      ],
+      "size": [
+        300,
+        64
+      ]
+    },
+    {
+      "id": "core-context",
+      "type": "backend",
+      "label": "Context",
+      "sublabel": "派生 / 依赖解析",
+      "pos": [
+        180,
+        516
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "core-fiber",
+      "type": "backend",
+      "label": "Fiber",
+      "sublabel": "生命周期 / effect",
+      "pos": [
+        410,
+        516
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "core-service",
+      "type": "backend",
+      "label": "Service",
+      "sublabel": "注册 / inject",
+      "pos": [
+        640,
+        516
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "core-events",
+      "type": "backend",
+      "label": "Events",
+      "sublabel": "五种派发",
+      "pos": [
+        870,
+        516
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "core-loader",
+      "type": "backend",
+      "label": "Loader",
+      "sublabel": "配置树 → Fiber",
+      "pos": [
+        1100,
+        516
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "core-include",
+      "type": "backend",
+      "label": "Include",
+      "sublabel": "子树 / patches",
+      "pos": [
+        180,
+        576
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "core-group",
+      "type": "backend",
+      "label": "Group",
+      "sublabel": "分组行",
+      "pos": [
+        410,
+        576
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "core-timer",
+      "type": "backend",
+      "label": "Timer",
+      "sublabel": "定时插件",
+      "pos": [
+        640,
+        576
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "core-hmr",
+      "type": "backend",
+      "label": "HMR",
+      "sublabel": "registry.replace",
+      "pos": [
+        870,
+        576
+      ],
+      "size": [
+        220,
+        56
+      ]
+    }
+  ],
+  "connections": []
+}

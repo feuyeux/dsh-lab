@@ -1,0 +1,29 @@
+runtime = <runtime>
+
+=== S1 审批 waterfall：四个结果 + fail-closed ===
+五次请求的结果：allowed-once → rejected → unavailable → unavailable → cancelled
+审计对：approval/asked × 5，approval/decided × 5
+
+=== S2 turn 约束 + never 策略覆盖 ===
+turn 外裸调：approval.request() outside an open turn: the approval/asked + approval/decided …
+setApprovalPolicy('never') 后：结果=rejected（回答器在场也被拒），approval/policy 事件 × 1
+
+=== S3 真实 turn 内的工具审批 ===
+批准路径：decided=allowed-once，callId 在审计里=true
+拒绝路径：decided=rejected，模型看到：Error: the user rejected tool "word_count"
+无 agent 降级：isError=true，Error: tool "word_count" requires approval, but the call has no agent to route …
+
+=== S4 userQuestions.ask ===
+回答：[{"id":"scope","selected":["只读"]}]
+空问题批：UserQuestionError code=EMPTY_QUESTIONS
+
+=== S5 commands.register + execute ===
+lab-note 可见：true
+execute 结果：kind=success，text=已记录：双运行时一致
+生命周期事件：command/run → command/done；未注册命令返回 undefined
+
+=== S6 todo_write ===
+有 agent：isError=false，Updated todo list: 1 pending, 1 in progress, 1 completed.
+无 agent：isError=true，Error: todo_write requires an owning agent session
+
+HITL_OK

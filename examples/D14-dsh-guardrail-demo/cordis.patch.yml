@@ -1,0 +1,84 @@
+# 安全护栏的最小树：九行 base + 审批服务 + 自写护栏 + 探针工具 + guard 组两个策略
+# + 脚本化模型，共 15 行。
+# 本示例的 S1–S5 不跑模型 turn：全部场景用 callTool 直接驱动工具管线（与模型步同一条
+# pre-execute → execute → post-execute 路径），ask 场景需要一个 agent 路由审批。
+# S6（timeout-policy）走 tools/execute 包装，S7（repeat-tool-reminder）必须是真的
+# 模型步，所以另挂一个脚本化 LlmAdapter 离线驱动 turn。
+# 依赖链：safety-guardrail 注入 tools（pre-execute 事件来自工具注册表）；
+#         probe-tools 注入 tools；user-approval 注入 sessionProjections（base 已有）；
+#         timeout-policy 注入 tools（它包 tools/execute）；scripted-adapter 注入 llm。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # ── 审批缝：policy ask = 交给 approval/request waterfall 的回答器组合 ───
+    # 护栏返回 { kind: 'ask' } 时，管线自己调 approval.request；无回答器 fail-closed。
+    - id: user-approval
+      name: '@deepseek-ai/dsh-user-approval'
+      config:
+        policy: ask
+
+    # ── 自写护栏：本地插件一行装配，策略全部来自 config ─────────────────────
+    # sink 默认 stderr（不打断 REPL 的 stdout 流式渲染）；演示用 stdout 让
+    # 护栏日志与场景输出同流，顺序确定、便于双运行时逐行对比。
+    - id: safety-guardrail
+      name: './src/plugins/safety-guardrail/index.ts'
+      config:
+        sink: stdout
+        previewChars: 240
+        denyTools: [demo_danger]
+        denyCommandPatterns: ['rm -rf']
+        askTools: [demo_ask]
+        cancelTools: [demo_cancel]
+
+    # ── 探针工具：五个策略工具 + echo/alt 复读对比 + 两个预算探针，共九个 ────
+    - id: probe-tools
+      name: './src/plugins/probe-tools.ts'
+
+    # ── guard 组的另外两个策略，各自挂在不同的缝上 ───────────────────────────
+    # timeout-policy：包 tools/execute，按工具自己声明的 timeoutMs 布截止时间；
+    #                 超时把结果换成 TOOL_TIMEOUT（拒绝/取消/提醒都不是它的形状）。
+    - id: timeout-policy
+      name: '@deepseek-ai/dsh-tool-call-timeout-policy'
+
+    # repeat-tool-reminder：只观察 tools/post-execute，把提醒塞进决策的
+    # additionalContexts（不 veto、不改写工具结果）；阈值改这里不改代码。
+    - id: repeat-tool-reminder
+      name: '@deepseek-ai/dsh-repeat-tool-reminder'
+      config:
+        thresholds: [3, 5]
+        argumentsPreviewChars: 240
+
+    # ── 脚本化模型：S7 需要一个真实的模型步，脚本决定模型「说什么」 ──────────
+    # provider 固定 guardrail-lab，route 由 model 名选（repeat / switch）；全程离线。
+    - id: scripted-adapter
+      name: './src/plugins/scripted-adapter.ts'

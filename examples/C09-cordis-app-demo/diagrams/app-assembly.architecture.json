@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C09 · 装配原理：六行 → 六个 Fiber，按 inject 分两波激活",
+    "locale": "zh-CN",
+    "output": "diagrams/app-assembly.html",
+    "viewBox": [1400, 520],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": { "label": "插件 / Fiber" },
+        "frontend": { "label": "场景驱动" },
+        "external": { "label": "外部包" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "frames": [
+    {
+      "id": "wave1",
+      "label": "第 1 波 · 没有 inject（或只依赖 CLI 装好的 loader）：直接 ACTIVE",
+      "pos": [40, 80],
+      "size": [1300, 150],
+      "tone": "frame-subtree"
+    },
+    {
+      "id": "wave2",
+      "label": "第 2 波 · inject 就绪才 ACTIVE：谁等谁，箭头就画在谁身上",
+      "pos": [40, 270],
+      "size": [1300, 150],
+      "tone": "frame-subtree"
+    }
+  ],
+  "annotations": [{ "text": "audit 是终点：只记事实、不广播，所以没有下游箭头", "pos": [1010, 352], "size": "caption" }],
+  "components": [
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Include",
+      "sublabel": "逐行建 Fiber，不是一行跑完再下一行",
+      "tag": "CLI 装好，不占 yml 行",
+      "pos": [70, 128],
+      "size": [280, 76]
+    },
+    {
+      "id": "timer",
+      "type": "external",
+      "label": "timer 行",
+      "sublabel": "@cordisjs/timer：提供 std:timer",
+      "tag": "无 inject",
+      "pos": [390, 128],
+      "size": [280, 76]
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "queue 行",
+      "sublabel": "MemoryQueue：provide queue",
+      "tag": "无 inject · 构造即注册",
+      "pos": [710, 128],
+      "size": [280, 76]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "audit 行",
+      "sublabel": "只 ctx.on 两个事件，不 inject",
+      "tag": "无 inject · 事件型消费者",
+      "pos": [1030, 128],
+      "size": [280, 76]
+    },
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner 行（src/index.ts）",
+      "sublabel": "await 整棵树后跑 S1–S4",
+      "tag": "inject: loader / queue / std:timer",
+      "pos": [70, 318],
+      "size": [280, 76]
+    },
+    {
+      "id": "heartbeat",
+      "type": "backend",
+      "label": "heartbeat 行",
+      "sublabel": "ctx.interval 心跳",
+      "tag": "inject: std:timer",
+      "pos": [390, 318],
+      "size": [280, 76]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "worker 行",
+      "sublabel": "inject queue，处理任务并 settle",
+      "tag": "inject: queue",
+      "pos": [710, 318],
+      "size": [280, 76]
+    }
+  ],
+  "connections": [
+    { "id": "loader-runner", "from": "loader", "to": "runner", "label": "await 整棵树", "fromSide": "bottom", "toSide": "top" },
+    { "id": "timer-heartbeat", "from": "timer", "to": "heartbeat", "label": "std:timer", "fromSide": "bottom", "toSide": "top" },
+    { "id": "queue-worker", "from": "queue", "to": "worker", "label": "queue 服务", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "波次不是排队",
+      "items": [
+        "loader 对六行的 import / apply 是并发调度的，不承诺按 yml 行号串行；图里的「第 1 波 / 第 2 波」是依赖就绪顺序",
+        "第 1 波三行没有 inject（audit 连空数组都不需要），建好 Fiber 就直接 ACTIVE",
+        "第 2 波三行各等一个服务：worker 等 queue、heartbeat 等 std:timer、runner 等 loader.await()",
+        "依赖没就绪时插件停在 PENDING，apply() 根本不会被调用——不是「启动了但没干活」"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "谁提供、谁消费",
+      "items": [
+        "timer 与 queue 是 provider：一个 provide std:timer，一个 provide queue；service 键改名是破坏性变更",
+        "worker 是服务型消费者：inject queue，拿能力（enqueue / get / settle）",
+        "audit 是事件型消费者：只要事实，ctx.on 两个事件，不需要 queue 的任何方法",
+        "runner 三个 inject 都写在源码里，少一个就停在 PENDING（S4 的树状态会露出来）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "先看两个框的标题：第 1 波、第 2 波；再看三根竖箭头，它们就是「等」的关系",
+        "runner 在最后不是因为行号最后，而是它要 await 整棵树：树没齐，场景不能开跑",
+        "S3 把 heartbeat 行 dispose 掉之后，它的 Fiber 变 DISPOSED、ctx.interval 被 clearInterval——运行期回收见 app-flow 图"
+      ]
+    }
+  ]
+}

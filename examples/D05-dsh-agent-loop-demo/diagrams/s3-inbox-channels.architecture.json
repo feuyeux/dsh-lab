@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "S3 · 三条 inbox 通道：三个方法各影响生命周期的哪一段",
+    "locale": "zh-CN",
+    "output": "diagrams/s3-inbox-channels.html",
+    "viewBox": [1040, 1070],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": { "label": "driver 生命周期（时间向下）" },
+        "frontend": { "label": "宿主 API · 对齐到它的消费段" }
+      }
+    },
+    "notes": [
+      "左列是 dsh-agent-loop 推进一个 agent 的完整周期，时间自上而下；右列每个 API 横向对齐到它真正起作用的段",
+      "三个 API 是同一 send 的包装（core/agent-loop/src/agent.ts:171-190），差别只在通道与 wakeup 两个参数",
+      "steer 与 inject 进同一条 next-step 队列：steer 唤醒后在下一个 step 边界被认领，inject 空闲时只是躺着排队（src/index.ts:119-125 实测 status 始终 idle）",
+      "turn 的第一步从 next-turn 认领消息（core/agent-loop/src/agent.ts:348-353），第二步起认领通道切到 next-step（agent.ts:406）",
+      "turn-stopping 时 next-step 非空则续跑（core/agent-loop/src/agent.ts:401-405，S2 实测 3 个 step）；turn 收尾后 next-turn 有货就开新 turn（agent.ts:433-438）"
+    ]
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "idle",
+      "type": "backend",
+      "label": "idle · driver 不推进",
+      "sublabel": "status=idle · inbox 是持久待办",
+      "tag": "core/agent-loop/src/agent.ts:157-159",
+      "pos": [40, 80],
+      "size": [420, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 157 }]
+    },
+    {
+      "id": "turn-start",
+      "type": "backend",
+      "label": "turn/start · 首步认领 next-turn",
+      "sublabel": "status → running · 装配历史、执行模型请求与工具批",
+      "tag": "core/agent-loop/src/agent.ts:342-353",
+      "pos": [40, 245],
+      "size": [420, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 342 }]
+    },
+    {
+      "id": "step-boundary",
+      "type": "backend",
+      "label": "step 边界 · 认领 next-step",
+      "sublabel": "step/start 写会话日志，第二步起从这条通道认领",
+      "tag": "core/agent-loop/src/agent.ts:367-406",
+      "pos": [40, 410],
+      "size": [420, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 367 }]
+    },
+    {
+      "id": "turn-stopping",
+      "type": "backend",
+      "label": "turn-stopping 检查点",
+      "sublabel": "next-step 为空才分发，分发后再检查一次",
+      "tag": "core/agent-loop/src/agent.ts:401-405",
+      "pos": [40, 575],
+      "size": [420, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 401 }]
+    },
+    {
+      "id": "turn-end",
+      "type": "backend",
+      "label": "turn/end → 查 hasPending",
+      "sublabel": "next-turn 有货 → 开新 turn（回到 turn/start）",
+      "tag": "core/agent-loop/src/agent.ts:428-438",
+      "pos": [40, 740],
+      "size": [420, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 428 }]
+    },
+    {
+      "id": "sleep",
+      "type": "backend",
+      "label": "两渠道均无待办 → 回到 idle",
+      "sublabel": "agent/status emit，driver 挂起等下一次唤醒",
+      "tag": "core/agent-loop/src/agent.ts:162-168",
+      "pos": [40, 905],
+      "size": [420, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 162 }]
+    },
+    {
+      "id": "api-inject",
+      "type": "frontend",
+      "label": "inject(msg)",
+      "sublabel": "进 next-step 但不唤醒 · 空闲时只排队",
+      "tag": "core/agent-loop/src/agent.ts:188-190",
+      "pos": [560, 80],
+      "size": [440, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 188 }]
+    },
+    {
+      "id": "api-send",
+      "type": "frontend",
+      "label": "send(msg, channel, wakeup)",
+      "sublabel": "三个方法都是它的包装 · 唤不唤醒在此决定",
+      "tag": "core/agent-loop/src/agent.ts:171-178",
+      "pos": [560, 245],
+      "size": [440, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 171 }]
+    },
+    {
+      "id": "api-steer",
+      "type": "frontend",
+      "label": "steer(msg)",
+      "sublabel": "进 next-step 并唤醒 · 下一步就生效",
+      "tag": "core/agent-loop/src/agent.ts:184-186",
+      "pos": [560, 410],
+      "size": [440, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 184 }]
+    },
+    {
+      "id": "api-followup",
+      "type": "frontend",
+      "label": "followup(msg)",
+      "sublabel": "进 next-turn 并唤醒 · 空闲立即开 turn",
+      "tag": "core/agent-loop/src/agent.ts:180-182",
+      "pos": [560, 740],
+      "size": [440, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 180 }]
+    }
+  ],
+  "connections": [
+    { "id": "e-l1", "from": "idle", "to": "turn-start", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-l2", "from": "turn-start", "to": "step-boundary", "label": "步间检查", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-l3", "from": "step-boundary", "to": "turn-stopping", "label": "turn 将尽", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-l4", "from": "turn-stopping", "to": "turn-end", "label": "仍为空", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-l5", "from": "turn-end", "to": "sleep", "label": "无待办", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-inject", "from": "api-inject", "to": "idle", "label": "仅排队", "fromSide": "left", "toSide": "right" },
+    { "id": "e-send", "from": "api-send", "to": "turn-start", "label": "唤醒", "fromSide": "left", "toSide": "right" },
+    { "id": "e-steer", "from": "api-steer", "to": "step-boundary", "label": "此处消费", "fromSide": "left", "toSide": "right" },
+    { "id": "e-followup", "from": "api-followup", "to": "turn-end", "label": "此处开新turn", "fromSide": "left", "toSide": "right" }
+  ],
+  "annotations": [
+    { "text": "dsh-agent-loop 的推进段（时间向下）", "pos": [40, 66], "size": "caption" },
+    { "text": "宿主侧 API · 对齐到影响段", "pos": [560, 66], "size": "caption" }
+  ]
+}

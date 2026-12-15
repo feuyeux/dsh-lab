@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1620 1030" width="1620" height="1030" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1620" height="1030" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">一行配置的三层落点：配置行 → Entry 树 → Fiber 容器</text>
+<g class="frame" data-frame-id="fr-root-tree">
+<rect x="460" y="112" width="440" height="848" rx="14" class="c-frame-root"></rect>
+<text x="476" y="136" class="t-frame t-sans">Include 根树（内存：运行时 create 的行挂这里）</text>
+</g>
+<g class="frame" data-frame-id="fr-inc-tree">
+<rect x="490" y="370" width="390" height="580" rx="14" class="c-frame-subtree"></rect>
+<text x="506" y="394" class="t-frame t-sans">└ include 的子树：yml 的两行都挂在这儿</text>
+</g>
+<g class="frame" data-frame-id="fr-grp-tree">
+<rect x="520" y="500" width="340" height="330" rx="14" class="c-frame-subtree"></rect>
+<text x="536" y="524" class="t-frame t-sans">└ notifications 的子树（config 里的两行）</text>
+</g>
+<g class="frame" data-frame-id="fr-root-fiber">
+<rect x="980" y="112" width="580" height="848" rx="14" class="c-frame-root"></rect>
+<text x="996" y="136" class="t-frame t-sans">root fiber（整个应用的根 Fiber）</text>
+</g>
+<g class="frame" data-frame-id="fr-inc-fiber">
+<rect x="1010" y="370" width="520" height="580" rx="14" class="c-frame-fiber"></rect>
+<text x="1026" y="394" class="t-frame t-sans">include 的 Fiber：子树里每一行的 Fiber 都挂在这儿</text>
+</g>
+<g class="frame" data-frame-id="fr-grp-fiber">
+<rect x="1030" y="500" width="480" height="330" rx="14" class="c-frame-fiber"></rect>
+<text x="1046" y="524" class="t-frame t-sans">notifications 的 Fiber（Group 插件）装着子 Entry 的 Fiber</text>
+</g>
+<text x="60" y="96" class="t-anno t-sans">① 配置行（写下来的数据）</text>
+<text x="480" y="96" class="t-anno t-sans">② Entry 树：父 Entry 的子树里挂子 Entry</text>
+<text x="1010" y="96" class="t-anno t-sans">③ Fiber 容器：父 Fiber 里挂子 Fiber</text>
+<path d="M 360 195 L 480 195" marker-end="url(#arrowhead)" data-edge-id="e-cm" data-edge-from="cfg-mailer" data-edge-to="entry-mailer" class="a-default"></path>
+<path d="M 780 195 L 1010 195" marker-end="url(#arrowhead)" data-edge-id="e-mf" data-edge-from="entry-mailer" data-edge-to="fiber-mailer" class="a-default"></path>
+<path d="M 360 325 L 480 325" marker-end="url(#arrowhead)" data-edge-id="e-ci" data-edge-from="cfg-include" data-edge-to="entry-include" class="a-default"></path>
+<path d="M 780 325 L 1010 325" marker-end="url(#arrowhead)" data-edge-id="e-if" data-edge-from="entry-include" data-edge-to="fiber-include" class="a-default"></path>
+<path d="M 360 455 L 510 455" marker-end="url(#arrowhead)" data-edge-id="e-cg" data-edge-from="cfg-notifications" data-edge-to="entry-notifications" class="a-default"></path>
+<path d="M 810 455 L 1030 455" marker-end="url(#arrowhead)" data-edge-id="e-gf" data-edge-from="entry-notifications" data-edge-to="fiber-notifications" class="a-default"></path>
+<path d="M 360 615 L 540 615" marker-end="url(#arrowhead)" data-edge-id="e-cw" data-edge-from="cfg-welcome" data-edge-to="entry-welcome" class="a-default"></path>
+<path d="M 840 615 L 1050 615" marker-end="url(#arrowhead)" data-edge-id="e-wf" data-edge-from="entry-welcome" data-edge-to="fiber-outer" class="a-default"></path>
+<path d="M 360 765 L 540 765" marker-end="url(#arrowhead)" data-edge-id="e-cn" data-edge-from="cfg-night" data-edge-to="entry-night" class="a-default"></path>
+<path d="M 840 765 L 1050 765" marker-end="url(#arrowhead)" data-edge-id="e-nf" data-edge-from="entry-night" data-edge-to="fiber-none" class="a-default"></path>
+<path d="M 360 885 L 510 885" marker-end="url(#arrowhead)" data-edge-id="e-cr" data-edge-from="cfg-runner" data-edge-to="entry-runner" class="a-default"></path>
+<path d="M 810 885 L 1030 885" marker-end="url(#arrowhead)" data-edge-id="e-rf" data-edge-from="entry-runner" data-edge-to="fiber-runner" class="a-default"></path>
+<g id="node-cfg-mailer" data-node-id="cfg-mailer">
+<title>create(mailer) · 运行时 create 到 root 树 · 不在 cordis.yml 里</title>
+<rect x="60" y="150" width="300" height="90" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="176" class="t-label t-sans">create(mailer)</text>
+<text x="76" y="196" class="t-sub t-sans">运行时 create 到 root 树</text>
+<text x="76" y="214" class="t-tag t-mono">不在 cordis.yml 里</text>
+</g>
+<g id="node-entry-mailer" data-node-id="entry-mailer">
+<title>Entry：mailer · root 树的直接子节点 · 和 include 平级</title>
+<rect x="480" y="150" width="300" height="90" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="496" y="176" class="t-label t-sans">Entry：mailer</text>
+<text x="496" y="196" class="t-sub t-sans">root 树的直接子节点</text>
+<text x="496" y="214" class="t-tag t-mono">和 include 平级</text>
+</g>
+<g id="node-fiber-mailer" data-node-id="fiber-mailer">
+<title>Fiber 容器：mailer · 只有一层（配置行没写 inject） · 只改 config 时 uid 不变</title>
+<rect x="1010" y="150" width="520" height="90" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1026" y="176" class="t-label t-sans">Fiber 容器：mailer</text>
+<text x="1026" y="196" class="t-sub t-sans">只有一层（配置行没写 inject）</text>
+<text x="1026" y="214" class="t-tag t-mono">只改 config 时 uid 不变</text>
+</g>
+<g id="node-cfg-include" data-node-id="cfg-include">
+<title>create(include) · bin.js 里创建，指向 cordis.yml · id 由 CLI 生成（匿名）</title>
+<rect x="60" y="280" width="300" height="90" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="306" class="t-label t-sans">create(include)</text>
+<text x="76" y="326" class="t-sub t-sans">bin.js 里创建，指向 cordis.yml</text>
+<text x="76" y="344" class="t-tag t-mono">id 由 CLI 生成（匿名）</text>
+</g>
+<g id="node-entry-include" data-node-id="entry-include">
+<title>Entry：include · yml 里每一行都挂在它下面 · name: @cordisjs/include</title>
+<rect x="480" y="280" width="300" height="90" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="496" y="306" class="t-label t-sans">Entry：include</text>
+<text x="496" y="326" class="t-sub t-sans">yml 里每一行都挂在它下面</text>
+<text x="496" y="344" class="t-tag t-mono">name: @cordisjs/include</text>
+</g>
+<g id="node-fiber-include" data-node-id="fiber-include">
+<title>Fiber 容器：include · include 插件：把 yml 读成 Entry 树 · 子树里每一行的 Fiber 都从它这儿挂</title>
+<rect x="1010" y="280" width="520" height="90" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1026" y="306" class="t-label t-sans">Fiber 容器：include</text>
+<text x="1026" y="326" class="t-sub t-sans">include 插件：把 yml 读成 Entry 树</text>
+<text x="1026" y="344" class="t-tag t-mono">子树里每一行的 Fiber 都从它这儿挂</text>
+</g>
+<g id="node-cfg-notifications" data-node-id="cfg-notifications">
+<title>notifications 行 · group: true（loader 的关键字） · config 是子 Entry 列表</title>
+<rect x="60" y="410" width="300" height="90" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="436" class="t-label t-sans">notifications 行</text>
+<text x="76" y="456" class="t-sub t-sans">group: true（loader 的关键字）</text>
+<text x="76" y="474" class="t-tag t-mono">config 是子 Entry 列表</text>
+</g>
+<g id="node-entry-notifications" data-node-id="entry-notifications">
+<title>Entry：notifications · config 里的行成为子 Entry · group 行永远视为启用</title>
+<rect x="510" y="410" width="300" height="90" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="526" y="436" class="t-label t-sans">Entry：notifications</text>
+<text x="526" y="456" class="t-sub t-sans">config 里的行成为子 Entry</text>
+<text x="526" y="474" class="t-tag t-mono">group 行永远视为启用</text>
+</g>
+<g id="node-fiber-notifications" data-node-id="fiber-notifications">
+<title>Fiber 容器：notifications · Group 插件：子 Entry 的 Fiber 挂在它名下 · 它卸载 → 子 Fiber 一起卸载</title>
+<rect x="1030" y="410" width="480" height="90" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1046" y="436" class="t-label t-sans">Fiber 容器：notifications</text>
+<text x="1046" y="456" class="t-sub t-sans">Group 插件：子 Entry 的 Fiber 挂在它名下</text>
+<text x="1046" y="474" class="t-tag t-mono">它卸载 → 子 Fiber 一起卸载</text>
+</g>
+<g id="node-cfg-welcome" data-node-id="cfg-welcome">
+<title>welcome-task 行 · inject: [mailer] · 配置层 inject（源码里没写）</title>
+<rect x="60" y="570" width="300" height="90" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="596" class="t-label t-sans">welcome-task 行</text>
+<text x="76" y="616" class="t-sub t-sans">inject: [mailer]</text>
+<text x="76" y="634" class="t-tag t-mono">配置层 inject（源码里没写）</text>
+</g>
+<g id="node-entry-welcome" data-node-id="entry-welcome">
+<title>Entry：welcome-task · inject 非空 → 拆两层 Fiber · outerFiber + innerFiber</title>
+<rect x="540" y="570" width="300" height="90" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="556" y="596" class="t-label t-sans">Entry：welcome-task</text>
+<text x="556" y="616" class="t-sub t-sans">inject 非空 → 拆两层 Fiber</text>
+<text x="556" y="634" class="t-tag t-mono">outerFiber + innerFiber</text>
+</g>
+<g id="node-fiber-outer" data-node-id="fiber-outer">
+<title>outerFiber（外层容器） · loader:outer 替它等 mailer · 依赖缺席 → 外层 PENDING，里层不建</title>
+<rect x="1050" y="540" width="440" height="150" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1066" y="566" class="t-label t-sans">outerFiber（外层容器）</text>
+<text x="1066" y="586" class="t-sub t-sans">loader:outer 替它等 mailer</text>
+<text x="1066" y="604" class="t-tag t-mono">依赖缺席 → 外层 PENDING，里层不建</text>
+</g>
+<g id="node-fiber-inner" data-node-id="fiber-inner">
+<title>innerFiber：reporter · 依赖齐了才建，跑在 outer.ctx 里</title>
+<rect x="1074" y="620" width="392" height="64" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1090" y="646" class="t-label t-sans">innerFiber：reporter</text>
+<text x="1090" y="666" class="t-sub t-sans">依赖齐了才建，跑在 outer.ctx 里</text>
+</g>
+<g id="node-cfg-night" data-node-id="cfg-night">
+<title>night-task 行 · disabled: true · cordis.yml（分组内）</title>
+<rect x="60" y="720" width="300" height="90" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="746" class="t-label t-sans">night-task 行</text>
+<text x="76" y="766" class="t-sub t-sans">disabled: true</text>
+<text x="76" y="784" class="t-tag t-mono">cordis.yml（分组内）</text>
+</g>
+<g id="node-entry-night" data-node-id="entry-night">
+<title>Entry：night-task · disabled 沿父链判定 · _blocked() 为真</title>
+<rect x="540" y="720" width="300" height="90" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="556" y="746" class="t-label t-sans">Entry：night-task</text>
+<text x="556" y="766" class="t-sub t-sans">disabled 沿父链判定</text>
+<text x="556" y="784" class="t-tag t-mono">_blocked() 为真</text>
+</g>
+<g id="node-fiber-none" data-node-id="fiber-none">
+<title>（无 Fiber 容器） · 外层、里层都不建 · disabled 行在 init 前就返回</title>
+<rect x="1050" y="720" width="440" height="90" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="1066" y="746" class="t-label t-sans">（无 Fiber 容器）</text>
+<text x="1066" y="766" class="t-sub t-sans">外层、里层都不建</text>
+<text x="1066" y="784" class="t-tag t-mono">disabled 行在 init 前就返回</text>
+</g>
+<g id="node-cfg-runner" data-node-id="cfg-runner">
+<title>runner 行 · name: ./src/index.ts · cordis.yml</title>
+<rect x="60" y="840" width="300" height="90" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="866" class="t-label t-sans">runner 行</text>
+<text x="76" y="886" class="t-sub t-sans">name: ./src/index.ts</text>
+<text x="76" y="904" class="t-tag t-mono">cordis.yml</text>
+</g>
+<g id="node-entry-runner" data-node-id="entry-runner">
+<title>Entry：runner · 本示例的场景驱动插件 · 源码 inject 不拆两层</title>
+<rect x="510" y="840" width="300" height="90" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="526" y="866" class="t-label t-sans">Entry：runner</text>
+<text x="526" y="886" class="t-sub t-sans">本示例的场景驱动插件</text>
+<text x="526" y="904" class="t-tag t-mono">源码 inject 不拆两层</text>
+</g>
+<g id="node-fiber-runner" data-node-id="fiber-runner">
+<title>Fiber 容器：runner · 单层：源码写了 inject 也不拆 · 三个场景都在它里面跑</title>
+<rect x="1030" y="840" width="480" height="90" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1046" y="866" class="t-label t-sans">Fiber 容器：runner</text>
+<text x="1046" y="886" class="t-sub t-sans">单层：源码写了 inject 也不拆</text>
+<text x="1046" y="904" class="t-tag t-mono">三个场景都在它里面跑</text>
+</g>
+<g id="legend">
+<rect x="60" y="997" width="12" height="12" rx="3" class="c-database" stroke-width="1"></rect>
+<text x="78" y="1007" class="t-legend t-sans">配置行（yml / create 的数据）</text>
+<rect x="256.94" y="997" width="12" height="12" rx="3" class="c-messagebus" stroke-width="1"></rect>
+<text x="274.94" y="1007" class="t-legend t-sans">Entry（loader 的树节点）</text>
+<rect x="425.5" y="997" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="443.5" y="1007" class="t-legend t-sans">Fiber 容器（承载插件）</text>
+<rect x="577.78" y="997" width="12" height="12" rx="3" class="c-cloud" stroke-width="1"></rect>
+<text x="595.78" y="1007" class="t-legend t-sans">空缺（这行没有 Fiber）</text>
+<rect x="730.06" y="997" width="12" height="12" rx="3" class="c-frame-key" stroke-width="1"></rect>
+<text x="748.06" y="1007" class="t-legend t-sans">框住 = 挂在这里面（子树 / Fiber 容器）</text>
+</g>
+</svg>

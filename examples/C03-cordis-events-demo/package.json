@@ -1,0 +1,27 @@
+{
+  "name": "cordis-events-demo",
+  "private": true,
+  "type": "module",
+  "description": "五种事件派发模式（emit / parallel / serial / bail / waterfall）、监听器即 effect、internal/dispatch 观测。Node 与 Bun 双运行时。",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "cordis",
+    "start:bun": "bun node_modules/cordis/bin.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test src/*.test.ts",
+    "test:bun": "bun test src/*.test.ts"
+  },
+  "dependencies": {
+    "@cordisjs/fs": "2.0.0-rc.2",
+    "@cordisjs/fs-node": "1.0.0-rc.0",
+    "@cordisjs/include": "2.0.0-rc.2",
+    "cordis": "4.0.0-rc.15",
+    "@cordisjs/spec": "1.0.0-rc.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "7.0.2"
+  }
+}

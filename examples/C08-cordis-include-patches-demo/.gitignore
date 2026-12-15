@@ -1,0 +1,4 @@
+node_modules/
+*.visual-check.*
+# 测试在 tmp/case-* 里复制示例副本、跑完即删
+tmp/

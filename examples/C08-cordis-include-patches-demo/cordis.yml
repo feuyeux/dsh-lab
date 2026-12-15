@@ -1,0 +1,27 @@
+# 根清单：只做一件事——引入基础清单 profiles/base.yml，并用 patches 按需覆盖。
+#
+# 两条核心规则：
+# - 运行时改子清单里的行，只会写回 profiles/base.yml，不会动本文件；
+# - patches 只改加载后的内存树，永远不写进 profiles/base.yml。
+- id: base
+  name: '@cordisjs/include'
+  config:
+    path: ./profiles/base.yml
+    patches:
+      # 1) 改字段：覆盖 welcome 的 config.channel（子文件仍是 console，树里变成 slack）
+      - id: welcome
+        config:
+          channel: slack
+
+      # 2) 加行：往 notify-group 插入 webhook（子文件没有这一行，只活在内存树里）
+      - id: notify-group
+        insert:
+          - id: webhook
+            name: ../src/plugins/notifier.ts
+            config:
+              channel: hook
+
+      # 3) 防呆校验：写了 name 但和目标行实际的 name 不符 → 整条跳过，email 不受影响
+      - id: email
+        name: ./src/plugins/wrong-plugin.ts
+        disabled: true

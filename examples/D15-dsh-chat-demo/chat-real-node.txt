@@ -1,0 +1,17 @@
+# 实测证据：2026-11-19 重测通过（npm run verify，63 项全 ✓），@deepseek-ai/* 0.3.0-rc.2，Node v26.12.1
+
+npm notice run start
+npm notice run node src/cli/bin.ts chat
+
+dsh-chat-demo · 交互式会话
+  session  e43912b2-d0c4-4eaa-a812-60608e941147
+  route    anthropic-compat / fuyao-coding
+  tools    27 个
+
+  直接输入问题；/help 看命令；Ctrl-D 退出。
+
+… thinking
+  ┌ thinking
+  └
+dsh 的服务装配由声明式装配清单 `cordis.patch.yml` 驱动：官方 `boot()` 读取这份清单，在 Cordis 的依赖注入容器里按声明逐条加载插件、注册服务，运行时无需手工装配。
+— turn 1 completed

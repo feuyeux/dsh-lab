@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D11 · dsh 长期运行示例的代码逻辑：注册 + 持久化 + 可观测",
+    "locale": "zh-CN",
+    "output": "diagrams/long-running-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单 / 持久化落点"
+        },
+        "backend": {
+          "label": "dsh 服务"
+        },
+        "frontend": {
+          "label": "场景驱动"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "patch",
+      "type": "database",
+      "label": "cordis.patch.yml",
+      "sublabel": "base 九行 + 长生栈二十五行",
+      "tag": "执行器选 PTC",
+      "pos": [
+        340,
+        40
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/cordis.patch.yml",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "type": "frontend",
+      "label": "index.ts",
+      "sublabel": "S1–S5 场景驱动",
+      "tag": "不跑模型 turn",
+      "pos": [
+        340,
+        400
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/src/index.ts",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "backend",
+      "label": "ctx.jobs",
+      "sublabel": "start · read · kill · list",
+      "tag": "按游标读取",
+      "pos": [
+        40,
+        400
+      ],
+      "size": [
+        260,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/src/index.ts",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "id": "producer",
+      "type": "backend",
+      "label": "producer 回调",
+      "sublabel": "自己推输出、自己收尾",
+      "tag": "cancel 幂等 · done 不 reject",
+      "pos": [
+        40,
+        550
+      ],
+      "size": [
+        260,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/src/index.ts",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "id": "goals",
+      "type": "backend",
+      "label": "ctx.goals",
+      "sublabel": "create → pause → resume → complete",
+      "pos": [
+        700,
+        40
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/src/index.ts",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "database",
+      "label": "会话日志",
+      "sublabel": "目标对象落在事件流里",
+      "pos": [
+        700,
+        170
+      ],
+      "size": [
+        300,
+        72
+      ]
+    },
+    {
+      "id": "ptc",
+      "type": "backend",
+      "label": "tool-registry-ptc",
+      "sublabel": "PTC 运行时：fs + subprocess + sandbox",
+      "pos": [
+        700,
+        300
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/cordis.patch.yml",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "run-code",
+      "type": "backend",
+      "label": "run_code 工具",
+      "sublabel": "程序传输面：沙箱子进程里执行",
+      "tag": "不在 tools.getAll() 里",
+      "pos": [
+        700,
+        430
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/src/index.ts",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "type": "backend",
+      "label": "workflow-ptc",
+      "sublabel": "脚本编排：phase / log / args 钩子",
+      "tag": "不 fan-out 子代理",
+      "pos": [
+        700,
+        560
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/cordis.patch.yml",
+          "line": 100
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "type": "backend",
+      "label": "ctx.schedule",
+      "sublabel": "durable 定时任务：创建 / 列表 / 删除",
+      "pos": [
+        700,
+        690
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/cordis.patch.yml",
+          "line": 133
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "type": "database",
+      "label": "storage-domain / storage-json",
+      "sublabel": "状态落存储域，不只活在 Promise 里",
+      "pos": [
+        700,
+        820
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D11-dsh-jobs-demo/cordis.patch.yml",
+          "line": 107
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "patch-index",
+      "from": "patch",
+      "to": "index",
+      "label": "清单 → boot()",
+      "route": "straight"
+    },
+    {
+      "id": "index-jobs",
+      "from": "index",
+      "to": "jobs",
+      "route": "straight"
+    },
+    {
+      "id": "producer-jobs",
+      "from": "producer",
+      "to": "jobs",
+      "label": "job.append · 有界环缓冲",
+      "route": "straight"
+    },
+    {
+      "id": "index-goals",
+      "from": "index",
+      "to": "goals",
+      "label": "goals.create",
+      "route": "straight"
+    },
+    {
+      "id": "goals-session",
+      "from": "goals",
+      "to": "session",
+      "label": "目标对象落会话日志",
+      "route": "straight"
+    },
+    {
+      "id": "index-ptc",
+      "from": "index",
+      "to": "ptc",
+      "route": "straight"
+    },
+    {
+      "id": "ptc-runcode",
+      "from": "ptc",
+      "to": "run-code",
+      "label": "PTC 模式下才暴露",
+      "route": "straight"
+    },
+    {
+      "id": "index-workflow",
+      "from": "index",
+      "to": "workflow",
+      "route": "straight"
+    },
+    {
+      "id": "index-schedule",
+      "from": "index",
+      "to": "schedule",
+      "route": "straight"
+    },
+    {
+      "id": "schedule-storage",
+      "from": "schedule",
+      "to": "storage",
+      "label": "durable 任务落存储域",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "活得比 turn 久的东西",
+      "items": [
+        "后台任务：JobSpec 没有「命令字符串」字段——producer 自己在 run(handle) 里推输出，registry 只管有界环缓冲、生命周期事件和按游标读取",
+        "游标语义：read 返回游标之后的 chunk，重复读拿到空；kill 返回 requested，真正的收尾由 producer 的 cancel 钩子做",
+        "目标：create → pause → resume → complete，目标对象落在会话日志里，不是某个 Promise 的产物",
+        "定时任务：durable，创建 / 列表 / 删除都落在存储域，重启后还在"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "执行面",
+      "items": [
+        "执行器选 PTC（tool-registry-ptc 覆盖 native）：run_code 只在 PTC 执行器下暴露",
+        "run_code 是执行器拥有的传输面，不在 tools.getAll() 里；PTC 运行时注入 fs + subprocess + sandbox + sandboxPolicy",
+        "workflow 是脚本编排：phase / log / args 钩子，不 fan-out 子代理",
+        "本示例不跑模型 turn：jobs / goal / schedule 直接驱动服务 API，workflow 与 run_code 用 callTool 走真实工具管线"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "共同认识：活得久的东西都走「注册 + 持久化 + 可观测」，状态落在会话日志或存储域里",
+        "Node 与 Bun 双运行时：Bun 的五条缝（runner 分隔符、node:module 导出、worker env 白名单、fd 控制通道、data URL 误判）由示例自带 runtime/ 迷你层修补",
+        "S2 还演示了重复目标会抛错、S5 演示了 durable 任务的删除"
+      ]
+    }
+  ]
+}

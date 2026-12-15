@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1020 1090" width="1020" height="1090" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1020" height="1090" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">S6 · 五个 agent 事件的运行原理：两条路由把分发点一次演齐</text>
+<path d="M 240 180 L 240 240" marker-end="url(#arrowhead)" data-edge-id="e-create" data-edge-from="listeners" data-edge-to="created" class="a-default"></path>
+<g data-edge-id="e-create">
+<rect x="216.6" y="202" width="46.8" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="240" y="213.5" text-anchor="middle" class="t-edge t-sans">create</text>
+</g>
+<path d="M 240 340 L 240 400" marker-end="url(#arrowhead)" data-edge-id="e-step" data-edge-from="created" data-edge-to="pre-step" class="a-default"></path>
+<g data-edge-id="e-step">
+<rect x="214.5" y="362" width="51" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="240" y="373.5" text-anchor="middle" class="t-edge t-sans">开 step</text>
+</g>
+<path d="M 440 455 L 600 455" marker-end="url(#arrowhead)" data-edge-id="e-ok" data-edge-from="pre-step" data-edge-to="ok-route" class="a-default"></path>
+<g data-edge-id="e-ok">
+<rect x="494" y="447" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="520" y="458.5" text-anchor="middle" class="t-edge t-sans">正常路由</text>
+</g>
+<path d="M 240 510 L 240 570" marker-end="url(#arrowhead)" data-edge-id="e-pair" data-edge-from="pre-step" data-edge-to="request" class="a-default"></path>
+<g data-edge-id="e-pair">
+<rect x="209" y="532" width="62" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="240" y="543.5" text-anchor="middle" class="t-edge t-sans">同一步成对</text>
+</g>
+<path d="M 240 680 L 240 740" marker-end="url(#arrowhead)" data-edge-id="e-fail" data-edge-from="request" data-edge-to="request-error" class="a-default"></path>
+<g data-edge-id="e-fail">
+<rect x="209.5" y="702" width="61" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="240" y="713.5" text-anchor="middle" class="t-edge t-sans">fail 分支</text>
+</g>
+<path d="M 440 795 L 600 795" marker-end="url(#arrowhead)" data-edge-id="e-src" data-edge-from="request-error" data-edge-to="fail-route" class="a-default"></path>
+<g data-edge-id="e-src">
+<rect x="494" y="787" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="520" y="798.5" text-anchor="middle" class="t-edge t-sans">失败来源</text>
+</g>
+<path d="M 240 850 L 240 910" marker-end="url(#arrowhead)" data-edge-id="e-dispose" data-edge-from="request-error" data-edge-to="disposed" class="a-default"></path>
+<g data-edge-id="e-dispose">
+<rect x="213.7" y="872" width="52.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="240" y="883.5" text-anchor="middle" class="t-edge t-sans">dispose</text>
+</g>
+<g id="node-listeners" data-node-id="listeners">
+<title>先挂五个监听器 · created 是 serial，漏挂补不上 · agents.create() 之前</title>
+<rect x="40" y="80" width="400" height="100" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="56" y="106" class="t-label t-sans">先挂五个监听器</text>
+<text x="56" y="126" class="t-sub t-sans">created 是 serial，漏挂补不上</text>
+<text x="56" y="144" class="t-tag t-mono">agents.create() 之前</text>
+<text x="426" y="102" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="node-created" data-node-id="created">
+<title>agent/created · serial · announce()：两个 agent 各一次 · source=startup · signal 未中止</title>
+<rect x="40" y="240" width="400" height="100" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="56" y="266" class="t-label t-sans">agent/created · serial</text>
+<text x="56" y="286" class="t-sub t-sans">announce()：两个 agent 各一次</text>
+<text x="56" y="304" class="t-tag t-mono">source=startup · signal 未中止</text>
+<text x="426" y="262" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-pre-step" data-node-id="pre-step">
+<title>agent/pre-step · waterfall · preStep()：每步认领 inbox 批次 · 共 3 次：s6×2 + fail×1</title>
+<rect x="40" y="400" width="400" height="110" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="56" y="426" class="t-label t-sans">agent/pre-step · waterfall</text>
+<text x="56" y="446" class="t-sub t-sans">preStep()：每步认领 inbox 批次</text>
+<text x="56" y="464" class="t-tag t-mono">共 3 次：s6×2 + fail×1</text>
+<text x="426" y="422" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-ok-route" data-node-id="ok-route">
+<title>s6 正常路由 · 完整 turn：工具步 + 回答步 · pre-step / request 各 2 次</title>
+<rect x="600" y="400" width="360" height="110" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="616" y="426" class="t-label t-sans">s6 正常路由</text>
+<text x="616" y="446" class="t-sub t-sans">完整 turn：工具步 + 回答步</text>
+<text x="616" y="464" class="t-tag t-mono">pre-step / request 各 2 次</text>
+<text x="946" y="422" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-request" data-node-id="request">
+<title>agent/request · waterfall · next() 给出冻结的调用配置 · @deprecated：只观察不拦截</title>
+<rect x="40" y="570" width="400" height="110" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="56" y="596" class="t-label t-sans">agent/request · waterfall</text>
+<text x="56" y="616" class="t-sub t-sans">next() 给出冻结的调用配置</text>
+<text x="56" y="634" class="t-tag t-mono">@deprecated：只观察不拦截</text>
+<text x="426" y="592" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-request-error" data-node-id="request-error">
+<title>agent/request-error · waterfall · fail 路由 RATE_LIMIT：仅 1 次 · retryPolicy=normal/maxRetries=5</title>
+<rect x="40" y="740" width="400" height="110" rx="8" class="c-security" stroke-width="1.5"></rect>
+<text x="56" y="766" class="t-label t-sans">agent/request-error · waterfall</text>
+<text x="56" y="786" class="t-sub t-sans">fail 路由 RATE_LIMIT：仅 1 次</text>
+<text x="56" y="804" class="t-tag t-mono">retryPolicy=normal/maxRetries=5</text>
+<text x="426" y="762" class="t-type t-mono" text-anchor="end" fill="#e11d48">SECURITY</text>
+</g>
+<g id="node-fail-route" data-node-id="fail-route">
+<title>fail 路由 · 第一个请求就失败 · 不接管恢复 → error 终局</title>
+<rect x="600" y="740" width="360" height="110" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="616" y="766" class="t-label t-sans">fail 路由</text>
+<text x="616" y="786" class="t-sub t-sans">第一个请求就失败</text>
+<text x="616" y="804" class="t-tag t-mono">不接管恢复 → error 终局</text>
+<text x="946" y="762" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-disposed" data-node-id="disposed">
+<title>agent/disposed · emit · enter() detach：与 created 一一对应 · 两条路由各 dispose 一次</title>
+<rect x="40" y="910" width="400" height="100" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="56" y="936" class="t-label t-sans">agent/disposed · emit</text>
+<text x="56" y="956" class="t-sub t-sans">enter() detach：与 created 一一对应</text>
+<text x="56" y="974" class="t-tag t-mono">两条路由各 dispose 一次</text>
+<text x="426" y="932" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="legend">
+<rect x="60" y="1047" width="12" height="12" rx="3" class="c-frontend" stroke-width="1"></rect>
+<text x="78" y="1057" class="t-legend t-sans">宿主驱动</text>
+<rect x="130" y="1047" width="12" height="12" rx="3" class="c-messagebus" stroke-width="1"></rect>
+<text x="148" y="1057" class="t-legend t-sans">事件分发点</text>
+<rect x="211" y="1047" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="229" y="1057" class="t-legend t-sans">s6 正常路由</text>
+<rect x="300.14" y="1047" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="318.14" y="1057" class="t-legend t-sans">脚本化 fail 路由</text>
+<rect x="419.42" y="1047" width="12" height="12" rx="3" class="c-security" stroke-width="1"></rect>
+<text x="437.42" y="1057" class="t-legend t-sans">失败观察</text>
+</g>
+</svg>

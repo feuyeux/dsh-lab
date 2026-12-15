@@ -1,0 +1,64 @@
+# 性能与 token 指标的最小树：十一行 base + 两个官方指标包，共 13 行。
+# 与 dsh-llm-adapter-demo 的 base 同源，去掉脚本化适配器（本示例只跑真实模型），
+# 加两行指标包，都注入 sessionProjections：
+#   session-stats：全量日志折叠成 turns/steps/llmMs/toolMs/ttftMs/ttftSteps/decodeMs/decodeTokens；
+#   token-meter：注册 tokenUsage/contextPressure/contextBreakdown/tokenMeasurement 四个投影，
+#     并提供 ctx.tokenMeter.measure() 请求压力测量。
+# 真实调用需要 LLM_API_KEY（本目录 .env 或进程环境），缺 key 明确失败（fail loud）。
+# 依赖链：anthropic-compat 注入 llm；session-stats / token-meter 注入 sessionProjections；
+#         凭据解析机会主义消费 credentials（缺服务时回退进程环境）。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    # 官方时延投影：一行即服务，注册 sessionStats 键到投影注册表。
+    - id: session-stats
+      name: '@deepseek-ai/dsh-session-stats'
+
+    # 官方 token 计量：一行挂四个投影 + ctx.tokenMeter 服务。
+    # 对 compaction / llm-retry / image-offload 的依赖都是类型-only，不必装配它们。
+    - id: token-meter
+      name: '@deepseek-ai/dsh-token-meter'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # ── 凭据缝：适配器的 resolveApiKey 先查这里，再回退进程环境 ─────────────
+    - id: credentials-local
+      name: '@deepseek-ai/dsh-credentials-local'
+
+    # ── 自写适配器：一行装配注册 anthropic-compat 路由 ──────────────────────
+    # baseURL/model/vendor 都能被环境变量覆盖（LLM_BASE_URL / LLM_MODEL / LLM_VENDOR），
+    # 切网关不改装配清单。默认指向 MiniMax 官方 Anthropic 兼容端点。
+    - id: anthropic-compat
+      name: './src/plugins/anthropic-compat/index.ts'
+      config:
+        provider: anthropic-compat
+        apiKeyEnv: LLM_API_KEY
+        maxTokens: 8192

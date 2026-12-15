@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C04 · isolate：服务名 → 插座（键）→ 实现，两域对照",
+    "output": "isolate-domains.svg",
+    "viewBox": [
+      1240,
+      540
+    ],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "场景驱动（runner）"
+        },
+        "database": {
+          "label": "root 的 store（键 → 实现）"
+        },
+        "backend": {
+          "label": "正式区（root 域实现）"
+        },
+        "cloud": {
+          "label": "测试沙箱（sandbox 域实现）"
+        },
+        "external": {
+          "label": "空插座（划进 isolate 但未提供）"
+        }
+      }
+    },
+    "notes": [
+      "sandbox 域只写了 notifier: sandbox（○ 键），logbook 没写 → 沿原型链继承 root 的 ▲ 键，共用全局日志本。",
+      "运行时把 sandbox-worker 的 logbook 也划进 sandbox（▲′ 键）时，新插座无人 provide，worker 立刻 PENDING 停摆。"
+    ]
+  },
+  "components": [
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner",
+      "sublabel": "src/index.ts · 驱动三个场景",
+      "tag": "include.settle() → 核对各域",
+      "pos": [
+        460,
+        70
+      ],
+      "size": [
+        320,
+        86
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "root 的 store",
+      "sublabel": "reflect.store · 插座键 → 实现",
+      "tag": "按插座键查重，不按服务名查重",
+      "pos": [
+        460,
+        210
+      ],
+      "size": [
+        320,
+        86
+      ]
+    },
+    {
+      "id": "root-notifier",
+      "type": "backend",
+      "label": "正式短信",
+      "sublabel": "prod-notifier · 默认插座",
+      "tag": "键 ●（root 默认键）",
+      "pos": [
+        60,
+        210
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "sandbox-notifier",
+      "type": "cloud",
+      "label": "沙箱假发信",
+      "sublabel": "sandbox-notifier · 沙箱插座",
+      "tag": "键 ○（notifier: sandbox）",
+      "pos": [
+        900,
+        210
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "root-logbook",
+      "type": "backend",
+      "label": "全局日志本",
+      "sublabel": "prod-logbook · 根域唯一一份",
+      "tag": "键 ▲（sandbox 未隔，穿透共用）",
+      "pos": [
+        60,
+        380
+      ],
+      "size": [
+        280,
+        86
+      ]
+    },
+    {
+      "id": "empty-socket",
+      "type": "external",
+      "label": "空插座（PENDING）",
+      "sublabel": "sandbox-worker 强行隔离 logbook",
+      "tag": "键 ▲′（无人 provide）",
+      "pos": [
+        900,
+        380
+      ],
+      "size": [
+        280,
+        86
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e-runner-store",
+      "from": "runner",
+      "to": "store",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "按名字查插座",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-store-root",
+      "from": "store",
+      "to": "root-notifier",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "● 键"
+    },
+    {
+      "id": "e-store-sandbox",
+      "from": "store",
+      "to": "sandbox-notifier",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "○ 键"
+    },
+    {
+      "id": "e-store-logbook",
+      "from": "store",
+      "to": "root-logbook",
+      "fromSide": "left",
+      "toSide": "top",
+      "label": "▲ 键"
+    },
+    {
+      "id": "e-store-empty",
+      "from": "store",
+      "to": "empty-socket",
+      "fromSide": "right",
+      "toSide": "top",
+      "label": "▲′ 键",
+      "variant": "dashed"
+    }
+  ]
+}

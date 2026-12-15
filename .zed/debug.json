@@ -1,0 +1,656 @@
+// Zed 调试配置 · 由 .zed/scripts/sync-zed-debug.mjs 从 examples/*/package.json 的 start 生成，勿手改。
+//
+// 用法：在任意示例源码上按 F4 打开「新进程」弹窗，选「Z <示例目录名>」；断点照常停在 .ts 上。
+//
+// 一条配置对一个示例（29 条）。Zed 的调试配置是工作区级的固定列表，没有 .vscode/launch.json 那套
+// preLaunchTask「读当前文件 → 写中间状态 → spawn 子进程」的链路，所以每条配置直接以该示例的真实
+// 命令行启动，断点落在示例自己的源码上。
+//
+// 每条配置的约定：
+//  - adapter 固定 "JavaScript"（Zed 内置 vscode-js-debug）；缺 adapter/label 时整个调试弹窗会报错。
+//  - cwd 钉在示例目录：cordis.yml / cordis.patch.yml / .env / .dsh-home 都相对 cwd 解析。
+//  - program/args/runtimeArgs 抄该示例 start 的真实命令行；D09 额外挂调试期源码重定向钩子。
+//  - cordis 示例的 start 是 `cordis`（pnpm 会经过 .bin/cordis shim 设置 NODE_PATH）；这里直连
+//    node_modules/cordis/bin.js，让调试器接管同一入口。当前 pnpm 布局下依赖可从 .pnpm 虚拟 store
+//    解析；换安装布局后需要重新确认。
+//  - D 系显式设置 autoAttachChildProcesses: false，与 .vscode/launch.json 对齐。
+//  - skipFiles 只跳 node_internals，不跳 node_modules：本仓库讲的就是框架内部行为，F11 要能走进去。
+//  - resolveSourceMapLocations 覆盖本示例目录（含 node_modules 的真实落盘路径），不排除依赖包。
+//  - D15 的 chat REPL 读 stdin，走 integratedTerminal；其余走调试控制台。
+//
+// 依赖源码断点：D09 挂 runtime/debug-source-deps.mjs，把 @deepseek-ai/<pkg> 包根及可映射的
+// 子路径导入重定向到随包发布的 TypeScript 源码（本身没有 source map 的 lib 产物也能步入）。
+//
+// 校验：node .zed/scripts/parse-zed-debug.mjs（按 Zed 的 schema 规则逐条检查）。
+[
+  {
+    "label": "Z C01-cordis-seam-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C01-cordis-seam-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C01-cordis-seam-demo/node_modules/cordis/bin.js",
+    "args": [],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C01-cordis-seam-demo/**"
+    ]
+  },
+  {
+    "label": "Z C02-cordis-fiber-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C02-cordis-fiber-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C02-cordis-fiber-demo/node_modules/cordis/bin.js",
+    "args": [],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C02-cordis-fiber-demo/**"
+    ]
+  },
+  {
+    "label": "Z C03-cordis-events-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C03-cordis-events-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C03-cordis-events-demo/node_modules/cordis/bin.js",
+    "args": [],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C03-cordis-events-demo/**"
+    ]
+  },
+  {
+    "label": "Z C04-cordis-isolate-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C04-cordis-isolate-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C04-cordis-isolate-demo/node_modules/cordis/bin.js",
+    "args": [],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C04-cordis-isolate-demo/**"
+    ]
+  },
+  {
+    "label": "Z C05-cordis-loader-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C05-cordis-loader-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C05-cordis-loader-demo/node_modules/cordis/bin.js",
+    "args": [],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C05-cordis-loader-demo/**"
+    ]
+  },
+  {
+    "label": "Z C06-cordis-hmr-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C06-cordis-hmr-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C06-cordis-hmr-demo/src/host.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--expose-internals"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C06-cordis-hmr-demo/**"
+    ]
+  },
+  {
+    "label": "Z C07-cordis-context-derive-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C07-cordis-context-derive-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C07-cordis-context-derive-demo/node_modules/cordis/bin.js",
+    "args": [],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C07-cordis-context-derive-demo/**"
+    ]
+  },
+  {
+    "label": "Z C08-cordis-include-patches-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C08-cordis-include-patches-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C08-cordis-include-patches-demo/src/index.ts",
+    "args": [],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C08-cordis-include-patches-demo/**"
+    ]
+  },
+  {
+    "label": "Z C09-cordis-app-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/C09-cordis-app-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/C09-cordis-app-demo/node_modules/cordis/bin.js",
+    "args": [],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/C09-cordis-app-demo/**"
+    ]
+  },
+  {
+    "label": "Z D01-dsh-boot-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D01-dsh-boot-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D01-dsh-boot-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D01-dsh-boot-demo/**"
+    ]
+  },
+  {
+    "label": "Z D02-dsh-tool-pipeline-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D02-dsh-tool-pipeline-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D02-dsh-tool-pipeline-demo/**"
+    ]
+  },
+  {
+    "label": "Z D03-dsh-context-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D03-dsh-context-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D03-dsh-context-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D03-dsh-context-demo/**"
+    ]
+  },
+  {
+    "label": "Z D04-dsh-llm-adapter-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D04-dsh-llm-adapter-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D04-dsh-llm-adapter-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D04-dsh-llm-adapter-demo/**"
+    ]
+  },
+  {
+    "label": "Z D05-dsh-agent-loop-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D05-dsh-agent-loop-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D05-dsh-agent-loop-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D05-dsh-agent-loop-demo/**"
+    ]
+  },
+  {
+    "label": "Z D06-dsh-session-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D06-dsh-session-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D06-dsh-session-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D06-dsh-session-demo/**"
+    ]
+  },
+  {
+    "label": "Z D07-dsh-trajectory-probe-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D07-dsh-trajectory-probe-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D07-dsh-trajectory-probe-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D07-dsh-trajectory-probe-demo/**"
+    ]
+  },
+  {
+    "label": "Z D08-dsh-hitl-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D08-dsh-hitl-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D08-dsh-hitl-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D08-dsh-hitl-demo/**"
+    ]
+  },
+  {
+    "label": "Z D09-dsh-sandbox-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D09-dsh-sandbox-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D09-dsh-sandbox-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm",
+      "--import",
+      "$ZED_WORKTREE_ROOT/runtime/debug-source-deps.mjs"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D09-dsh-sandbox-demo/**"
+    ]
+  },
+  {
+    "label": "Z D10-dsh-subagent-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D10-dsh-subagent-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D10-dsh-subagent-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D10-dsh-subagent-demo/**"
+    ]
+  },
+  {
+    "label": "Z D11-dsh-jobs-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D11-dsh-jobs-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D11-dsh-jobs-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm",
+      "--no-warnings"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D11-dsh-jobs-demo/**"
+    ]
+  },
+  {
+    "label": "Z D12-dsh-skills-mcp-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D12-dsh-skills-mcp-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D12-dsh-skills-mcp-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D12-dsh-skills-mcp-demo/**"
+    ]
+  },
+  {
+    "label": "Z D13-dsh-storage-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D13-dsh-storage-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D13-dsh-storage-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D13-dsh-storage-demo/**"
+    ]
+  },
+  {
+    "label": "Z D14-dsh-guardrail-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D14-dsh-guardrail-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D14-dsh-guardrail-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D14-dsh-guardrail-demo/**"
+    ]
+  },
+  {
+    "label": "Z D15-dsh-chat-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D15-dsh-chat-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D15-dsh-chat-demo/src/cli/bin.ts",
+    "args": [
+      "chat"
+    ],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "integratedTerminal",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D15-dsh-chat-demo/**"
+    ]
+  },
+  {
+    "label": "Z D16-dsh-perf-metrics-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D16-dsh-perf-metrics-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D16-dsh-perf-metrics-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D16-dsh-perf-metrics-demo/**"
+    ]
+  },
+  {
+    "label": "Z D17-dsh-scope-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D17-dsh-scope-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D17-dsh-scope-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D17-dsh-scope-demo/**"
+    ]
+  },
+  {
+    "label": "Z D18-dsh-web-host-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D18-dsh-web-host-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D18-dsh-web-host-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D18-dsh-web-host-demo/**"
+    ]
+  },
+  {
+    "label": "Z D19-dsh-settings-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D19-dsh-settings-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D19-dsh-settings-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D19-dsh-settings-demo/**"
+    ]
+  },
+  {
+    "label": "Z D20-dsh-reliability-demo",
+    "adapter": "JavaScript",
+    "type": "node",
+    "request": "launch",
+    "cwd": "$ZED_WORKTREE_ROOT/examples/D20-dsh-reliability-demo",
+    "program": "$ZED_WORKTREE_ROOT/examples/D20-dsh-reliability-demo/src/index.ts",
+    "args": [],
+    "runtimeArgs": [
+      "--import",
+      "tsx/esm"
+    ],
+    "skipFiles": [
+      "<node_internals>/**"
+    ],
+    "autoAttachChildProcesses": false,
+    "console": "internalConsole",
+    "internalConsoleOptions": "openOnSessionStart",
+    "sourceMaps": true,
+    "resolveSourceMapLocations": [
+      "$ZED_WORKTREE_ROOT/examples/D20-dsh-reliability-demo/**"
+    ]
+  }
+]

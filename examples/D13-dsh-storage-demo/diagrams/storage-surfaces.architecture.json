@@ -1,0 +1,522 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D13 · 结构化状态四归属：存储域 / 附件 / 凭据 / 文件引用",
+    "locale": "zh-CN",
+    "output": "diagrams/storage-surfaces.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": {
+          "label": "dsh / cordis 运行期动作"
+        },
+        "database": {
+          "label": "状态落在后端，日志只留引用"
+        },
+        "external": {
+          "label": "拒绝出口"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "cordis.yml + cordis.patch.yml",
+      "tag": "src/index.ts:56",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "id": "ctx",
+      "type": "backend",
+      "label": "ctx",
+      "sublabel": "四个状态面 + 会话读取面",
+      "tag": "20 行最小树",
+      "pos": [
+        320,
+        40
+      ],
+      "size": [
+        220,
+        96
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/cordis.patch.yml"
+        }
+      ]
+    },
+    {
+      "id": "s1-spec",
+      "type": "backend",
+      "label": "defineDomain(spec)",
+      "sublabel": "schema + 表定义",
+      "tag": "S1 · 存储域",
+      "pos": [
+        320,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 83
+        }
+      ]
+    },
+    {
+      "id": "s1-open",
+      "type": "backend",
+      "label": "storageDomain.open",
+      "sublabel": "加载存量记录",
+      "tag": "脏记录在此被拒",
+      "pos": [
+        320,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 90
+        }
+      ]
+    },
+    {
+      "id": "s1-table",
+      "type": "backend",
+      "label": "notes.put / update",
+      "sublabel": "读-改-写一体",
+      "tag": "JSON 后端真实落盘",
+      "pos": [
+        320,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "id": "s2-save",
+      "type": "backend",
+      "label": "attachments.saveFile",
+      "sublabel": "写入不可变字节",
+      "tag": "S2 · 附件",
+      "pos": [
+        600,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 147
+        }
+      ]
+    },
+    {
+      "id": "s2-ref",
+      "type": "database",
+      "label": "attachmentId",
+      "sublabel": "不透明 id，不是路径",
+      "tag": "日志里只有引用",
+      "pos": [
+        600,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "id": "s2-bytes",
+      "type": "database",
+      "label": "fileHostPath",
+      "sublabel": "字节由后端保管",
+      "tag": "同字节再存 → 同一个 id",
+      "pos": [
+        600,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 154
+        }
+      ]
+    },
+    {
+      "id": "s3-ref",
+      "type": "backend",
+      "label": "credentialRef(name)",
+      "sublabel": "只给引用名",
+      "tag": "S3 · 凭据",
+      "pos": [
+        880,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 170
+        }
+      ]
+    },
+    {
+      "id": "s3-resolve",
+      "type": "backend",
+      "label": "credentials.resolve",
+      "sublabel": "返回 {value, source}",
+      "tag": "文件层优先于环境层",
+      "pos": [
+        880,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 174
+        }
+      ]
+    },
+    {
+      "id": "s3-rotate",
+      "type": "backend",
+      "label": "watch 热轮换",
+      "sublabel": "外部改写即生效",
+      "tag": "查不到 → undefined",
+      "pos": [
+        880,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 189
+        }
+      ]
+    },
+    {
+      "id": "s4-list",
+      "type": "backend",
+      "label": "fileReferences.list",
+      "sublabel": "@ 提及的候选发现",
+      "tag": "S4 · 文件引用",
+      "pos": [
+        1160,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 213
+        }
+      ]
+    },
+    {
+      "id": "s4-prompt",
+      "type": "backend",
+      "label": "systemPrompt.assemble",
+      "sublabel": "条件渲染提示段",
+      "tag": "read 在位才渲染",
+      "pos": [
+        1160,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 218
+        }
+      ]
+    },
+    {
+      "id": "s4-section",
+      "type": "database",
+      "label": "context:file-reference",
+      "sublabel": "指引段进系统提示",
+      "tag": "write / edit 已关掉",
+      "pos": [
+        1160,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 219
+        }
+      ]
+    },
+    {
+      "id": "s5-candidates",
+      "type": "backend",
+      "label": "listCandidates",
+      "sublabel": "别的会话的快照",
+      "tag": "S5 · 跨会话引用",
+      "pos": [
+        1440,
+        190
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 250
+        }
+      ]
+    },
+    {
+      "id": "s5-prepare",
+      "type": "backend",
+      "label": "prepare",
+      "sublabel": "按字节预算渲染",
+      "tag": "自引用被拒",
+      "pos": [
+        1440,
+        340
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 256
+        }
+      ]
+    },
+    {
+      "id": "s5-context",
+      "type": "database",
+      "label": "additionalContext",
+      "sublabel": "标为不可信内容",
+      "tag": "maxReferenceBytes 64KB",
+      "pos": [
+        1440,
+        490
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D13-dsh-storage-demo/src/index.ts",
+          "line": 262
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "boot-ctx",
+      "from": "boot",
+      "to": "ctx",
+      "label": "装出",
+      "route": "straight"
+    },
+    {
+      "id": "fan-s1",
+      "from": "ctx",
+      "to": "s1-spec",
+      "label": "S1"
+    },
+    {
+      "id": "fan-s2",
+      "from": "ctx",
+      "to": "s2-save",
+      "label": "S2"
+    },
+    {
+      "id": "fan-s3",
+      "from": "ctx",
+      "to": "s3-ref",
+      "label": "S3"
+    },
+    {
+      "id": "fan-s4",
+      "from": "ctx",
+      "to": "s4-list",
+      "label": "S4"
+    },
+    {
+      "id": "fan-s5",
+      "from": "ctx",
+      "to": "s5-candidates",
+      "label": "S5"
+    },
+    {
+      "id": "s1-open",
+      "from": "s1-spec",
+      "to": "s1-open",
+      "route": "straight"
+    },
+    {
+      "id": "s1-put",
+      "from": "s1-open",
+      "to": "s1-table",
+      "route": "straight"
+    },
+    {
+      "id": "s2-id",
+      "from": "s2-save",
+      "to": "s2-ref",
+      "route": "straight"
+    },
+    {
+      "id": "s2-host",
+      "from": "s2-ref",
+      "to": "s2-bytes",
+      "route": "straight"
+    },
+    {
+      "id": "s3-resolve",
+      "from": "s3-ref",
+      "to": "s3-resolve",
+      "route": "straight"
+    },
+    {
+      "id": "s3-rotate",
+      "from": "s3-resolve",
+      "to": "s3-rotate",
+      "route": "straight"
+    },
+    {
+      "id": "s4-assemble",
+      "from": "s4-list",
+      "to": "s4-prompt",
+      "route": "straight"
+    },
+    {
+      "id": "s4-section",
+      "from": "s4-prompt",
+      "to": "s4-section",
+      "route": "straight"
+    },
+    {
+      "id": "s5-prepare",
+      "from": "s5-candidates",
+      "to": "s5-prepare",
+      "route": "straight"
+    },
+    {
+      "id": "s5-context",
+      "from": "s5-prepare",
+      "to": "s5-context",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "引用而不是内容",
+      "items": [
+        "日志里出现的是 id，真实字节在各自后端里——日志因此可以安全分享，敏感内容仍受授权保护",
+        "四个状态面：存储域、附件、凭据、文件引用；S5 再加一层跨会话引用",
+        "全部装配来自 cordis.patch.yml，代码里没有一处 ctx.plugin()",
+        "storage 只管路由，领域语义（schema / 版本 / 表）在 storageDomain；open 收 spec 对象而不是名字"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "S1 与 S2：校验的时机与不可变字节",
+      "items": [
+        "put 不做运行时 zod 校验：脏数据进得了介质，但进不了下一次打开的领域（code=invalid-record）",
+        "可丢弃的派生数据用 backup-and-skip：把坏记录挪走、记日志、照常打开；它需要 per-record 布局",
+        "附件引用是不透明 id，不是路径也不是 bearer URL——日志里只有它",
+        "内容寻址：同样的字节再存一次得到同一个 id"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "S3 / S4 / S5：解析与边界",
+      "items": [
+        "凭据只解析不暴露：日志只打 source 与长度，值不落日志",
+        "文件层优先于环境层；不存在的引用返回 undefined（fail closed），不抛错也不猜值；watch 热轮换不用重启",
+        "文件引用是条件渲染：read 工具在位才给模型 @ 语法指引（write / edit 在本示例关掉）",
+        "跨会话引用：快照按 maxReferenceBytes 进 additionalContext 并标为不可信内容；自引用被明确拒绝"
+      ]
+    }
+  ]
+}

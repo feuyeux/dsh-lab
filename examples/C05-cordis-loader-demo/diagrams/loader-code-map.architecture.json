@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C05 · 谁把配置送进 Include：三类输入与三行结果",
+    "locale": "zh-CN",
+    "output": "diagrams/loader-code-map.html",
+    "viewBox": [1200, 470],
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单"
+        },
+        "backend": {
+          "label": "示例插件 / loader"
+        },
+        "frontend": {
+          "label": "场景驱动"
+        },
+        "external": {
+          "label": "cordis CLI"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "manual"
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "cordis CLI",
+      "sublabel": "提供 Fs / NodeFs / Loader 基础设施",
+      "tag": "与官方 bin.js 同构",
+      "pos": [470, 80],
+      "size": [270, 72]
+    },
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "group / disabled / 配置层 inject",
+      "tag": "只读展示，运行时不回写",
+      "pos": [60, 200],
+      "size": [250, 72],
+      "sources": [
+        {
+          "path": "examples/C05-cordis-loader-demo/cordis.yml"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Include",
+      "sublabel": "create · resolve · settle",
+      "tag": "未拥有的 Spec 不回写",
+      "pos": [470, 200],
+      "size": [270, 72],
+      "sources": [
+        {
+          "path": "examples/C05-cordis-loader-demo/src/index.ts",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "mailer",
+      "type": "backend",
+      "label": "mailer.ts",
+      "sublabel": "运行时 create · provide mailer",
+      "tag": "只改 config 时 uid 不变",
+      "pos": [880, 200],
+      "size": [260, 72],
+      "sources": [
+        {
+          "path": "examples/C05-cordis-loader-demo/src/plugins/mailer.ts",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "type": "backend",
+      "label": "night-task 行",
+      "sublabel": "yml 里 disabled: true",
+      "tag": "根本不建 Fiber",
+      "pos": [60, 320],
+      "size": [250, 72],
+      "sources": [
+        {
+          "path": "examples/C05-cordis-loader-demo/cordis.yml",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner（index.ts）",
+      "sublabel": "运行时 create / update / resolve",
+      "tag": "inject: loader",
+      "pos": [470, 320],
+      "size": [270, 72],
+      "sources": [
+        {
+          "path": "examples/C05-cordis-loader-demo/src/index.ts",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "welcome",
+      "type": "backend",
+      "label": "welcome-task（reporter.ts）",
+      "sublabel": "源码无 inject，由配置行追加 mailer",
+      "tag": "outer PENDING → ACTIVE",
+      "pos": [880, 320],
+      "size": [260, 72],
+      "sources": [
+        {
+          "path": "examples/C05-cordis-loader-demo/src/plugins/reporter.ts",
+          "line": 14
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cli-loader",
+      "from": "cli",
+      "to": "loader",
+      "label": "基础设施",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "yml-loader",
+      "from": "yml",
+      "to": "loader",
+      "label": "配置树",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "runner-loader",
+      "from": "runner",
+      "to": "loader",
+      "label": "create / update",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "loader-mailer",
+      "from": "loader",
+      "to": "mailer",
+      "label": "内存树挂载",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "yml-night",
+      "from": "yml",
+      "to": "night",
+      "label": "disabled → 无 Fiber",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "mailer-welcome",
+      "from": "mailer",
+      "to": "welcome",
+      "label": "mailer 服务",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "三类输入都汇到 loader",
+      "items": [
+        "cordis CLI 从上方装基础设施（Fs / NodeFs / Loader）；cordis.yml 从左侧交进配置树；runner 从下方调用 create / update",
+        "loader 在右侧把 mailer 行挂到 root 内存树：Loader.commit 是空实现，跑完 cordis.yml 一字不改",
+        "night-task 挂在 yml 名下直接打住——disabled: true 的行根本不建 Fiber，不是建了再停"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "运行时三种操作",
+      "items": [
+        "create()：在内存树上新增 mailer 行",
+        "update({ config })：只改 config 就地 patch，innerFiber.uid 不变",
+        "update({ disabled: true/false })：停用即卸载（DISPOSED），再启用等于重装"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "这张图只回答「谁把什么交给 loader、loader 又挂出了哪几行」；一行配置怎么拆成 Entry 与 Fiber 容器，见 entry-fiber-layers 图",
+        "update() 进来后按 disabled / diff 走哪条出路，见 entry-update 图",
+        "隔离语义已在 C04 讲清，include 子树与回写留在 C08"
+      ]
+    }
+  ]
+}

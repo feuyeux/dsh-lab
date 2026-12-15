@@ -1,0 +1,72 @@
+# 实测证据：2026-11-28 重测通过（pnpm start / pnpm run start:bun / pnpm test / pnpm run test:bun / pnpm run typecheck），@deepseek-ai/* 0.3.0-rc.2，Bun 1.4.5
+
+$ bun src/index.ts
+runtime = bun 1.4.5
+
+=== S1 观察与脱敏 ===
+[safety-guardrail] pre-execute tool=demo_echo agent=(standalone) args={"text":"hello guardrail","apiKey":"[REDACTED]","authorization":"[REDACTED]","maxTokens":4096}
+echo 结果：echo: hello guardrail
+日志先于函数体：true
+脱敏：[REDACTED] 在场=true，明文密钥缺席=true，maxTokens 未误伤=true
+
+=== S2 deny：名单与命令模式 ===
+[safety-guardrail] deny tool=demo_danger agent=(standalone) reason=tool "demo_danger" is on the guardrail deny list
+名单 deny：isError=true，留痕=true
+[safety-guardrail] deny tool=demo_shell agent=(standalone) reason=command contains forbidden pattern "rm -rf"
+模式 deny：isError=true，reason=Error: command contains forbidden pattern "rm -rf"
+函数体从未执行：true
+
+=== S3 ask：审批缝 ===
+[safety-guardrail] ask tool=demo_ask agent=guardrail-demo-ask
+回答器批准：isError=false（allowed-once → 执行）
+[safety-guardrail] ask tool=demo_ask agent=guardrail-demo-ask
+回答器拒绝：code=APPROVAL_REJECTED
+[safety-guardrail] ask tool=demo_ask agent=guardrail-demo-ask
+无回答器：code=APPROVAL_UNAVAILABLE
+[safety-guardrail] ask tool=demo_ask agent=(standalone)
+无 agent：code=APPROVAL_UNAVAILABLE
+
+=== S4 cancel：规范取消 ===
+[safety-guardrail] cancel tool=demo_cancel agent=(standalone)
+cancel 结果：Error: tool call aborted before dispatch
+函数体未执行：true
+
+=== S5 guard 对照：单调拒绝 ===
+[safety-guardrail] pre-execute tool=demo_guarded agent=(standalone) args={}
+guard 在场：isError=true（pre-execute 仍 allow，日志 × 1）
+[safety-guardrail] pre-execute tool=demo_guarded agent=(standalone) args={}
+guard 摘除：isError=false
+
+=== S6 timeout-policy：预算超时 ===
+[safety-guardrail] pre-execute tool=demo_budget_over agent=(standalone) args={}
+超预算：budget=25ms，body 目标=60ms → isError=true，code=TOOL_TIMEOUT
+模型看到：Error: tool call timed out after 25ms
+函数体照常跑过=true，协作取消=true
+[safety-guardrail] pre-execute tool=demo_budget_under agent=(standalone) args={}
+未超预算：budget=250ms，body 目标=60ms → isError=false，code=(无)
+边界：同一段 60ms 函数体，25ms 预算超时、250ms 预算通过
+未声明预算：demo_echo.timeoutMs=undefined（不设截止时间）
+[safety-guardrail] pre-execute tool=demo_budget_under agent=(standalone) args={}
+调用方先取消：code=ABORTED（不是 TOOL_TIMEOUT——插件只认自己的计时器）
+
+=== S7 repeat-tool-reminder：重复调用提醒 ===
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-repeat args={"text":"same call","maxTokens":4096}
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-repeat args={"maxTokens":4096,"text":"same call"}
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-repeat args={"text":"same call","maxTokens":4096}
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-repeat args={"text":"same call","maxTokens":4096}
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-repeat args={"text":"same call","maxTokens":4096}
+repeat 路由：demo_echo 连打 5 次（第 2 次参数键序相反），提醒 × 2
+第 3 次：summary=demo_echo × 3，gentle 文案=true
+第 5 次：summary=demo_echo × 5，点名工具与次数=true
+键序不同仍同链：引入参数={"maxTokens":4096,"text":"same call"}
+注入位置：第 3 个 tool/result 之后、下一条 assistant/message 之前（中间无 tool/result=true）
+工具结果未被改写：echo: same call（× 5）
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-switch args={"text":"same call","maxTokens":4096}
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-switch args={"text":"same call","maxTokens":4096}
+[safety-guardrail] pre-execute tool=demo_alt agent=guardrail-demo-switch args={"text":"other call"}
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-switch args={"text":"same call","maxTokens":4096}
+[safety-guardrail] pre-execute tool=demo_echo agent=guardrail-demo-switch args={"text":"same call","maxTokens":4096}
+switch 路由：echo → echo → demo_alt → echo → echo，工具结果=echo: same call / echo: same call / alt: other call / echo: same call / echo: same call
+换工具后提醒 × 0
+
+GUARDRAIL_DEMO_OK

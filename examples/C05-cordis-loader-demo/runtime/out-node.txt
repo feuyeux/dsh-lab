@@ -1,0 +1,23 @@
+C05 · spec：配置行 → Spec → Fiber（通知中心配置清单）
+
+① 配置树加载完成（mailer 尚未上线）：
+   welcome-task  配置禁用=false  outer=PENDING  inner=（无）
+   night-task    配置禁用=true   outer=（无）  inner=（无）
+   说明：disabled 行仍有 Spec，但不建任何 Fiber；写了配置层 inject 的行先用 outer 等依赖
+   在 root 内存树上创建 mailer（不改写 cordis.yml）...
+   [mailer] apply #1，渠道 = 正式通道
+   [reporter:欢迎信] apply #1，发信渠道 = 正式通道
+   mailer 上线后：welcome-task outer=ACTIVE / inner=ACTIVE
+
+② 只改 config：就地 patch，Fiber 不重建：
+   [mailer] apply #2，渠道 = 备用通道
+   [reporter:欢迎信] apply #2，发信渠道 = 备用通道
+   mailer innerFiber uid 不变？ true（只重载配置快照，不拆建 Fiber）
+
+③ disabled 开关：停用即卸载，启用等于重装：
+   停用 mailer 后：mailer inner=（无）（已清空），welcome-task outer=PENDING / inner=（无）
+   [mailer] apply #3，渠道 = 备用通道
+   [reporter:欢迎信] apply #3，发信渠道 = 备用通道
+   启用 mailer 后：mailer=ACTIVE，welcome-task outer=ACTIVE / inner=ACTIVE（apply 重新计数）
+
+演示结束

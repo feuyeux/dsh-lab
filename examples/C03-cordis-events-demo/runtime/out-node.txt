@@ -1,0 +1,24 @@
+① emit 与 parallel：同步广播 vs 并发上报
+   [监听器 1] 收到 hello
+   [监听器 2] 收到 hello
+   [上报 A] 完成 metrics
+   parallel 抛 AggregateError： one or more listeners of event "lab/report" failed ，错误数 = 1
+   emit 不接异常，直接穿透： one or more listeners of event "lab/boom" failed
+
+② bail 与 serial：首个「非空」返回值即认领，0 也算非空
+   bail 结果： false（非 nullish，所以停在这里）
+   被问到的监听器： A(undefined) → B(null) → C(false)
+   serial 结果： 异步认领者（逐个 await，认领即停）
+
+③ waterfall：洋葱模型，next() 委托，不调 next 即否决
+   全链委托： 【A】【B】【base】
+   中途否决： 【外层】【接管】
+   重复调 next： next() called multiple times
+
+④ 监听器即 effect：prepend 定顺序，once 只响一次，随 fiber 回收
+   命中顺序： prepend → 手动 → 普通 → once → prepend → 手动 → 普通 → prepend → 普通
+
+⑤ internal/dispatch：全量事件流的观测入口
+   观测到： emit:lab/quiet waterfall:lab/wrap serial:lab/claim-async bail:lab/claim
+   再 emit('internal/lab-self-test') 后观测条数 4 → 4（internal/ 不上报，避免递归观测自身）
+演示结束

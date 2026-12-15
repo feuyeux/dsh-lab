@@ -1,0 +1,182 @@
+# 长期运行工作的完整树：九行 base + 三十行场景栈。
+# 本示例不跑真实模型 turn：jobs/goal/schedule 直接驱动服务 API，workflow/run_code
+# 用 callTool 走真实工具管线（不需要 key）；S6 的三次 turn 由脚本化适配器驱动。
+# 执行器选 PTC（tool-registry-ptc 替换 native）：run_code 只在 PTC 执行器下暴露。
+# 依赖链：ptc-runtime-node 注入 fs + subprocess + sandbox + sandboxPolicy；
+#         workflow-ptc 注入 subagents + ptcRuntime + sandboxPolicy + workingDirectory；
+#         schedule 注入 agents + sessions + storageDomain + sessionPersistence；
+#         storage-domain/storage-json 注入 storage；goal-round-driver 注入 agents + goals + sessions。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    # PTC 执行器：setExecutor 覆盖 native，run_code 成为模型可见的程序传输面。
+    - id: tool-registry-ptc
+      name: '@deepseek-ai/dsh-tool-registry-ptc'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # ── 后台任务：registry + 工具面 ────────────────────────────────────────
+    - id: jobs
+      name: '@deepseek-ai/dsh-jobs-local'
+
+    - id: tool-jobs
+      name: '@deepseek-ai/dsh-tool-jobs'
+
+    # ── 目标：服务 + 工具 + /goal 命令 + 续跑驱动 ──────────────────────────
+    - id: commands
+      name: '@deepseek-ai/dsh-commands'
+
+    - id: goal
+      name: '@deepseek-ai/dsh-goal'
+
+    - id: tool-goal
+      name: '@deepseek-ai/dsh-tool-goal'
+
+    - id: command-goal
+      name: '@deepseek-ai/dsh-command-goal'
+
+    # 续跑驱动：只在 goal active 且 armed 时驱动自动续跑；
+    # create/resume 都会 arm，演示里用 disarm 同步解除，避免离线环境偷跑 turn。
+    - id: goal-round-driver
+      name: '@deepseek-ai/dsh-goal-round-driver'
+
+    # ── PTC 与沙箱：run_code 的宿主与边界 ──────────────────────────────────
+    - id: subprocess
+      name: '@deepseek-ai/dsh-subprocess-local'
+
+    - id: sandbox
+      name: '@deepseek-ai/dsh-sandbox-local'
+
+    # 沙箱模式按平台分流：macOS/Linux 用 workspace-write；Windows 退回 danger-full-access。
+    # 原因是实测的宿主限制，不是本示例的 bug——本机（Windows 11 26300）上 ACL 受限子进程
+    # 既读不到 node_modules 里的 PTC worker 入口（run_code 报 MODULE_NOT_FOUND，路径明明存在、
+    # 普通身份可加载），也写不动工作区（deliverables 测试 0 条 present 记录）；同一份代码只把
+    # 这一行改成 danger-full-access，start 与 test 立刻全绿。dsh-sandbox-local 自己也把
+    # Windows 这一档标成 partial enforcement（NTFS 硬链接别名、他方 AppContainer 标记的树
+    # 对低完整性子进程不可读）。补 ACL（FullControl）、改完整性标签、把依赖从 pnpm 硬链接
+    # 换成真实副本、换 hoisted 布局，四种做法都试过且都无效。
+    # 想恢复严格沙箱：把下面这行改回 mode: workspace-write，并接受本机 S3/S4 跑不起来。
+    - id: sandbox-policy
+      name: '@deepseek-ai/dsh-sandbox-policy'
+      config:
+        mode: !!js "process.platform === 'win32' ? 'danger-full-access' : 'workspace-write'"
+        workspaceRoot: !!js "process.cwd()"
+
+    - id: fs-sandbox
+      name: '@deepseek-ai/dsh-fs-sandbox'
+
+    - id: working-directory
+      name: '@deepseek-ai/dsh-working-directory'
+
+    # ── 产物与归属：present 工具 + 每轮变更记录 + workspace 账本 ─────────────
+    # tool-fs 只留 write：本示例借它制造"真实文件改动"（写前捕获走 fs/write-intent），
+    # 读/编辑工具与本节无关。
+    - id: tool-fs
+      name: '@deepseek-ai/dsh-tool-fs'
+      config:
+        read: false
+        readImage: false
+        edit: false
+        applyPatch: false
+
+    - id: tool-present
+      name: '@deepseek-ai/dsh-tool-present'
+      config:
+        maxFiles: 4
+
+    # 变更记录器：S6 把 alpha/beta 各自做成微型仓库（自带 .git），快照只覆盖示例
+    # 自己的目录；没装 git 的机器上自动退化为"文件工具改动的整文件捕获"。
+    - id: workspace-changes
+      name: '@deepseek-ai/dsh-workspace-changes'
+
+    # workspace 账本：按目录登记项目、按会话 header cwd 记账（不是按当前 cwd）。
+    - id: workspace
+      name: '@deepseek-ai/dsh-workspace'
+
+    # 脚本化适配器：S6 要跑"真实 turn"才能让记录器看到带 turn 的 tool/result
+    # 与 agent/turn-stopping；它不连任何模型服务，按 model 路由查表产出 run_code。
+    - id: scripted-adapter
+      name: ./src/scripted-adapter.ts
+
+    - id: ptc-runtime
+      name: '@deepseek-ai/dsh-ptc-runtime-node'
+      config:
+        # 示例的程序是 async 函数体（return 即输出），选 per-call 而不是默认的持久 REPL。
+        executionMode: per-call
+
+    # ── 工作流：subagent 服务（fan-out 的宿主）+ PTC 引擎 + 工具 ───────────
+    - id: subagent
+      name: '@deepseek-ai/dsh-subagent'
+      config:
+        maxDepth: 1
+
+    # workflow 启动即解析默认 provider（spawn）：不挂 provider 连不 fan-out
+    # 的脚本也起不来；continuable 激活要求会话持久化（上面已挂）。
+    - id: subagent-spawn
+      name: '@deepseek-ai/dsh-subagent-spawn-in-process'
+      config:
+        providerName: spawn
+
+    - id: workflow-ptc
+      name: '@deepseek-ai/dsh-workflow-ptc'
+
+    - id: tool-workflow
+      name: '@deepseek-ai/dsh-tool-workflow'
+
+    # ── 存储与持久化：schedule 的 durable 底座 ─────────────────────────────
+    - id: storage
+      name: '@deepseek-ai/dsh-storage'
+
+    - id: storage-json
+      name: '@deepseek-ai/dsh-storage-json'
+      config:
+        root: !!js dshHomePath('storages')
+
+    - id: storage-domain
+      name: '@deepseek-ai/dsh-storage-domain'
+      config:
+        backend: json
+
+    - id: session-log-deepseek
+      name: '@deepseek-ai/dsh-session-log-deepseek'
+
+    - id: deepseek-llm-api-extensions
+      name: '@deepseek-ai/dsh-deepseek-llm-api-extensions'
+
+    - id: session-persistence-jsonl
+      name: '@deepseek-ai/dsh-session-persistence-jsonl'
+      config:
+        root: !!js dshHomePath('sessions')
+        compression: none
+
+    # ── 定时与提醒：到点把一条 prompt 送进会话 ─────────────────────────────
+    - id: schedule
+      name: '@deepseek-ai/dsh-schedule'
+
+    - id: tool-schedule
+      name: '@deepseek-ai/dsh-tool-schedule'

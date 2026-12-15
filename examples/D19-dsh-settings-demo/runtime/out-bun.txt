@@ -1,0 +1,109 @@
+runtime = <runtime>
+profile = D:\codingx\dsh-lab\examples\D19-dsh-settings-demo\.dsh-home\profiles\d19
+write target = D:\codingx\dsh-lab\examples\D19-dsh-settings-demo\.dsh-home\profiles\d19\cordis.patch.yml
+
+=== S1 namespace = profile entry id ===
+profile entries → namespace：
+  include        ACTIVE  无 Config → 无 namespace
+  config-editor  ACTIVE  无 Config → 无 namespace
+  settings       ACTIVE  无 Config → 无 namespace
+  meter          ACTIVE  namespace
+  greeter        ACTIVE  namespace
+  plain          ACTIVE  无 volatile 字段 → 无 namespace
+describe() → 2 个 namespace
+  meter    revision=0 applies=live autoGenerate=true
+  greeter  revision=0 applies=live autoGenerate=true
+  ✓ namespace 恰好两个：greeter、meter
+  ✓ config-editor / settings 没有 Config → 不产生 namespace
+  ✓ plain 有 Config 但没有 volatile 字段 → 也不产生 namespace
+插件 static Config 的字段标记：
+  meter   sampleIntervalMs[volatile] mode[volatile] token[volatile+secret] label[ordinary]
+  greeter greeting[volatile] punctuation[volatile] token[volatile+secret] label[ordinary]
+  ✓ 两个 schema 都声明了 volatile 与 secret 字段
+
+=== S2 role("secret")：跨 wire 只剩 path / set ===
+  meter    value={"sampleIntervalMs":1000,"mode":"fast"} secrets=[{"path":["token"],"set":true}]
+  ✓ meter 的 value 不含 token
+  ✓ meter 报出 token 槽位且 set=true
+  greeter  value={"greeting":"hello","punctuation":"!"} secrets=[{"path":["token"],"set":true}]
+  ✓ greeter 的 value 不含 token
+  ✓ greeter 报出 token 槽位且 set=true
+  未脱敏的本地视图（宿主进程内）：token 存在=true
+  ✓ 脱敏是可观测的：本地视图仍有值，redactSecrets 视图没有
+
+=== S3 写 volatile 字段 → 同一 fiber / 同一实例，只提交值 ===
+before: fiber uid=<uid> instance=meter#1 revision=0 [meter] interval=1000ms mode=fast label=meter token=<set>
+after : fiber uid=<uid> instance=meter#1 revision=1 [meter] interval=250ms mode=fast label=meter token=<set>
+  loader entry.fiber 仍是同一对象：true
+  loader/volatile-update：1 次，paths=["sampleIntervalMs"]
+  ✓ fiber 对象未变（不是重启）
+  ✓ 插件实例未变（没有重挂载）
+  ✓ volatile-update 恰好一次，路径 sampleIntervalMs
+  ✓ 活引用已提交：1000 → 250
+  ✓ revision 递增：0 → 1
+  describe 分层：base={"sampleIntervalMs":1000,"mode":"fast"} user={"sampleIntervalMs":250,"mode":"fast"}
+  ✓ base 仍是 bundle 层的 1000，user 是本次写入的 250
+写入目标（profile patch 的 user 行）：
+  - id: meter
+    name: file:///D:/codingx/dsh-lab/examples/D19-dsh-settings-demo/node_modules/d19-settings-bundle/plugins/meter.ts
+    config:
+      label: meter
+      sampleIntervalMs: 250
+      mode: fast
+      token: sk-d19-meter-demo-secret
+
+=== S4 revision 冲突：拿已消费的 revision 再写会被拒绝 ===
+  先用 revision=1 写 mode=idle → 现在 revision=2
+  SettingsConflictError code=SETTINGS_CONFLICT expected=1 actual=2
+  settings namespace "meter" changed since it was read (expected revision 1, now 2)
+  ✓ 错误是 SettingsConflictError 且带机器可读 code
+  ✓ expected/actual 指向陈旧 revision
+  ✓ 被拒绝的写入没有推进 revision
+  ✓ mode 仍是第一次写入的 idle
+
+=== S5 热重载边界：普通字段重挂载，路径写保留 secret ===
+  settings.update({ label }) → Config field "label" is not volatile
+  ✓ 普通字段被点名拒绝（不是 volatile）
+  路径写 sampleIntervalMs=500 → revision=3，redacted 视图={"sampleIntervalMs":500,"mode":"idle"}
+  ✓ 路径写推进 revision
+  ✓ 路径写没有删掉 wire 看不到的 secret（patch 文件仍有值）
+  ✓ redacted 视图仍报告 token set=true
+  改 greeter 的普通字段 label（settings 不允许，走 configEditor.edit 的完整配置路径）…
+  greeter: fiber uid <uid> → <uid>，实例 greeter#1 → greeter#2，revision 0 → 1
+  ✓ 普通字段改动换掉了插件实例（entry 重载）
+  ✓ fiber uid 未变：是 entry 内重载，不是整个 ctx 重建
+  ✓ 新值已生效
+  ✓ 另一个 namespace（meter）完全没被牵连
+  重挂载后再写 volatile：新实例收到 1 次，旧实例收到 0 次
+  ✓ 旧实例的 listener 随 fiber 一起回收
+  ✓ 新实例收到这次的 volatile 更新
+
+=== S6 fail-loud：非法写入点名字段，文件 / revision / 运行值都不动 ===
+  枚举外 → invalid config: / - $.mode expected "fast" | "idle" but got "turbo" (at mode)
+  ✓ 枚举外错误点名字段 mode
+  类型错 → invalid config: / - $.sampleIntervalMs expected number but got soon (at sampleIntervalMs)
+  ✓ 类型错错误点名字段 sampleIntervalMs
+  ✓ patch 文件未被改动
+  ✓ revision 未变
+  ✓ 运行值未变（仍 ACTIVE）
+
+=== S7 独立进程 fail-loud：不合法配置 → 非零退出 ===
+
+  $ <runtime> src/index.ts --scenario=invalid-startup
+  d19-settings-demo: warning: 1 entry did not activate
+  meter (file:///D:/codingx/dsh-lab/examples/D19-dsh-settings-demo/node_modules/d19-settings-bundle/plugins/meter.ts): ValidationError: invalid config:
+    - $.sampleIntervalMs expected number but got quickly (at sampleIntervalMs)
+  FATAL: d19-settings-demo: profile entry "meter" 未激活（fiber state=FAILED；配置被 schema 拒绝：invalid config:
+    - $.sampleIntervalMs expected number but got quickly (at sampleIntervalMs)）
+  exit code = 1
+  ✓ 非法配置启动：退出码非 0
+  ✓ 非法配置启动：输出点名 sampleIntervalMs
+
+  $ <runtime> src/index.ts --scenario=reject-write
+  FATAL: invalid config:
+    - $.mode expected "fast" | "idle" but got "turbo" (at mode)
+  exit code = 1
+  ✓ 非法写入：退出码非 0
+  ✓ 非法写入：输出点名 mode
+
+D19_SETTINGS_OK

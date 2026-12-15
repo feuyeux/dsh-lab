@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D03 · 上下文装配：section 贡献 → 插值渲染 → 裁剪与溢写节流",
+    "locale": "zh-CN",
+    "output": "diagrams/context-assembly.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "YAML 装配清单"
+        },
+        "backend": {
+          "label": "dsh / cordis 运行期"
+        },
+        "frontend": {
+          "label": "场景代码"
+        },
+        "security": {
+          "label": "节流机制"
+        },
+        "external": {
+          "label": "模型可见内容"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "cfg",
+      "type": "database",
+      "label": "cordis.patch.yml",
+      "sublabel": "15 行最小树",
+      "tag": "含 big-text 行",
+      "pos": [40, 40],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/cordis.patch.yml"
+        }
+      ]
+    },
+    {
+      "id": "treeA",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "第一棵树 · PATCH 清单",
+      "tag": "src/index.ts:44",
+      "pos": [40, 160],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "id": "treeB",
+      "type": "backend",
+      "label": "boot() #2",
+      "sublabel": "第二棵树 · 叠加 noprune overlay",
+      "tag": "src/index.ts:141",
+      "pos": [40, 280],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 141
+        },
+        {
+          "path": "examples/D03-dsh-context-demo/cordis.noprune.yml",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "section",
+      "type": "frontend",
+      "label": "systemPrompt.section",
+      "sublabel": "可逆注册 · 返回解除函数",
+      "tag": "src/index.ts:48",
+      "pos": [340, 160],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "database",
+      "label": "session.append",
+      "sublabel": "'tool/result' · 可见历史事件",
+      "tag": "src/index.ts:119",
+      "pos": [340, 280],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "id": "bigtext",
+      "type": "backend",
+      "label": "big_text",
+      "sublabel": "工具插件 · huge 16000 词",
+      "tag": "big-text.ts:33",
+      "pos": [340, 520],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/plugins/big-text.ts",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "id": "variable",
+      "type": "frontend",
+      "label": "systemPrompt.variable",
+      "sublabel": "变量贡献 · 返回解除函数",
+      "tag": "src/index.ts:67",
+      "pos": [640, 40],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "id": "assemble",
+      "type": "backend",
+      "label": "systemPrompt.assemble",
+      "sublabel": "sections + tools 快照",
+      "tag": "src/index.ts:53",
+      "pos": [640, 160],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "id": "pruner",
+      "type": "security",
+      "label": "pruneSession()",
+      "sublabel": "ctx.toolResultPruner · 裁剪可见历史",
+      "tag": "src/index.ts:120",
+      "pos": [640, 280],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 120
+        },
+        {
+          "path": "examples/D03-dsh-context-demo/cordis.patch.yml",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "id": "estimate",
+      "type": "backend",
+      "label": "estimateContent()",
+      "sublabel": "token 估算 · 子路径导出",
+      "tag": "src/index.ts:97",
+      "pos": [640, 400],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 97
+        },
+        {
+          "path": "examples/D03-dsh-context-demo/cordis.patch.yml",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "id": "render",
+      "type": "external",
+      "label": "renderPrompt()",
+      "sublabel": "装配期插值 · 未定义抛错",
+      "tag": "src/index.ts:73",
+      "pos": [940, 160],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "id": "surface",
+      "type": "frontend",
+      "label": "readSurface()",
+      "sublabel": "ctx.sessionQuery · 模型可见事件",
+      "tag": "src/index.ts:134",
+      "pos": [940, 280],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "id": "spill",
+      "type": "security",
+      "label": "spill-policy",
+      "sublabel": "内联预算 12500 token",
+      "tag": "src/index.ts:152",
+      "pos": [940, 520],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 152
+        },
+        {
+          "path": "examples/D03-dsh-context-demo/cordis.patch.yml",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "id": "spillfile",
+      "type": "database",
+      "label": "spillStore.saveText()",
+      "sublabel": "落盘 dsh-spill-* 文件",
+      "tag": "cordis.patch.yml:47",
+      "pos": [940, 640],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D03-dsh-context-demo/cordis.patch.yml",
+          "line": 47
+        },
+        {
+          "path": "examples/D03-dsh-context-demo/src/index.ts",
+          "line": 165
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cfg-treeA",
+      "from": "cfg",
+      "to": "treeA",
+      "label": "清单",
+      "route": "straight"
+    },
+    {
+      "id": "treeA-treeB",
+      "from": "treeA",
+      "to": "treeB",
+      "label": "overlay",
+      "route": "straight"
+    },
+    {
+      "id": "treeA-section",
+      "from": "treeA",
+      "to": "section",
+      "label": "S1 装配",
+      "route": "straight"
+    },
+    {
+      "id": "treeA-session",
+      "from": "treeA",
+      "to": "session",
+      "label": "S4 会话",
+      "route": "straight"
+    },
+    {
+      "id": "treeB-bigtext",
+      "from": "treeB",
+      "to": "bigtext",
+      "label": "S5 溢写",
+      "route": "straight"
+    },
+    {
+      "id": "section-assemble",
+      "from": "section",
+      "to": "assemble",
+      "route": "straight"
+    },
+    {
+      "id": "variable-assemble",
+      "from": "variable",
+      "to": "assemble",
+      "route": "straight"
+    },
+    {
+      "id": "assemble-render",
+      "from": "assemble",
+      "to": "render",
+      "label": "插值",
+      "route": "straight"
+    },
+    {
+      "id": "session-pruner",
+      "from": "session",
+      "to": "pruner",
+      "label": "裁剪",
+      "route": "straight"
+    },
+    {
+      "id": "pruner-surface",
+      "from": "pruner",
+      "to": "surface",
+      "label": "折叠",
+      "route": "straight"
+    },
+    {
+      "id": "pruner-estimate",
+      "from": "pruner",
+      "to": "estimate",
+      "label": "影子计价",
+      "route": "straight"
+    },
+    {
+      "id": "bigtext-spill",
+      "from": "bigtext",
+      "to": "spill",
+      "label": "huge",
+      "route": "straight"
+    },
+    {
+      "id": "spill-spillfile",
+      "from": "spill",
+      "to": "spillfile",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "装配与两棵树",
+      "items": [
+        "cordis.patch.yml 声明 15 行：底座 10 行 + token-meter / tool-result-pruner / spill-local / spill-policy / session-query-sqlite + big-text",
+        "cordis.noprune.yml 是 overlay：- id: tool-result-pruner 加 disabled: true，第二棵树用它演示配置层开关",
+        "第一棵树跑 S1～S4、S6；ctx.fiber.dispose() 之后才 boot 第二棵树跑 S5",
+        "两棵树的 big-text 行都在位：S5 的 huge 调用发生在第二棵树上"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "装配层与节流层",
+      "items": [
+        "section 与 variable 都是可逆贡献：注册挂在调用方 fiber 的 effect 链上，返回精确的解除函数",
+        "assemble() 返回 { sections, tools }：section 按 order 排序合并，工具 schema 来自当前装配范围",
+        "renderPrompt 遇到未注册变量直接抛 unknown prompt variable，不是把 {{x}} 原样送给模型",
+        "pruner 改的是模型可见历史（不是 post-execute 监听）：裁剪留影子计价 + replace 事件，重放可恢复替换输入"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "节流层的硬约束",
+      "items": [
+        "spill 需要会话 owner（exec.agent?.session.header.id），否则 warn 一声保留内联内容",
+        "模型可见内容是头 + 尾 + 溢写通知（精确字节数与文件路径），不是数量级压缩",
+        "通知里的路径后面紧跟句号：提取路径要剥掉句末的点，否则 existsSync 差一个字符判 false",
+        "pruner 在位与否不影响 spill：它改的是模型可见历史，不在 tools/post-execute 链上"
+      ]
+    }
+  ]
+}

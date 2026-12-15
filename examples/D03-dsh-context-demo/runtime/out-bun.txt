@@ -1,0 +1,33 @@
+runtime = <runtime>
+
+=== S1 system prompt：section 装配与可逆注册 ===
+section 数：4
+  #0 [harness:identity] text=You are an AI agent powered by DeepSeek Harness.
+  #1 [deployment:persona-prefix] text=(空)
+  #2 [demo:context] text=本节由运行时注册：dsh 把 System Prompt 的每一段都当作可寻址的贡献。
+  #3 [deployment:persona-suffix] text=(空)
+工具 schema：big_text
+移除后 section 已消失（注册是可逆 effect）
+
+=== S2 变量插值：装配期求值，未定义变量直接抛错 ===
+插值成功：true
+未定义变量按预期报错：unknown prompt variable "{{demo_missing}}" in section "demo:broken"; registered 
+
+=== S3 token 估算：estimateContent ===
+50 词（339 字符）≈ 89 token
+3000 词（25889 字符）≈ 6477 token
+
+=== S4 tool-result-pruner：真实触发模型可见历史裁剪 ===
+pruned 条数：1，charsRemoved = 20730
+  seq 0 → 2：25889 → 5159 字符
+
+=== S6 会话历史折叠为模型可见历史 ===
+会话 context-surface-<id> 的模型可见历史：0 条
+
+=== S5 spill-policy：真实触发溢写（第二棵树禁用 pruner）===
+原始文本 148889 字符 → 模型可见 49932 字符
+模型可见头部：word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word1…
+模型可见尾部：rd15996 word15997 word15998 word15999 (Omitted 99189 bytes. Full formatted result stored at: C:\Users\feuye\AppData\Local\Temp\dsh-spill-<tmp>\session-<id>\<id>-big_text.txt. Use read with offset/limit, or grep this path to search within it.)
+溢写文件存在 = true（C:\Users\feuye\AppData\Local\Temp\dsh-spill-<tmp>\session-<id>\<id>-big_text.txt）
+
+CONTEXT_DEMO_OK

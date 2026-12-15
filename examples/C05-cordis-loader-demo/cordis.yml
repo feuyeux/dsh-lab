@@ -1,0 +1,19 @@
+# 配置树示例：一个通知中心分组，演示 group / disabled / 配置层 inject
+# rc.15 起 group 是 @cordisjs/group 的一行声明：config 必须用 !!raw 标成「子行列表」。
+# 说明：cordis.yml 属于 include 子树；runner 的运行时 create/update 走 root 内存树，不写回本文件。
+- id: notifications
+  name: '@cordisjs/group'
+  config: !!raw
+    - id: welcome-task
+      name: ./src/plugins/reporter.ts
+      inject:            # 配置层追加依赖：reporter.ts 源码里没有写 inject
+        - mailer          # 只有「配置层 inject」才会把这一行拆成 outerFiber + innerFiber 两层
+      config:
+        task: 欢迎信
+    - id: night-task
+      name: ./src/plugins/reporter.ts
+      disabled: true     # 禁用行仍有 Spec，但不建 innerFiber
+      config:
+        task: 夜间简报
+- id: runner
+  name: ./src/index.ts   # runner 自己也是 yml 的一行：它被 include 建出来后，才有机会去读别人的状态

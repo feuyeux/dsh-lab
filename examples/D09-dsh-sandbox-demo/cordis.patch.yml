@@ -1,0 +1,134 @@
+# 执行边界的最小树：九行 base + 十七行边界栈。
+# 本示例不跑模型 turn：全部场景用 callTool 直接驱动真实工具管线（不需要 key）。
+# 依赖链：pwsh/bash-sandbox 注入 subprocess + sandbox + sandboxPolicy → 提供 shell 服务；
+#         tool-pwsh/tool-bash 注入 tools + shell + systemPrompt + shellEnv + workingDirectory；
+#         terminal-bash 注入 terminals + sandboxPolicy + subprocess + workingDirectory
+#         → 在 ctx.terminals 上注册交互式 shell 后端（持久会话见 src/terminal.ts）；
+#         fs-sandbox 注入 sandboxPolicy → 提供沙箱化 fs 服务；
+#         working-directory 注入 fs + sessionProjections + systemPrompt；
+#         permission-presets 注入 shell + approval + sessions + agents + sessionProjections。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # ── 边界栈十七行 ──────────────────────────────────────────────────────
+    # 审批与命令：/permission 预设切换需要 approval 服务与命令注册表。
+    - id: user-approval
+      name: '@deepseek-ai/dsh-user-approval'
+      config:
+        policy: ask
+
+    - id: commands
+      name: '@deepseek-ai/dsh-commands'
+
+    # 进程边界：subprocess-local 用私有 runner 子进程执行命令（Bun 缝见 runtime/）。
+    - id: subprocess
+      name: '@deepseek-ai/dsh-subprocess-local'
+
+    - id: sandbox
+      name: '@deepseek-ai/dsh-sandbox-local'
+
+    - id: sandbox-policy
+      name: '@deepseek-ai/dsh-sandbox-policy'
+      config:
+        mode: workspace-write
+        workspaceRoot: !!js "process.cwd()"
+
+    # 一次性 shell 执行器：Windows 走 pwsh，其他平台走 bash（按平台二选一）。
+    - id: bash-sandbox
+      name: '@deepseek-ai/dsh-bash-sandbox'
+      disabled: !!js "process.platform === 'win32'"
+      config:
+        timeoutMs: 60000
+
+    - id: pwsh-sandbox
+      name: '@deepseek-ai/dsh-pwsh-sandbox'
+      disabled: !!js "process.platform !== 'win32'"
+
+    - id: shell-env
+      name: '@deepseek-ai/dsh-shell-env'
+
+    - id: tool-bash
+      name: '@deepseek-ai/dsh-tool-bash'
+      disabled: !!js "process.platform === 'win32'"
+
+    - id: tool-pwsh
+      name: '@deepseek-ai/dsh-tool-pwsh'
+      disabled: !!js "process.platform !== 'win32'"
+
+    # 持久终端：terminal 只做「owner 作用域的会话注册表」，terminal-bash 注册
+    # 一个 PTY 后端（交互式 shell，和一次性 exec 共用同一份 sandboxPolicy）。
+    # 与一次性命令的区别不是"另一个执行器"，而是**同一条进程活着**——cwd 与
+    # 环境变量因此能跨多次 send 保留。readiness 时限调短，只是让演示更快。
+    - id: terminal
+      name: '@deepseek-ai/dsh-terminal'
+
+    - id: terminal-bash
+      name: '@deepseek-ai/dsh-terminal-bash'
+      config:
+        shellDialect: !!js "process.platform === 'win32' ? 'pwsh' : 'bash'"
+        pollIntervalMs: 10
+        exactProbeAfterMs: 40
+        idleSilenceMs: 300
+        handoffGraceMs: 300
+        timeoutMs: 10000
+        disposeGraceMs: 1000
+
+    # 文件边界：fs-sandbox 把读写都包在沙箱策略里（不需要另挂 fs-local）。
+    - id: fs-sandbox
+      name: '@deepseek-ai/dsh-fs-sandbox'
+
+    # 观察策略：写之前必须先读、编辑必须基于已读内容（无 inject，挂 fs/* 监听）。
+    - id: fs-observation-policy
+      name: '@deepseek-ai/dsh-fs-observation-policy'
+
+    - id: tool-fs
+      name: '@deepseek-ai/dsh-tool-fs'
+
+    - id: working-directory
+      name: '@deepseek-ai/dsh-working-directory'
+
+    # 权限预设：read-only / workspace-write / danger-full-access 三档，
+    # 与沙箱模式、审批策略联动；注册 /permission 命令。
+    - id: permission
+      name: '@deepseek-ai/dsh-permission-presets'
+      config:
+        presets:
+          read-only:
+            sandbox: read-only
+            approval: ask
+          workspace-write:
+            sandbox: workspace-write
+            approval: ask
+          danger-full-access:
+            sandbox: danger-full-access
+            approval: never

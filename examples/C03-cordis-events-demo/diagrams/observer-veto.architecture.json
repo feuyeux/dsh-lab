@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "观测器否决：internal/dispatch 抛错穿透整次派发",
+    "output": "observer-veto.html",
+    "viewBox": [1520, 560],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "场景驱动" },
+        "messagebus": { "label": "事件派发点" },
+        "security": { "label": "观测拦截" },
+        "backend": { "label": "目标监听器" },
+        "cloud": { "label": "兜底行为" }
+      }
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "派发调用",
+      "sublabel": "emit / bail / waterfall 等",
+      "tag": "接到的是观测器抛出的错误",
+      "pos": [60, 250],
+      "size": [260, 100]
+    },
+    {
+      "id": "resolve",
+      "type": "messagebus",
+      "label": "_resolve",
+      "sublabel": "同步 emit 元事件，不接异常",
+      "tag": "events.ts:87-89",
+      "pos": [410, 250],
+      "size": [280, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 84 }]
+    },
+    {
+      "id": "observer",
+      "type": "security",
+      "label": "internal/dispatch 观测器",
+      "sublabel": "命中条件即 throw，否决整次派发",
+      "tag": "实例：terminal-bash 沙箱围栏（global）",
+      "pos": [780, 250],
+      "size": [300, 100],
+      "sources": [{ "path": "sources/deepseek-harness/packages/terminal/terminal-bash/src/index.ts", "line": 49 }]
+    },
+    {
+      "id": "target",
+      "type": "backend",
+      "label": "目标监听器",
+      "sublabel": "一个都不会执行",
+      "tag": "实测 0 命中",
+      "pos": [1170, 120],
+      "size": [280, 90]
+    },
+    {
+      "id": "inner",
+      "type": "cloud",
+      "label": "waterfall 的 inner",
+      "sublabel": "兜底行为同样被跳过",
+      "tag": "否决发生在筛选之前",
+      "pos": [1170, 380],
+      "size": [280, 90]
+    }
+  ],
+  "connections": [
+    { "id": "caller-resolve", "from": "caller", "to": "resolve", "label": "派发", "route": "straight" },
+    { "id": "resolve-observer", "from": "resolve", "to": "observer", "label": "同步 emit", "route": "straight" },
+    { "id": "observer-target", "from": "observer", "to": "target", "label": "否决", "variant": "dashed", "fromSide": "right", "toSide": "left" },
+    { "id": "observer-inner", "from": "observer", "to": "inner", "label": "否决", "variant": "dashed", "fromSide": "bottom", "toSide": "left" },
+    { "id": "observer-caller", "from": "observer", "to": "caller", "label": "throw 穿透回调用点", "variant": "emphasis", "fromSide": "top", "toSide": "top" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "否决的机制",
+      "items": [
+        "元事件用同步 emit 补发：观测器抛错直接穿透 _resolve",
+        "错误回到调用点，目标监听器与 waterfall inner 都不执行",
+        "否决发生在 filter 筛选之前：与订阅者是谁无关"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "工程实例",
+      "items": [
+        "DSH terminal-bash：global 观测器命中围栏条件即 throw，拦下整次派发",
+        "实测双版本：目标监听器 0 命中，调用点收到 observer-veto 错误",
+        "需要逐监听器兜错时学 DSH：events.dispatch() 自管循环（fork）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "使用警示",
+      "items": [
+        "观测器不是无害旁观者：它可以改变派发结果",
+        "在 internal/dispatch 里做重活或抛错，等于给所有事件加前置闸",
+        "internal/ 开头的事件不上报，观测器不会递归观测自身"
+      ]
+    }
+  ]
+}

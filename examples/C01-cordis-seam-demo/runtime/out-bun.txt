@@ -1,0 +1,29 @@
+[audit] 开始监听 greeter/greet（此刻还没有任何 provider）
+[provider-en] 注册 ctx.greeter
+[audit] 记录：provider-en 对 cordis 说了「Hello, cordis!」
+[consumer] 激活，调用 ctx.greeter.greet() → Hello, cordis!
+
+① 启动即在位：provider-en 由 cordis.yml 声明，consumer 已自动激活
+   consumer 状态 = ACTIVE
+
+② 没声明 inject 的插件直接读 ctx.greeter（本 runner 没有 inject greeter）
+   结果：cannot get property "greeter" without inject
+
+③ 换一个调用方（root 侧 ctx.get 直接调用服务）：事件照样广播
+[audit] 记录：provider-en 对 root 说了「Hello, root!」
+
+④ 禁用 provider-en 行：spec.update({ disabled: true })
+[consumer] 卸载
+[provider-en] 卸载，ctx.greeter 随即消失
+   consumer 状态 = UNLOADED
+   结果：provider 卸载时先卸载依赖它的 consumer，再注销服务；audit 不受影响
+   ctx.get("greeter") = undefined 
+
+⑤ 启用 provider-pirate 行（yml 里声明为 disabled: true）：consumer 的代码一行没改
+[provider-pirate] 注册 ctx.greeter
+[audit] 记录：provider-pirate 对 cordis 说了「Ahoy, cordis!」
+[consumer] 激活，调用 ctx.greeter.greet() → Ahoy, cordis!
+   consumer 状态 = ACTIVE
+   结果：同一条 seam 换了实现，服务型与事件型 consumer 都被重新触发
+
+演示结束

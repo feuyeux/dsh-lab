@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C08 · 一轮加载与写回：文件 → 挂树 → 逐条叠 patch → 启动插件 → 运行时写回",
+    "locale": "zh-CN",
+    "viewBox": [1240, 760],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": { "label": "清单文件" },
+        "external": { "label": "include 读文件" },
+        "backend": { "label": "树 / 插件" },
+        "cloud": { "label": "patch / 写回" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "step1",
+      "type": "database",
+      "label": "第 1 步 读根清单 cordis.yml",
+      "sublabel": "base 行：include 子文件 + patches 三条",
+      "tag": "演示全程这个文件不写",
+      "pos": [40, 90],
+      "size": [560, 110]
+    },
+    {
+      "id": "step2",
+      "type": "external",
+      "label": "第 2 步 include 读子文件",
+      "sublabel": "profiles/base.yml：welcome / notify-group(email) / debug-log / digest",
+      "tag": "子行此刻只有裸 id（welcome）",
+      "pos": [40, 240],
+      "size": [560, 110]
+    },
+    {
+      "id": "step3",
+      "type": "backend",
+      "label": "第 3 步 行挂进树，id 加段",
+      "sublabel": "welcome → root:base:welcome；group 里的 email 不多加段",
+      "tag": "磁盘里 welcome.config.channel = console",
+      "pos": [40, 390],
+      "size": [560, 110]
+    },
+    {
+      "id": "step4",
+      "type": "cloud",
+      "label": "第 4 步 patch[0] 改字段",
+      "sublabel": "同一行、同一 id，把 channel 改成 slack（不写子文件）",
+      "tag": "手改子文件刷新后依然是 slack：父清单赢",
+      "pos": [40, 540],
+      "size": [560, 110]
+    },
+    {
+      "id": "step5",
+      "type": "cloud",
+      "label": "第 5 步 patch[1] 加行",
+      "sublabel": "notify-group 子行：[email] → [email, webhook]",
+      "tag": "webhook 不在任何文件里，只活在内存树",
+      "pos": [640, 540],
+      "size": [560, 110]
+    },
+    {
+      "id": "step6",
+      "type": "cloud",
+      "label": "第 6 步 patch[2] name 校验",
+      "sublabel": "patch 写 wrong-plugin.ts ≠ 行上 notifier.ts",
+      "tag": "整条跳过，email 照常启动",
+      "pos": [640, 390],
+      "size": [560, 110]
+    },
+    {
+      "id": "step7",
+      "type": "backend",
+      "label": "第 7 步 启动插件",
+      "sublabel": "!!js 在加载期求值：debug-log=true 不启，email=false 启用",
+      "tag": "welcome 收到 slack · webhook 收到 hook",
+      "pos": [640, 240],
+      "size": [560, 110]
+    },
+    {
+      "id": "step8",
+      "type": "cloud",
+      "label": "第 8 步 运行时 update 一行",
+      "sublabel": "update('root:base:digest', { disabled: true }) 写回 profiles/base.yml",
+      "tag": "整份重写丢注释，!!js 标签原样保留",
+      "pos": [640, 90],
+      "size": [560, 110]
+    }
+  ],
+  "connections": [
+    { "id": "s1-s2", "from": "step1", "to": "step2", "fromSide": "bottom", "toSide": "top" },
+    { "id": "s2-s3", "from": "step2", "to": "step3", "fromSide": "bottom", "toSide": "top" },
+    { "id": "s3-s4", "from": "step3", "to": "step4", "fromSide": "bottom", "toSide": "top" },
+    { "id": "s4-s5", "from": "step4", "to": "step5", "fromSide": "right", "toSide": "left" },
+    { "id": "s5-s6", "from": "step5", "to": "step6", "fromSide": "top", "toSide": "bottom" },
+    { "id": "s6-s7", "from": "step6", "to": "step7", "fromSide": "top", "toSide": "bottom" },
+    { "id": "s7-s8", "from": "step7", "to": "step8", "fromSide": "top", "toSide": "bottom" }
+  ]
+}

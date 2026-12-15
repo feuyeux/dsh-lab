@@ -1,0 +1,6 @@
+# 第二棵树的 overlay：禁用 pruner，演示配置层 disabled 开关。
+# rc.3 实测：pruner 改的是模型可见历史，不在 tools/post-execute 链上，
+# 所以它在位与否都不影响 spill 触发（探针验证：两棵树 huge 输出同样溢写）。
+# 保留第二棵树是为了展示「同一份 patch + 不同 overlay = 不同机制组合」。
+- id: tool-result-pruner
+  disabled: true

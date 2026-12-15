@@ -1,0 +1,5 @@
+# Fiber 示例的装配清单：timer 仍由清单提供，其余插件在 runner 里程序化挂载
+- id: timer
+  name: '@cordisjs/timer'           # ④ timer 服务（服务名 std:timer）：启动即在位
+- id: runner
+  name: ./src/index.ts              # 场景驱动：程序化创建 / 卸载其余插件的 Fiber

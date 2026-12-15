@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C06 · cordis hmr 示例的代码逻辑：改源文件 → 原位替换 → 依赖级联",
+    "locale": "zh-CN",
+    "output": "diagrams/hmr-code-map.html",
+    "viewBox": [1340, 690],
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单"
+        },
+        "backend": {
+          "label": "示例插件 / 换代机制"
+        },
+        "frontend": {
+          "label": "场景驱动"
+        },
+        "external": {
+          "label": "框架能力"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "manual"
+  },
+  "components": [
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "插件行清单，hmr 行初始禁用",
+      "tag": "只读装配清单",
+      "pos": [40, 80],
+      "size": [250, 80],
+      "sources": [
+        {
+          "path": "examples/C06-cordis-hmr-demo/cordis.yml"
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Include",
+      "sublabel": "动态 import 挂载声明",
+      "tag": "这正是 hmr 能追踪的形态",
+      "pos": [350, 80],
+      "size": [260, 80],
+      "sources": [
+        {
+          "path": "examples/C06-cordis-hmr-demo/src/index.ts",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner（index.ts）",
+      "sublabel": "改源文件 + reconcile / replace",
+      "tag": "inject: loader",
+      "pos": [40, 230],
+      "size": [250, 80],
+      "sources": [
+        {
+          "path": "examples/C06-cordis-hmr-demo/src/index.ts",
+          "line": 68
+        }
+      ]
+    },
+    {
+      "id": "pricing",
+      "type": "backend",
+      "label": "pricing.ts",
+      "sublabel": "被改写的定价插件：9折 → 8折 → 7折",
+      "tag": "导出损坏时拦截兜底",
+      "pos": [350, 230],
+      "size": [260, 80],
+      "sources": [
+        {
+          "path": "examples/C06-cordis-hmr-demo/src/plugins/pricing.ts",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "swap",
+      "type": "backend",
+      "label": "原位替换",
+      "sublabel": "同一个 fiber，uid 不变",
+      "tag": "两条路径共用这套语义",
+      "pos": [690, 230],
+      "size": [250, 80]
+    },
+    {
+      "id": "reconcile",
+      "type": "backend",
+      "label": "hmr.reconcile()",
+      "sublabel": "Node：改文件 → 校验 → 换代",
+      "tag": "先校验后动手",
+      "pos": [690, 80],
+      "size": [250, 80],
+      "sources": [
+        {
+          "path": "examples/C06-cordis-hmr-demo/src/index.ts",
+          "line": 75
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "ctx.registry.replace()",
+      "sublabel": "Bun：新路径重导入，同一条缝",
+      "tag": "core 原位替换接口",
+      "pos": [690, 380],
+      "size": [250, 80],
+      "sources": [
+        {
+          "path": "examples/C06-cordis-hmr-demo/src/index.ts",
+          "line": 87
+        }
+      ]
+    },
+    {
+      "id": "hmr",
+      "type": "external",
+      "label": "@cordisjs/hmr",
+      "sublabel": "Node 侧的换代实现",
+      "tag": "--expose-internals",
+      "pos": [1020, 80],
+      "size": [260, 80]
+    },
+    {
+      "id": "checkout",
+      "type": "backend",
+      "label": "checkout.ts",
+      "sublabel": "inject pricing：换代时按 epoch 级联",
+      "tag": "apply 计数自动 +1",
+      "pos": [350, 380],
+      "size": [260, 80],
+      "sources": [
+        {
+          "path": "examples/C06-cordis-hmr-demo/src/plugins/checkout.ts",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "exit-hook",
+      "type": "frontend",
+      "label": "process.on('exit')",
+      "sublabel": "崩溃兜底：恢复 pricing.ts、删临时文件",
+      "tag": "Ctrl-C 走这里，以 130 退出",
+      "pos": [40, 530],
+      "size": [250, 80],
+      "sources": [
+        {
+          "path": "examples/C06-cordis-hmr-demo/src/index.ts",
+          "line": 39
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "yml-loader",
+      "from": "yml",
+      "to": "loader",
+      "label": "清单",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "loader-pricing",
+      "from": "loader",
+      "to": "pricing",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "runner-pricing",
+      "from": "runner",
+      "to": "pricing",
+      "label": "改文件",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "pricing-checkout",
+      "from": "pricing",
+      "to": "checkout",
+      "label": "pricing 服务",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "reconcile-swap",
+      "from": "reconcile",
+      "to": "swap",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "swap-pricing",
+      "from": "swap",
+      "to": "pricing",
+      "label": "换实现",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "registry-swap",
+      "from": "registry",
+      "to": "swap",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "hmr-reconcile",
+      "from": "hmr",
+      "to": "reconcile",
+      "label": "Node 实现",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "runner-exit",
+      "from": "runner",
+      "to": "exit-hook",
+      "label": "finally + exit 钩子清场",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两条路径，同一个原位替换语义",
+      "items": [
+        "Node 走 @cordisjs/hmr 的 reconcile 事务：改文件 → 校验导出 → 原位替换（需 --expose-internals）",
+        "Bun 走 core registry.replace()：写新路径重导入 + 先校验后动手",
+        "两条路径在图上汇到同一个「原位替换」节点，再落到 pricing——这才是 uid 不变的含义",
+        "共同结果：pricing 的 Fiber uid 不变，依赖它的 checkout 自动刷新，无关的 heartbeat 不动"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "先校验后动手",
+      "items": [
+        "导出损坏（apply 不是函数）→ aborted / 拦截：恢复缓存，旧组件继续跑 8折",
+        "修好成 7折再替换：恢复成功，checkout 自动刷成 #3",
+        "host-marker.ts 被 src/host.ts 静态 import → skipped（host-module），重启后生效"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "从上到下：清单 → 挂载 → 被改写的插件；右侧是两条换代路径，先汇到「原位替换」再落回 pricing",
+        "插件由 loader 动态 import 挂载——正是 hmr 能追踪的形态",
+        "hmr-swap 时序图讲原位替换的三阶段；这张图讲文件改动如何传到插件"
+      ]
+    }
+  ]
+}

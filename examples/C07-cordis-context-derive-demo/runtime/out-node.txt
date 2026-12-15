@@ -1,0 +1,42 @@
+YAML_SNAPSHOT={"greeting":"Hello, cordis!","journal":["effect:class:1","effect:class:2","effect:function:1","effect:function:2","effect:nested:1","effect:object:1","effect:object:2","mount:class","mount:function","mount:nested","mount:nested/count","mount:nested/echo","mount:object","heard:Hello, cordis!","echo:Hello, cordis!","count:1"],"ticket":0}
+PROGRAMMATIC_SNAPSHOT={"greeting":"Hello, cordis!","journal":["effect:class:1","effect:class:2","effect:function:1","effect:function:2","effect:nested:1","effect:object:1","effect:object:2","mount:class","mount:function","mount:nested","mount:nested/count","mount:nested/echo","mount:object","heard:Hello, cordis!","echo:Hello, cordis!","count:1"],"ticket":0}
+
+① 同一份插件，两条装配路径
+   cordis.yml 装配：4 行，greeting = Hello, cordis!
+   ctx.use 装配：4 个 fiber，greeting = Hello, cordis!
+   行为快照一致：true
+
+② intercept：只改写派生 context 上的读者
+   root 读者          = Hello, cordis!
+   scope 内读者       = 你好, cordis。
+   scope 挂着时 root  = Hello, cordis!
+   scope 卸载后       = Hello, cordis!
+   观察顺序           = ["Hello, cordis!","你好, cordis。"]
+
+③ extend：元数据遮蔽（子覆盖 inherits 的同名键）
+   parent.label      = {"topic":"parent","depth":1}
+   child.label       = {"topic":"child","depth":2}
+   grandchild.label  = {"topic":"child","depth":2}（未覆盖，继承 child）
+   child 上插件读到的 = {"topic":"child","depth":2}
+
+④ accessor：Context 上的 getter / setter
+   ctx.ticket 初值 = 0，写入 7 后 = 7
+
+⑤ mixin：把服务方法并到 Context
+   ctx.next() 两次 = 1 → 2，ctx.value = 2
+   插件卸载后 ctx.next = undefined
+
+⑥ 四种插件形态卸载，effect 逆序回收
+   快照之后新增的行（全是 cleanup）：
+     cleanup:nested:1
+     cleanup:nested/count
+     cleanup:nested/echo
+     cleanup:function:2
+     cleanup:function:1
+     cleanup:object:2
+     cleanup:object:1
+     cleanup:class:2
+     cleanup:class:1
+   ctx.get('greeter') = undefined
+
+演示结束

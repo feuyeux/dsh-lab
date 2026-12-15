@@ -1,0 +1,68 @@
+# 上下文装配与经济学的最小树：在 dsh-tool-pipeline-demo 的十行基础上，
+# 追加 token-meter / tool-result-pruner / spill-local / spill-policy / session-query-sqlite。
+# 依赖链：sessionProjections → token-meter；sessions → session-query-sqlite；
+#         tools → spill-policy（inject = ['tools']）。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    - id: token-meter
+      name: '@deepseek-ai/dsh-token-meter'
+
+    # 超长工具结果裁剪：改的是模型可见历史（不是 post-execute 监听），
+    # compaction-basic 每次请求前调 pruneSession：影子计价 + replace 事件。
+    - id: tool-result-pruner
+      name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+      config:
+        thresholdChars: 8192
+        headChars: 4096
+        tailChars: 1024
+
+    - id: spill-local
+      name: '@deepseek-ai/dsh-spill-local'
+
+    # 大输出溢写：超过内联 token 预算的结果落到文件，模型只看到预览 + 路径。
+    - id: spill-policy
+      name: '@deepseek-ai/dsh-spill-policy'
+      config:
+        maxInlineTokens: 12500
+
+    # 会话查询索引：内存 SQLite，进程退出即消失，不落盘。
+    - id: session-query-sqlite
+      name: '@deepseek-ai/dsh-session-query-sqlite'
+      config:
+        path: ':memory:'
+        openAt: never
+
+    # 自写工具插件也走声明式：两棵树都带上，S5 在第二棵树上调用。
+    - id: big-text
+      name: ./src/plugins/big-text.ts

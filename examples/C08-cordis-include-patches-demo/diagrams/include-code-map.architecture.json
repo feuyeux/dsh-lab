@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C08 · 文件关系：根清单 include 子清单并叠 patch，最小插件把生效配置报给演示脚本",
+    "locale": "zh-CN",
+    "viewBox": [1240, 580],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "演示驱动" },
+        "external": { "label": "上游包 / 测试入口" },
+        "database": { "label": "配置清单" },
+        "backend": { "label": "示例插件" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "index",
+      "type": "frontend",
+      "label": "src/index.ts",
+      "sublabel": "boot() + 四个场景",
+      "tag": "演示驱动，订阅 notifier/event",
+      "pos": [60, 90],
+      "size": [300, 88],
+      "sources": [{ "path": "examples/C08-cordis-include-patches-demo/src/index.ts" }]
+    },
+    {
+      "id": "include",
+      "type": "external",
+      "label": "@cordisjs/include",
+      "sublabel": "读子清单 / 叠 patch / 整份写回",
+      "tag": "两层：读 cordis.yml、读 profiles/base.yml",
+      "pos": [460, 90],
+      "size": [300, 88]
+    },
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "根清单：base 行 + 3 条 patches",
+      "tag": "演示全程字节不变",
+      "pos": [860, 90],
+      "size": [300, 88],
+      "sources": [{ "path": "examples/C08-cordis-include-patches-demo/cordis.yml" }]
+    },
+    {
+      "id": "test",
+      "type": "external",
+      "label": "src/index.test.ts",
+      "sublabel": "5 条断言，临时副本上跑",
+      "tag": "import 场景函数直接驱动",
+      "pos": [60, 260],
+      "size": [300, 88],
+      "sources": [{ "path": "examples/C08-cordis-include-patches-demo/src/index.test.ts" }]
+    },
+    {
+      "id": "loader",
+      "type": "external",
+      "label": "@cordisjs/include",
+      "sublabel": "resolve / update：树与行的句柄",
+      "tag": "完整 id（root:base:<id>）从这来",
+      "pos": [460, 260],
+      "size": [300, 88]
+    },
+    {
+      "id": "base",
+      "type": "database",
+      "label": "profiles/base.yml",
+      "sublabel": "基础清单：4 行 + 1 个 group",
+      "tag": "演示中被改写/删除，跑完还原",
+      "pos": [860, 260],
+      "size": [300, 88],
+      "sources": [{ "path": "examples/C08-cordis-include-patches-demo/profiles/base.yml" }]
+    },
+    {
+      "id": "notifier",
+      "type": "backend",
+      "label": "src/plugins/notifier.ts",
+      "sublabel": "apply/dispose 时 emit 实际 channel",
+      "tag": "子清单各行和 insert 行都指向它",
+      "pos": [460, 430],
+      "size": [300, 88],
+      "sources": [{ "path": "examples/C08-cordis-include-patches-demo/src/plugins/notifier.ts" }]
+    }
+  ],
+  "connections": [
+    {
+      "id": "index-include",
+      "from": "index",
+      "to": "include",
+      "label": "boot(): create",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "include-yml",
+      "from": "include",
+      "to": "yml",
+      "label": "读 / 整份写回",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "yml-base",
+      "from": "yml",
+      "to": "base",
+      "label": "base 行：再 include",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "index-loader",
+      "from": "index",
+      "to": "loader",
+      "label": "update / resolve",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "test-index",
+      "from": "test",
+      "to": "index",
+      "label": "import 场景函数",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "test-loader",
+      "from": "test",
+      "to": "loader",
+      "label": "断言树状态",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "base-notifier",
+      "from": "base",
+      "to": "notifier",
+      "label": "每行 name",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ]
+}

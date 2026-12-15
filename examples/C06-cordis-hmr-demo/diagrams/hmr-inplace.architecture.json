@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C06 · HMR 原位替换原理：文件改了，Fiber 不换，只换背后的 runtime",
+    "locale": "zh-CN",
+    "output": "hmr-inplace.html",
+    "viewBox": [
+      1780,
+      660
+    ],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "external": {
+          "label": "层标题与行标注"
+        },
+        "database": {
+          "label": "磁盘源文件"
+        },
+        "messagebus": {
+          "label": "模块命名空间（代码载体）"
+        },
+        "backend": {
+          "label": "Fiber 容器（运行态身份）"
+        },
+        "cloud": {
+          "label": "下游插件（依赖方与无关方）"
+        }
+      }
+    },
+    "notes": [
+      "磁盘文件与进程之间隔着模块缓存：改文件本身动不了任何运行中的对象。",
+      "HMR 事务驱逐缓存、重新 import 得到 newMod，先校验导出合法，再 registry.replace 换入。",
+      "Fiber 对象不重建（uid、config 不变）；换入新 runtime 后 apply 重跑、注册出新服务实例，依赖方经 epoch 自动刷新，无关插件纹丝不动。"
+    ]
+  },
+  "components": [
+    {
+      "id": "h1",
+      "type": "external",
+      "label": "① 磁盘源文件",
+      "sublabel": "pricing.ts",
+      "pos": [
+        240,
+        70
+      ],
+      "size": [
+        340,
+        56
+      ]
+    },
+    {
+      "id": "h2",
+      "type": "external",
+      "label": "② 模块命名空间",
+      "sublabel": "import 得到的代码对象",
+      "pos": [
+        620,
+        70
+      ],
+      "size": [
+        340,
+        56
+      ]
+    },
+    {
+      "id": "h3",
+      "type": "external",
+      "label": "③ Fiber 容器",
+      "sublabel": "运行态身份：uid / config",
+      "pos": [
+        1000,
+        70
+      ],
+      "size": [
+        340,
+        56
+      ]
+    },
+    {
+      "id": "h4",
+      "type": "external",
+      "label": "④ 下游插件",
+      "sublabel": "依赖方与无关方",
+      "pos": [
+        1380,
+        70
+      ],
+      "size": [
+        340,
+        56
+      ]
+    },
+    {
+      "id": "r1",
+      "type": "external",
+      "label": "改动前",
+      "sublabel": "9折 在跑",
+      "pos": [
+        60,
+        170
+      ],
+      "size": [
+        140,
+        86
+      ]
+    },
+    {
+      "id": "file1",
+      "type": "database",
+      "label": "pricing.ts（9折）",
+      "sublabel": "磁盘上的源文件",
+      "tag": "改动前内容",
+      "pos": [
+        240,
+        170
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "mod1",
+      "type": "messagebus",
+      "label": "oldMod",
+      "sublabel": "启动时 import 的模块命名空间",
+      "tag": "旧 runtime",
+      "pos": [
+        620,
+        170
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "fiber1",
+      "type": "backend",
+      "label": "Fiber: pricing",
+      "sublabel": "uid=5 · config 不变 · runtime=oldMod",
+      "tag": "身份在跑",
+      "pos": [
+        1000,
+        170
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "down1",
+      "type": "cloud",
+      "label": "checkout（依赖 pricing）",
+      "sublabel": "apply #1 · 结账折扣 = 9折",
+      "tag": "依赖方",
+      "pos": [
+        1380,
+        170
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "r2",
+      "type": "external",
+      "label": "改动后",
+      "sublabel": "8折 已生效",
+      "pos": [
+        60,
+        330
+      ],
+      "size": [
+        140,
+        86
+      ]
+    },
+    {
+      "id": "file2",
+      "type": "database",
+      "label": "pricing.ts（8折）",
+      "sublabel": "运行期改写磁盘内容",
+      "tag": "HMR 事务的输入",
+      "pos": [
+        240,
+        330
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "mod2",
+      "type": "messagebus",
+      "label": "newMod",
+      "sublabel": "驱逐缓存后重新 import · 校验 apply",
+      "tag": "新 runtime",
+      "pos": [
+        620,
+        330
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "fiber2",
+      "type": "backend",
+      "label": "Fiber: pricing",
+      "sublabel": "uid=5 不变 · runtime=newMod → apply 重跑",
+      "tag": "_revision++ → epoch 变化",
+      "pos": [
+        1000,
+        330
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "down2",
+      "type": "cloud",
+      "label": "checkout（依赖 pricing）",
+      "sublabel": "apply #2 · 结账折扣 = 8折",
+      "tag": "epoch 自动刷新",
+      "pos": [
+        1380,
+        330
+      ],
+      "size": [
+        340,
+        86
+      ]
+    },
+    {
+      "id": "heart",
+      "type": "cloud",
+      "label": "heartbeat（无依赖）",
+      "sublabel": "apply #1 全程不变",
+      "tag": "无关插件不重新运行",
+      "pos": [
+        1000,
+        490
+      ],
+      "size": [
+        340,
+        86
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e-f1-m1",
+      "from": "file1",
+      "to": "mod1"
+    },
+    {
+      "id": "e-m1-fb1",
+      "from": "mod1",
+      "to": "fiber1"
+    },
+    {
+      "id": "e-fb1-d1",
+      "from": "fiber1",
+      "to": "down1"
+    },
+    {
+      "id": "e-f2-m2",
+      "from": "file2",
+      "to": "mod2"
+    },
+    {
+      "id": "e-m2-fb2",
+      "from": "mod2",
+      "to": "fiber2"
+    },
+    {
+      "id": "e-fb2-d2",
+      "from": "fiber2",
+      "to": "down2"
+    },
+    {
+      "id": "v-file",
+      "from": "file1",
+      "to": "file2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "运行期改写"
+    },
+    {
+      "id": "v-mod",
+      "from": "mod1",
+      "to": "mod2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "驱逐缓存"
+    },
+    {
+      "id": "v-fiber",
+      "from": "fiber1",
+      "to": "fiber2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "同一个 Fiber · uid 不变",
+      "variant": "emphasis"
+    },
+    {
+      "id": "v-down",
+      "from": "down1",
+      "to": "down2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "epoch 级联刷新",
+      "variant": "emphasis"
+    },
+    {
+      "id": "d-heart",
+      "from": "fiber2",
+      "to": "heart",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "无依赖 → 不级联",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么能即时生效",
+      "items": [
+        "磁盘文件与进程之间隔着模块缓存：改文件只是数据变化，动不了运行中的对象",
+        "HMR 事务驱逐缓存、重新 import 得到 newMod，先校验导出合法才继续",
+        "registry.replace 把 Fiber 背后的 runtime 从 oldMod 换成 newMod，Fiber 本身不重建"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "两个变与两个不变",
+      "items": [
+        "变：runtime 指向新模块并重跑 apply、注册出新服务实例；checkout 经 epoch 自动刷新到 #2",
+        "不变：Fiber 对象（uid、config、注册关系）原样保留",
+        "不变：无关插件 heartbeat 全程保持 #1，不重新运行"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "上下两行对照改动前后，四列从左到右是 磁盘文件 → 模块 → Fiber → 下游插件",
+        "竖直箭头回答「同一层发生了什么」，水平箭头是各层之间的装配关系",
+        "写坏导出被拦截的分支见 hmr-swap 图，本图只画成功路径"
+      ]
+    }
+  ]
+}

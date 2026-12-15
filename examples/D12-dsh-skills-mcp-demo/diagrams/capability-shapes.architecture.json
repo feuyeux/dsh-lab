@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D12 · 外部能力接入四形态：skill / 工作区指令 / MCP / web",
+    "locale": "zh-CN",
+    "output": "diagrams/capability-shapes.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "能力载体（目录 / 文件 / 外部进程 / provider）"
+        },
+        "backend": {
+          "label": "dsh / cordis 运行期动作"
+        },
+        "external": {
+          "label": "拒绝出口"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "cordis.yml + cordis.patch.yml",
+      "tag": "src/index.ts:41",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "ctx",
+      "type": "backend",
+      "label": "ctx",
+      "sublabel": "cordis Context · skills / tools / web",
+      "tag": "20 行最小树",
+      "pos": [
+        340,
+        40
+      ],
+      "size": [
+        250,
+        96
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/cordis.patch.yml"
+        }
+      ]
+    },
+    {
+      "id": "s1-list",
+      "type": "backend",
+      "label": "ctx.skills.list()",
+      "sublabel": "只读 frontmatter",
+      "tag": "S1 · 发现 2 个",
+      "pos": [
+        340,
+        190
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "id": "s1-call",
+      "type": "backend",
+      "label": "callTool('skill')",
+      "sublabel": "按需加载正文",
+      "tag": "demo-greeter",
+      "pos": [
+        340,
+        340
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 69
+        }
+      ]
+    },
+    {
+      "id": "s1-body",
+      "type": "backend",
+      "label": "GREETER-BODY-42",
+      "sublabel": "此刻才进上下文",
+      "tag": "发现阶段不读正文",
+      "pos": [
+        340,
+        490
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/skills/demo-greeter/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "s2-file",
+      "type": "database",
+      "label": "AGENTS.md",
+      "sublabel": "工作区指令文件",
+      "tag": "S2 · MARKER 标记",
+      "pos": [
+        640,
+        190
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "id": "s2-load",
+      "type": "backend",
+      "label": "loadBaselineInstructions",
+      "sublabel": "discover → readBounded → render",
+      "tag": "S2 · 与插件 pre-step 同一条路径",
+      "pos": [
+        640,
+        340
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "id": "s2-text",
+      "type": "backend",
+      "label": "baseline.text",
+      "sublabel": "按字节预算截断",
+      "tag": "maxBytes = 64",
+      "pos": [
+        640,
+        490
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "s3-proc",
+      "type": "database",
+      "label": "mcp-echo-server.mjs",
+      "sublabel": "stdio · newline JSON-RPC",
+      "tag": "S3 · 外部进程",
+      "pos": [
+        940,
+        190
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/mcp-echo-server.mjs"
+        }
+      ]
+    },
+    {
+      "id": "s3-sync",
+      "type": "backend",
+      "label": "mcp-client 同步工具",
+      "sublabel": "boot 返回前已连上",
+      "tag": "S3 · 不走 subprocess 缝",
+      "pos": [
+        940,
+        340
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/cordis.patch.yml",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "id": "s3-call",
+      "type": "backend",
+      "label": "mcp__echo__echo",
+      "sublabel": "wire 上只发 rawName",
+      "tag": "命名空间前缀 mcp__echo__",
+      "pos": [
+        940,
+        490
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "id": "s4-prov",
+      "type": "database",
+      "label": "web provider",
+      "sublabel": "fetch · search",
+      "tag": "S4 · 各恰好一个可用 provider",
+      "pos": [
+        1240,
+        190
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/cordis.patch.yml",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "id": "s4-resolve",
+      "type": "backend",
+      "label": "ctx.tools.getAll(agent)",
+      "sublabel": "读当前可见集合",
+      "tag": "S4 · 执行边界",
+      "pos": [
+        1240,
+        340
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 151
+        }
+      ]
+    },
+    {
+      "id": "s4-set",
+      "type": "backend",
+      "label": "getAll(agent)",
+      "sublabel": "本步可见的工具集",
+      "tag": "search 缺 key 被挡",
+      "pos": [
+        1240,
+        490
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D12-dsh-skills-mcp-demo/src/index.ts",
+          "line": 156
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "boot-ctx",
+      "from": "boot",
+      "to": "ctx",
+      "label": "装出",
+      "route": "straight"
+    },
+    {
+      "id": "ctx-s1",
+      "from": "ctx",
+      "to": "s1-list",
+      "label": "S1"
+    },
+    {
+      "id": "ctx-s2",
+      "from": "ctx",
+      "to": "s2-file",
+      "label": "S2"
+    },
+    {
+      "id": "ctx-s3",
+      "from": "ctx",
+      "to": "s3-proc",
+      "label": "S3"
+    },
+    {
+      "id": "ctx-s4",
+      "from": "ctx",
+      "to": "s4-prov",
+      "label": "S4"
+    },
+    {
+      "id": "s1-load",
+      "from": "s1-list",
+      "to": "s1-call",
+      "label": "callTool",
+      "route": "straight"
+    },
+    {
+      "id": "s1-body",
+      "from": "s1-call",
+      "to": "s1-body",
+      "label": "正文入上下文",
+      "route": "straight"
+    },
+    {
+      "id": "s2-read",
+      "from": "s2-file",
+      "to": "s2-load",
+      "label": "读取",
+      "route": "straight"
+    },
+    {
+      "id": "s2-render",
+      "from": "s2-load",
+      "to": "s2-text",
+      "label": "渲染",
+      "route": "straight"
+    },
+    {
+      "id": "s3-connect",
+      "from": "s3-proc",
+      "to": "s3-sync",
+      "label": "stdio 连接",
+      "route": "straight"
+    },
+    {
+      "id": "s3-reg",
+      "from": "s3-sync",
+      "to": "s3-call",
+      "label": "工具已注册",
+      "route": "straight"
+    },
+    {
+      "id": "s4-reg",
+      "from": "s4-prov",
+      "to": "s4-resolve",
+      "label": "注册",
+      "route": "straight"
+    },
+    {
+      "id": "s4-admit",
+      "from": "s4-resolve",
+      "to": "s4-set",
+      "label": "准入产出",
+      "variant": "security",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "能力是数据，装配是配置",
+      "items": [
+        "四形态都不改工具管线本体：skill 是目录、工作区指令是文件、MCP 是外部进程、web 是 provider 注册",
+        "boot() 之后 ctx 同时具备 skills / tools / web 三块面，S1–S4 各走各的接口",
+        "本示例不跑模型 turn：skill / MCP / web 用 callTool 直接驱动，指令文件走加载器离线调用",
+        "skill-filesystem 关掉默认根，只扫本工程 skills/ 目录——输出不受本机上百个 skill 影响"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "S1 与 S2：加载时机",
+      "items": [
+        "发现阶段只读 frontmatter，正文只有模型调 skill 工具才进上下文：100 个 skill 只付 100 行代价",
+        "disable-model-invocation: true 的 skill 对模型不可见，只有用户 /demo-private 手势能调",
+        "运行时写进 skills/runtime-note 的 skill，下一次 list 就能发现——装配是数据，不需要重启",
+        "AGENTS.md 走 discover → readBounded → render；预算收紧到 64 字节是截断而不是报错"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "S3 与 S4：命名空间与准入门控",
+      "items": [
+        "公开名 mcp__<serverName>__<rawName>，wire 上只发 rawName（echo）",
+        "web_fetch / web_search 的可见性由 provider readiness 决定；不可用时执行期结构化失败",
+        "缺 DEEPSEEK_API_KEY 时 searchReady() 为 false，search 在准入阶段就被挡下，比 fail-loud 更早一层",
+        "web_fetch 只容 http/https，URL 里不许带凭据；本机 HTTP 服务也能抓"
+      ]
+    }
+  ]
+}

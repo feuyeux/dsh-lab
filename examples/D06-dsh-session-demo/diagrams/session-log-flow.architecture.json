@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D06 · 会话日志：append-only 事件流的写入、落盘与读取",
+    "locale": "zh-CN",
+    "output": "diagrams/session-log-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "示例代码（src/）"
+        },
+        "backend": {
+          "label": "dsh 服务 / 插件"
+        },
+        "database": {
+          "label": "落盘文件"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "boot",
+      "type": "frontend",
+      "label": "boot()",
+      "sublabel": "cordis.yml + patch 清单建服务树",
+      "tag": "src/index.ts:33",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/src/index.ts",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "type": "frontend",
+      "label": "ctx.agents.create()",
+      "sublabel": "sessionId · provider=lab-scripted",
+      "tag": "src/index.ts:47",
+      "pos": [
+        40,
+        170
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/src/index.ts",
+          "line": 47
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "type": "frontend",
+      "label": "agent.followup()",
+      "sublabel": "createUserMessage 发起 turn",
+      "tag": "src/index.ts:53",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/src/index.ts",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "agent-loop",
+      "sublabel": "驱动 turn/step 边界",
+      "tag": "cordis.patch.yml:34",
+      "pos": [
+        360,
+        300
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/cordis.patch.yml",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "type": "backend",
+      "label": "tool-registry-native",
+      "sublabel": "执行工具 → tool/result",
+      "tag": "cordis.patch.yml:19",
+      "pos": [
+        680,
+        430
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/cordis.patch.yml",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "id": "wordcount",
+      "type": "backend",
+      "label": "word_count 工具",
+      "sublabel": "tools.register(defineTool)",
+      "tag": "plugins/word-count.ts:17",
+      "pos": [
+        680,
+        560
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/src/plugins/word-count.ts",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "adapter",
+      "type": "backend",
+      "label": "ScriptedAdapter.stream()",
+      "sublabel": "第 1 步产出 word_count 调用",
+      "tag": "plugins/scripted-adapter.ts:30",
+      "pos": [
+        680,
+        170
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/src/plugins/scripted-adapter.ts",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "type": "backend",
+      "label": "session.append()",
+      "sublabel": "唯一写入路径 · seq 连续递增",
+      "tag": "cordis.patch.yml:22",
+      "pos": [
+        680,
+        300
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/cordis.patch.yml",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "id": "flush",
+      "type": "frontend",
+      "label": "ctx.sessions.flush()",
+      "sublabel": "唯一的耐久性检查点入口",
+      "tag": "src/index.ts:72",
+      "pos": [
+        1000,
+        430
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/src/index.ts",
+          "line": 72
+        }
+      ]
+    },
+    {
+      "id": "codec",
+      "type": "backend",
+      "label": "session-log-deepseek",
+      "sublabel": "v4 编解码 · 依赖扩展字段行",
+      "tag": "cordis.patch.yml:40",
+      "pos": [
+        1000,
+        560
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/cordis.patch.yml",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "id": "jsonl",
+      "type": "database",
+      "label": "session.v4.jsonl",
+      "sublabel": "首行 session 头 + 每事件一行",
+      "tag": "cordis.patch.yml:49",
+      "pos": [
+        1000,
+        690
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/cordis.patch.yml",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "type": "backend",
+      "label": "session-title",
+      "sublabel": "首条人类消息的规则回退",
+      "tag": "cordis.patch.yml:64",
+      "pos": [
+        1000,
+        170
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/cordis.patch.yml",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "type": "backend",
+      "label": "ctx.sessionQuery",
+      "sublabel": "readSession · listSessions · readSurface",
+      "tag": "session-query-sqlite",
+      "pos": [
+        1000,
+        300
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/src/index.ts",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "type": "frontend",
+      "label": "ctx.agents.resume()",
+      "sublabel": "重放日志 · 追加恢复锚点",
+      "tag": "src/index.ts:122",
+      "pos": [
+        1320,
+        560
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D06-dsh-session-demo/src/index.ts",
+          "line": 122
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "落盘链路 · .dsh-home/sessions/<项目 slug>/<会话 id>/",
+      "wraps": [
+        "flush",
+        "codec",
+        "jsonl"
+      ],
+      "pad": 24
+    }
+  ],
+  "connections": [
+    {
+      "id": "seed-boot-create",
+      "from": "boot",
+      "to": "create",
+      "label": "建服务树",
+      "route": "straight"
+    },
+    {
+      "id": "seed-create-followup",
+      "from": "create",
+      "to": "followup",
+      "label": "建会话",
+      "route": "straight"
+    },
+    {
+      "id": "seed-followup-loop",
+      "from": "followup",
+      "to": "loop",
+      "label": "播种 turn",
+      "route": "straight"
+    },
+    {
+      "id": "loop-adapter",
+      "from": "loop",
+      "to": "adapter",
+      "label": "请求模型"
+    },
+    {
+      "id": "adapter-log",
+      "from": "adapter",
+      "to": "log",
+      "label": "assistant 消息",
+      "route": "straight"
+    },
+    {
+      "id": "loop-log",
+      "from": "loop",
+      "to": "log",
+      "label": "事件写入"
+    },
+    {
+      "id": "loop-exec",
+      "from": "loop",
+      "to": "exec",
+      "label": "tool-call"
+    },
+    {
+      "id": "exec-wordcount",
+      "from": "exec",
+      "to": "wordcount",
+      "label": "调用",
+      "route": "straight"
+    },
+    {
+      "id": "exec-log",
+      "from": "exec",
+      "to": "log",
+      "label": "tool/result",
+      "route": "straight"
+    },
+    {
+      "id": "log-flush",
+      "from": "log",
+      "to": "flush",
+      "label": "缓冲追加批"
+    },
+    {
+      "id": "flush-codec",
+      "from": "flush",
+      "to": "codec",
+      "label": "落盘",
+      "route": "straight"
+    },
+    {
+      "id": "codec-jsonl",
+      "from": "codec",
+      "to": "jsonl",
+      "label": "每事件一行",
+      "route": "straight"
+    },
+    {
+      "id": "log-query",
+      "from": "log",
+      "to": "query",
+      "label": "读取事件流"
+    },
+    {
+      "id": "log-title",
+      "from": "log",
+      "to": "title",
+      "label": "折叠日志"
+    },
+    {
+      "id": "title-query",
+      "from": "title",
+      "to": "query",
+      "label": "标题投影",
+      "route": "straight"
+    },
+    {
+      "id": "jsonl-resume",
+      "from": "jsonl",
+      "to": "resume",
+      "label": "重放日志",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "唯一事实来源",
+      "items": [
+        "session.append() 是唯一写入路径；每条事件带从 0 连续递增的 seq",
+        "surface-eligible 事件必须带 surfaceOp：'append' 或 { op: 'replace', startSeq, endSeq }",
+        "17 条日志事件折叠成 5 条模型可见消息：turn/start、step/*、tool/call、request/* 只做运行时记账"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "落盘与读面",
+      "items": [
+        "flush 是唯一的耐久性检查点入口：读存储之前必须先 flush",
+        "session-log-deepseek 提供 v4 编解码，缺 deepseek-llm-api-extensions 行则编解码永远 pending",
+        "listSessions 合并 live 与 persisted 两个独立标志，列表页优先显示 live 版本"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "恢复是重建",
+      "items": [
+        "resume 加载持久化日志、重放事件，在原身份上重建 agent 与全部投影",
+        "恢复锚点是追加的：事件数只增不减（S6 实测 17 → 18），断言判据是 >= 而非相等"
+      ]
+    }
+  ]
+}

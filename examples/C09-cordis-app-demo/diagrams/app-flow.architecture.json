@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C09 · 运行原理：入队链路是同步的，定时器随行卸载一起回收",
+    "locale": "zh-CN",
+    "output": "diagrams/app-flow.html",
+    "viewBox": [1400, 640],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "场景驱动" },
+        "backend": { "label": "插件 / 队列方法" },
+        "messagebus": { "label": "事件" },
+        "database": { "label": "状态" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "frames": [
+    {
+      "id": "s1",
+      "label": "S1 入队即处理：emit 同步派发，整条链在同一拍里跑完",
+      "pos": [40, 80],
+      "size": [1300, 300],
+      "tone": "frame-subtree"
+    },
+    {
+      "id": "s3",
+      "label": "S3 卸载即回收：ctx.interval 挂在 effect 上，Fiber 一倒就清",
+      "pos": [40, 430],
+      "size": [1300, 170],
+      "tone": "frame-subtree"
+    }
+  ],
+  "components": [
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner（src/index.ts）",
+      "sublabel": "ctx.queue.enqueue('hello')",
+      "tag": "场景从入队这一下开始",
+      "pos": [70, 130],
+      "size": [280, 76]
+    },
+    {
+      "id": "enqueue",
+      "type": "backend",
+      "label": "queue.enqueue()",
+      "sublabel": "写任务表，再 emit 事实",
+      "tag": "不判断有没有人听",
+      "pos": [490, 130],
+      "size": [280, 76]
+    },
+    {
+      "id": "event-enqueued",
+      "type": "messagebus",
+      "label": "queue/enqueued",
+      "sublabel": "同步派发给所有订阅者",
+      "tag": "worker 与 audit 各一份",
+      "pos": [910, 130],
+      "size": [280, 76]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "audit 记录",
+      "sublabel": "记两条：enqueued / finished",
+      "tag": "只订阅，不参与业务",
+      "pos": [70, 250],
+      "size": [280, 76]
+    },
+    {
+      "id": "event-finished",
+      "type": "messagebus",
+      "label": "queue/finished",
+      "sublabel": "settle() 广播的结果事实",
+      "tag": "成功失败都会发",
+      "pos": [490, 250],
+      "size": [280, 76]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "worker 处理",
+      "sublabel": "process() → queue.settle()",
+      "tag": "抛错就地转成 failed",
+      "pos": [910, 250],
+      "size": [280, 76]
+    },
+    {
+      "id": "wait",
+      "type": "frontend",
+      "label": "等到第 3 次心跳",
+      "sublabel": "按次数等，不睡墙钟",
+      "tag": "跨平台输出可比",
+      "pos": [70, 490],
+      "size": [280, 76]
+    },
+    {
+      "id": "dispose",
+      "type": "backend",
+      "label": "entry.dispose()",
+      "sublabel": "按行 id 卸掉 heartbeat 行",
+      "tag": "loader 的Spec 句柄",
+      "pos": [390, 490],
+      "size": [280, 76]
+    },
+    {
+      "id": "disposed",
+      "type": "database",
+      "label": "Fiber = DISPOSED",
+      "sublabel": "state=4，effect 开始回收",
+      "tag": "定时器跟着一起停",
+      "pos": [710, 490],
+      "size": [280, 76]
+    },
+    {
+      "id": "stopped",
+      "type": "database",
+      "label": "心跳不再增长",
+      "sublabel": "再等 90ms 计数不变",
+      "tag": "S3 的断言：true",
+      "pos": [1030, 490],
+      "size": [280, 76]
+    }
+  ],
+  "connections": [
+    { "id": "runner-enqueue", "from": "runner", "to": "enqueue", "label": "enqueue", "fromSide": "right", "toSide": "left" },
+    { "id": "enqueue-event", "from": "enqueue", "to": "event-enqueued", "label": "ctx.emit", "fromSide": "right", "toSide": "left" },
+    { "id": "event-worker", "from": "event-enqueued", "to": "worker", "label": "ctx.on", "fromSide": "bottom", "toSide": "top" },
+    { "id": "worker-finished", "from": "worker", "to": "event-finished", "label": "settle()", "fromSide": "left", "toSide": "right" },
+    { "id": "finished-audit", "from": "event-finished", "to": "audit", "label": "ctx.on", "fromSide": "left", "toSide": "right" },
+    { "id": "wait-dispose", "from": "wait", "to": "dispose", "label": "第3次", "fromSide": "right", "toSide": "left" },
+    { "id": "dispose-disposed", "from": "dispose", "to": "disposed", "label": "卸载", "fromSide": "right", "toSide": "left" },
+    { "id": "disposed-stopped", "from": "disposed", "to": "stopped", "label": "清理", "fromSide": "right", "toSide": "left" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "同步链：emit 返回时所有人都做完了",
+      "items": [
+        "queue.enqueue → emit('queue/enqueued') → worker 的监听器同步执行 → settle() → emit('queue/finished') → audit 记第二条",
+        "整条链在一个调用栈里跑完；S1 的三行日志（入队 / 处理后 / audit 记录）就是这条链的证据",
+        "worker 抛错不影响 provider：emit 不接异常，worker 自己 try/catch 后 settle(task, 'failed')"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "可逆副作用：注册时怎么装，卸载时怎么拆",
+      "items": [
+        "ctx.interval 内部包在 ctx.effect 里：注册是 effect，clearInterval 是它的清理函数",
+        "entry.dispose() → Fiber 变 DISPOSED → effect 逆序执行 → 定时器停；同一条规则在 C01 的 ctx.effect 已经出现过",
+        "S3 用「等到第 3 次」而不是数墙钟毫秒，机器快慢不影响输出——这也是落盘输出能逐行比对的原因"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "上框从左到右再折回左：入队 → 事件 → 处理 → 结果事件 → 审计；下框是另一条独立时间线（S3）",
+        "两个事件盒子橙色：入队与完成是两个事实，不是一次调用的返回值",
+        "先看 app-code-map 认文件，再看 app-assembly 认波次，最后看这张认一拍之内的因果"
+      ]
+    }
+  ]
+}

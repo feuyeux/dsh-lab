@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D10 · dsh 委派示例的代码逻辑：委派工具 → provider → 子 agent",
+    "locale": "zh-CN",
+    "output": "diagrams/delegation-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单"
+        },
+        "backend": {
+          "label": "示例代码 / dsh 服务"
+        },
+        "frontend": {
+          "label": "场景驱动"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "patch",
+      "type": "database",
+      "label": "cordis.patch.yml",
+      "sublabel": "base 九行 + 委派栈十行",
+      "tag": "含 spawn / fork 两条 provider",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/cordis.patch.yml",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "type": "frontend",
+      "label": "index.ts",
+      "sublabel": "S1–S5 场景驱动",
+      "tag": "agents.create / readSession",
+      "pos": [
+        40,
+        170
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/src/index.ts",
+          "line": 58
+        }
+      ]
+    },
+    {
+      "id": "callTool",
+      "type": "backend",
+      "label": "tools.ts · callTool()",
+      "sublabel": "单次工具调用的便利封装",
+      "tag": "execute() 是批接口",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/src/tools.ts",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "id": "tools-service",
+      "type": "backend",
+      "label": "ctx.tools",
+      "sublabel": "工具注册表",
+      "pos": [
+        40,
+        430
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/src/tools.ts",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "tool-subagent",
+      "type": "backend",
+      "label": "tool-subagent ×2",
+      "sublabel": "注册 subagent / subagent_fork 两个工具",
+      "pos": [
+        40,
+        560
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/cordis.patch.yml",
+          "line": 70
+        }
+      ]
+    },
+    {
+      "id": "subagents",
+      "type": "backend",
+      "label": "ctx.subagents",
+      "sublabel": "provider 注册表 · rootOf() · maxDepth",
+      "pos": [
+        430,
+        430
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/src/index.ts",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "id": "providers",
+      "type": "backend",
+      "label": "spawn / fork provider",
+      "sublabel": "spawn 独立上下文 · fork 继承父会话前缀",
+      "tag": "进程内实现",
+      "pos": [
+        430,
+        560
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/cordis.patch.yml",
+          "line": 62
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "type": "backend",
+      "label": "ctx.agents",
+      "sublabel": "create() / list()：子 agent 在这里",
+      "pos": [
+        430,
+        690
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/src/index.ts",
+          "line": 76
+        }
+      ]
+    },
+    {
+      "id": "session-query",
+      "type": "backend",
+      "label": "ctx.sessionQuery",
+      "sublabel": "readSession 读会话头与事件",
+      "pos": [
+        430,
+        820
+      ],
+      "size": [
+        300,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D10-dsh-subagent-demo/src/index.ts",
+          "line": 83
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "patch-index",
+      "from": "patch",
+      "to": "index",
+      "label": "清单 → boot()",
+      "route": "straight"
+    },
+    {
+      "id": "index-callTool",
+      "from": "index",
+      "to": "callTool",
+      "label": "callTool('subagent')",
+      "route": "straight"
+    },
+    {
+      "id": "callTool-tools",
+      "from": "callTool",
+      "to": "tools-service",
+      "label": "ctx.tools.execute",
+      "route": "straight"
+    },
+    {
+      "id": "tools-toolsubagent",
+      "from": "tools-service",
+      "to": "tool-subagent",
+      "label": "派发注册的工具",
+      "route": "straight"
+    },
+    {
+      "id": "toolsubagent-subagents",
+      "from": "tool-subagent",
+      "to": "subagents",
+      "label": "provider",
+      "route": "straight"
+    },
+    {
+      "id": "subagents-providers",
+      "from": "subagents",
+      "to": "providers",
+      "label": "注册与取用 provider",
+      "route": "straight"
+    },
+    {
+      "id": "providers-agents",
+      "from": "providers",
+      "to": "agents",
+      "label": "创建子 agent",
+      "route": "straight"
+    },
+    {
+      "id": "agents-sessionquery",
+      "from": "agents",
+      "to": "session-query",
+      "label": "readSession 读归属与前缀",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "spawn 与 fork 的差别在会话层",
+      "items": [
+        "spawn：独立上下文——子 agent 的会话头记 origin=subagent + delegationDepth=1，与父无事件共享",
+        "fork：继承父会话前缀——meta 里给 parentSession / isSeeded / seed，子会话逐条同型地接着父的事件往下写",
+        "自称继承却拿不出前缀是自相矛盾：设了 isSeeded 却不给 seed，会话构造直接失败",
+        "归属与预算在运行期层：rootOf() 沿委派链回溯到活根，只认 manager 管理的激活"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "深度预算",
+      "items": [
+        "maxDepth 是 volatile 配置，默认 1：深度 1 的子 agent 再委派会被 provider 拒绝",
+        "被拒时工具返回 isError，错误信息里带 exceeds maxDepth——失败是结论，不是异常",
+        "continuable 子 agent 要求会话持久化：没有 session-persistence-jsonl，spawn 激活直接拒绝"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "全程离线",
+      "items": [
+        "模型侧不挂任何真实 provider：脚本化 LlmAdapter（lab-scripted）与 word-count 工具都是自写插件，走声明式清单",
+        "脚本化适配器第 1 个 step 产出工具调用，之后给最终文本——agent 循环、工具执行、会话落盘全都真实发生",
+        "ctx.tools.execute() 是批接口：tools.ts 把「单次调用」这层封装固定下来，场景代码只关心一次调用的结果"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C04 · isolate 的装配：正式区与沙箱，只换 notifier 的插座",
+    "output": "isolate-assembly.svg",
+    "viewBox": [
+      1120,
+      620
+    ],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "cordis.yml 装配清单"
+        },
+        "backend": {
+          "label": "正式区（root 域）"
+        },
+        "cloud": {
+          "label": "测试沙箱（isolate: sandbox）"
+        },
+        "frontend": {
+          "label": "runner 行"
+        }
+      }
+    },
+    "notes": [
+      "同一份 notifier-provider.ts 挂两行：prod-notifier 不写 isolate → root 默认键；sandbox-notifier 写 isolate: { notifier: sandbox } → 另一把键。",
+      "sandbox 域只写了 notifier: sandbox；logbook 没写 → 沿原型链继承 root 的键，所以全局日志本穿透共用。"
+    ]
+  },
+  "components": [
+    {
+      "id": "row-pn",
+      "type": "database",
+      "label": "prod-notifier 行",
+      "sublabel": "notifier-provider.ts · 不写 isolate",
+      "tag": "cordis.yml",
+      "pos": [
+        60,
+        100
+      ],
+      "size": [
+        360,
+        86
+      ]
+    },
+    {
+      "id": "prod-notifier",
+      "type": "backend",
+      "label": "prod-notifier",
+      "sublabel": "notifier-provider.ts · 正式短信",
+      "tag": "键 ●（root 默认键）",
+      "pos": [
+        640,
+        100
+      ],
+      "size": [
+        400,
+        86
+      ]
+    },
+    {
+      "id": "row-pl",
+      "type": "database",
+      "label": "prod-logbook 行",
+      "sublabel": "logbook-provider.ts · 不写 isolate",
+      "tag": "cordis.yml",
+      "pos": [
+        60,
+        212
+      ],
+      "size": [
+        360,
+        86
+      ]
+    },
+    {
+      "id": "prod-logbook",
+      "type": "backend",
+      "label": "prod-logbook",
+      "sublabel": "logbook-provider.ts · 全局日志本",
+      "tag": "键 ▲（sandbox 未隔，穿透）",
+      "pos": [
+        640,
+        212
+      ],
+      "size": [
+        400,
+        86
+      ]
+    },
+    {
+      "id": "row-sn",
+      "type": "database",
+      "label": "sandbox-notifier 行",
+      "sublabel": "isolate: { notifier: sandbox }",
+      "tag": "cordis.yml",
+      "pos": [
+        60,
+        324
+      ],
+      "size": [
+        360,
+        86
+      ]
+    },
+    {
+      "id": "sandbox-notifier",
+      "type": "cloud",
+      "label": "sandbox-notifier",
+      "sublabel": "notifier-provider.ts · 沙箱假发信",
+      "tag": "键 ○（isolate: sandbox）",
+      "pos": [
+        640,
+        324
+      ],
+      "size": [
+        400,
+        86
+      ]
+    },
+    {
+      "id": "row-run",
+      "type": "database",
+      "label": "runner 行",
+      "sublabel": "src/index.ts · 场景驱动",
+      "tag": "cordis.yml",
+      "pos": [
+        60,
+        436
+      ],
+      "size": [
+        360,
+        86
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "frontend",
+      "label": "runner",
+      "sublabel": "经Spec 句柄 update({ isolate }) 改隔离",
+      "tag": "update → 停摆/复活",
+      "pos": [
+        640,
+        436
+      ],
+      "size": [
+        400,
+        86
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e-row-pn",
+      "from": "row-pn",
+      "to": "prod-notifier",
+      "label": "不写 isolate → ●"
+    },
+    {
+      "id": "e-row-pl",
+      "from": "row-pl",
+      "to": "prod-logbook",
+      "label": "root 域 → ▲"
+    },
+    {
+      "id": "e-row-sn",
+      "from": "row-sn",
+      "to": "sandbox-notifier",
+      "label": "isolate: sandbox → ○",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-row-run",
+      "from": "row-run",
+      "to": "runner",
+      "label": "动态改写 isolate",
+      "variant": "dashed"
+    }
+  ]
+}

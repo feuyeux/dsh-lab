@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "S5 · agent/status 的运行原理：一个完整 turn 产生 running → idle",
+    "locale": "zh-CN",
+    "output": "diagrams/s5-status-turn.html",
+    "viewBox": [1000, 740],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "宿主驱动 / 监听器" },
+        "backend": { "label": "dsh-agent-loop / 分发器" },
+        "messagebus": { "label": "agent/status 事件" }
+      }
+    },
+    "notes": [
+      "agent/status 的 emit 侧只传 { status }；agentEvents() 融合分发器把 agent 主体注入 payload 并绑定 scope carrier",
+      "subject 与 scope key 不可能分叉：根 ctx 监听器用 payload.agent === agent 过滤即可",
+      "根 ctx 的监听器不随 agent dispose 销毁，要拿 ctx.on 返回的 off 句柄手动解除",
+      "插件 apply 里的注册（工具、适配器路由）随 fiber 自动回收，两者处置不同"
+    ]
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "followup",
+      "type": "frontend",
+      "label": "agent.followup(msg)",
+      "sublabel": "初始 status=idle",
+      "tag": "src/index.ts:188",
+      "pos": [40, 80],
+      "size": [360, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 188 }]
+    },
+    {
+      "id": "running",
+      "type": "messagebus",
+      "label": "agent/status：running",
+      "sublabel": "emit 侧只传 { status }",
+      "tag": "唤醒即迁移",
+      "pos": [40, 240],
+      "size": [360, 100],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent/src/runtime-types.ts", "line": 310 }]
+    },
+    {
+      "id": "dispatch",
+      "type": "backend",
+      "label": "agentEvents() 融合分发器",
+      "sublabel": "payload 注入 agent 主体",
+      "tag": "core/agent/src/dispatch.ts:107-148",
+      "pos": [560, 240],
+      "size": [380, 100],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent/src/dispatch.ts", "line": 107 }]
+    },
+    {
+      "id": "turn",
+      "type": "backend",
+      "label": "一个完整 turn",
+      "sublabel": "工具步 + 回答步（s5 路由）",
+      "tag": "与 S1 相同的剧本",
+      "pos": [40, 400],
+      "size": [360, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 181 }]
+    },
+    {
+      "id": "idle",
+      "type": "messagebus",
+      "label": "agent/status：idle",
+      "sublabel": "循环停止，whenIdle 兑现",
+      "tag": "实测：running → idle",
+      "pos": [40, 560],
+      "size": [360, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 191 }]
+    },
+    {
+      "id": "listener",
+      "type": "frontend",
+      "label": "根 ctx 监听器",
+      "sublabel": "payload.agent === agent 过滤",
+      "tag": "off 句柄手动解除",
+      "pos": [560, 560],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 184 }]
+    }
+  ],
+  "connections": [
+    { "id": "e-wake", "from": "followup", "to": "running", "label": "唤醒", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-fuse", "from": "running", "to": "dispatch", "label": "payload.agent", "fromSide": "right", "toSide": "left" },
+    { "id": "e-run", "from": "running", "to": "turn", "label": "推进", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-stop", "from": "turn", "to": "idle", "label": "停止", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-collect", "from": "idle", "to": "listener", "label": "收集迁移", "fromSide": "right", "toSide": "left" }
+  ]
+}

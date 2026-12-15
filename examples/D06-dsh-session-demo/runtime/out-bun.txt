@@ -1,0 +1,60 @@
+runtime = <runtime>
+
+=== S1 日志结构与 seq 不变量 ===
+事件数：17
+类型分布：agent/inbox/spliced×2, turn/start×1, step/start×2, system/message×1, user/message×1, request/header×1, request/context×1, session/title×1, assistant/message×2, tool/call×1, tool/result×1, step/end×2, turn/end×1
+seq 连续性校验通过（从 0 开始逐条 +1）
+
+=== S2 JSONL 落盘 ===
+sessions.flush 返回：true
+落盘文件：.dsh-home\sessions\--D-codingx-dsh-lab-examples-D06-dsh-session-demo--\session-demo-<id>\session.v4.jsonl（18 行）
+首行记录类型：session
+
+=== S3 live-preferred 会话列表 ===
+语料会话数：1（live 1 条）
+本会话：live=true persisted=true
+
+=== S4 标题投影 ===
+当前标题：统计一下这段文本的词数
+
+=== S5 模型可见历史 ===
+可见历史节点：5 个（system/message×1, user/message×1, assistant/message×2, tool/result×1）
+
+=== S6 从日志恢复 ===
+恢复后 agent 身份：session-demo-<id>（原 session-demo-<id>）
+事件数：恢复前 17 → 恢复后 18
+
+=== S7 会话格式迁移链 v0 → v4 ===
+样本：fixtures\session-v0.jsonl（27 行 = 1 条 header + 26 条事件）
+header.version = 0（disk 上的 v0 代际文件名是 session.jsonl）
+物理解码：v0 → 事件 26 条，继承前缀 0
+v0 → v1：header.version=1，事件 26 → 26（±0）；turn/start×2, step/start×2, user/message×2, request/header×2, assistant/chunk×10, assistant/message×2, tool/call×1, tool/result×1, step/end×2, turn/end×2
+v1 → v2：header.version=2，事件 26 → 16（-10）；turn/start×2, step/start×2, user/message×2, request/header×2, assistant/message×2, tool/call×1, tool/result×1, step/end×2, turn/end×2
+v2 → v3：header.version=3，事件 16 → 17（+1）；turn/start×2, step/start×2, system/message×1, user/message×2, request/header×2, assistant/message×2, tool/call×1, tool/result×1, step/end×2, turn/end×2
+v3 → v4：header.version=4，事件 17 → 17（±0）；turn/start×2, step/start×2, system/message×1, user/message×2, request/header×2, assistant/message×2, tool/call×1, tool/result×1, step/end×2, turn/end×2
+当前格式校验通过：v4，事件 17 条
+官方一次编排（createRestore）与逐级跑逐条相同：true
+样本落盘：.dsh-home\sessions\_no-cwd\session-v0-migration-sample\session.jsonl（v0 代际名 = session.jsonl）
+读访问前：formatStatus=migration-required，location=.dsh-home\sessions\_no-cwd\session-v0-migration-sample\session.jsonl
+sessionQuery.readSession：header.version=4，事件 17 条
+类型分布：turn/start×2, step/start×2, system/message×1, user/message×2, request/header×2, assistant/message×2, tool/call×1, tool/result×1, step/end×2, turn/end×2
+tool/result 已升为 v4 一等工具角色：role=tool toolCallId=v0-call-1
+system/message 由 v2→v3 补出：id=v2-to-v3-system-f17d49ca…
+模型可见历史：6 个节点（system/message×1, user/message×2, assistant/message×2, tool/result×1）
+写访问后：formatStatus=current，目录内文件 session.jsonl, session.v4.jsonl
+v0 原件未被改写：true
+
+=== S8 session-telemetry 后端 ===
+后端：MemorySessionTelemetryBackend（sharing=full，capture=live，服务键 sessionTelemetry）
+turn 完成：权威事件 17 条；遥测 ledger 17 条 + ops 1 条
+事件类型分布：agent/inbox/spliced×2, turn/start×1, step/start×2, system/message×1, user/message×1, request/header×1, request/context×1, session/title×1, assistant/message×2, tool/call×1, tool/result×1, step/end×2, turn/end×1
+severity 分布：info×17
+字段完整性（每条 ledger 的 channel/time/severity/attributes/sourceEvent/body）：true
+tool/result 记录：severity=info，body 是 data 的深拷贝（253 字节）
+ops shutdown 标记：{"channel":"ops","time":"<epoch-ms>","severity":"info","attributes":{"telemetry.op":"shutdown","session.id":"<session-id>"},"body":{"op":"shutdown"}}
+flush() 提示：1 次（sessions.flush 触发）；shutdown() 由协调器在整树 dispose 时 await
+样例 ledger 记录：{"sourceEvent":{"sessionId":"<session-id>","envelope":{"type":"turn/start","seq":1,"time":"<epoch-ms>"}},"channel":"ledger","time":"<epoch-ms>","severity":"info","attributes":{"session.id":"<session-id>","session.format_version":4,"event.type":"turn/start","event.seq":1,"session.cwd":"<cwd>","session.created_at":<epoch-ms>},"body":{"turn":1}}
+样例 tool/result 记录：{"sourceEvent":{"sessionId":"<session-id>","envelope":{"type":"tool/result","seq":11,"time":"<epoch-ms>","sourceEventSeqs":[10],"surfaceOp":"append"}},"channel":"ledger","time":"<epoch-ms>","severity":"info","attributes":{"session.id":"<session-id>","session.format_version":4,"event.type":"tool/result","event.seq":11,"session.cwd":"<cwd>","session.created_at":<epoch-ms>,"model_name":"telemetry"…
+遥测后端 shutdown() 被协调器 await：1 次
+
+SESSION_DEMO_OK

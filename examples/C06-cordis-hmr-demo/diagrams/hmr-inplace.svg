@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1780 660" width="1780" height="660" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1780" height="660" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">C06 · HMR 原位替换原理：文件改了，Fiber 不换，只换背后的 runtime</text>
+<path d="M 580 213 L 620 213" marker-end="url(#arrowhead)" data-edge-id="e-f1-m1" data-edge-from="file1" data-edge-to="mod1" class="a-default"></path>
+<path d="M 960 213 L 1000 213" marker-end="url(#arrowhead)" data-edge-id="e-m1-fb1" data-edge-from="mod1" data-edge-to="fiber1" class="a-default"></path>
+<path d="M 1340 213 L 1380 213" marker-end="url(#arrowhead)" data-edge-id="e-fb1-d1" data-edge-from="fiber1" data-edge-to="down1" class="a-default"></path>
+<path d="M 580 373 L 620 373" marker-end="url(#arrowhead)" data-edge-id="e-f2-m2" data-edge-from="file2" data-edge-to="mod2" class="a-default"></path>
+<path d="M 960 373 L 1000 373" marker-end="url(#arrowhead)" data-edge-id="e-m2-fb2" data-edge-from="mod2" data-edge-to="fiber2" class="a-default"></path>
+<path d="M 1340 373 L 1380 373" marker-end="url(#arrowhead)" data-edge-id="e-fb2-d2" data-edge-from="fiber2" data-edge-to="down2" class="a-default"></path>
+<path d="M 410 256 L 410 330" marker-end="url(#arrowhead)" data-edge-id="v-file" data-edge-from="file1" data-edge-to="file2" class="a-default"></path>
+<g data-edge-id="v-file">
+<rect x="379" y="285" width="62" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="410" y="296.5" text-anchor="middle" class="t-edge t-sans">运行期改写</text>
+</g>
+<path d="M 790 256 L 790 330" marker-end="url(#arrowhead)" data-edge-id="v-mod" data-edge-from="mod1" data-edge-to="mod2" class="a-default"></path>
+<g data-edge-id="v-mod">
+<rect x="764" y="285" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="790" y="296.5" text-anchor="middle" class="t-edge t-sans">驱逐缓存</text>
+</g>
+<path d="M 1170 256 L 1170 330" marker-end="url(#arrowhead-emphasis)" data-edge-id="v-fiber" data-edge-from="fiber1" data-edge-to="fiber2" class="a-emphasis"></path>
+<g data-edge-id="v-fiber">
+<rect x="1099.2" y="285" width="141.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="1170" y="296.5" text-anchor="middle" class="t-edge t-sans">同一个 Fiber · uid 不变</text>
+</g>
+<path d="M 1550 256 L 1550 330" marker-end="url(#arrowhead-emphasis)" data-edge-id="v-down" data-edge-from="down1" data-edge-to="down2" class="a-emphasis"></path>
+<g data-edge-id="v-down">
+<rect x="1506.6" y="285" width="86.8" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="1550" y="296.5" text-anchor="middle" class="t-edge t-sans">epoch 级联刷新</text>
+</g>
+<path d="M 1170 416 L 1170 490" marker-end="url(#arrowhead-dashed)" data-edge-id="d-heart" data-edge-from="fiber2" data-edge-to="heart" class="a-dashed"></path>
+<g data-edge-id="d-heart">
+<rect x="1123.2" y="445" width="93.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="1170" y="456.5" text-anchor="middle" class="t-edge t-sans">无依赖 → 不级联</text>
+</g>
+<g id="node-h1" data-node-id="h1">
+<title>① 磁盘源文件 · pricing.ts</title>
+<rect x="240" y="70" width="340" height="56" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="256" y="96" class="t-label t-sans">① 磁盘源文件</text>
+<text x="256" y="116" class="t-sub t-sans">pricing.ts</text>
+<text x="566" y="92" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-h2" data-node-id="h2">
+<title>② 模块命名空间 · import 得到的代码对象</title>
+<rect x="620" y="70" width="340" height="56" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="636" y="96" class="t-label t-sans">② 模块命名空间</text>
+<text x="636" y="116" class="t-sub t-sans">import 得到的代码对象</text>
+<text x="946" y="92" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-h3" data-node-id="h3">
+<title>③ Fiber 容器 · 运行态身份：uid / config</title>
+<rect x="1000" y="70" width="340" height="56" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="1016" y="96" class="t-label t-sans">③ Fiber 容器</text>
+<text x="1016" y="116" class="t-sub t-sans">运行态身份：uid / config</text>
+<text x="1326" y="92" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-h4" data-node-id="h4">
+<title>④ 下游插件 · 依赖方与无关方</title>
+<rect x="1380" y="70" width="340" height="56" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="1396" y="96" class="t-label t-sans">④ 下游插件</text>
+<text x="1396" y="116" class="t-sub t-sans">依赖方与无关方</text>
+<text x="1706" y="92" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-r1" data-node-id="r1">
+<title>改动前 · 9折 在跑</title>
+<rect x="60" y="170" width="140" height="86" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="76" y="196" class="t-label t-sans">改动前</text>
+<text x="76" y="216" class="t-sub t-sans">9折 在跑</text>
+<text x="186" y="192" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-file1" data-node-id="file1">
+<title>pricing.ts（9折） · 磁盘上的源文件 · 改动前内容</title>
+<rect x="240" y="170" width="340" height="86" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="256" y="196" class="t-label t-sans">pricing.ts（9折）</text>
+<text x="256" y="216" class="t-sub t-sans">磁盘上的源文件</text>
+<text x="256" y="234" class="t-tag t-mono">改动前内容</text>
+<text x="566" y="192" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-mod1" data-node-id="mod1">
+<title>oldMod · 启动时 import 的模块命名空间 · 旧 runtime</title>
+<rect x="620" y="170" width="340" height="86" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="636" y="196" class="t-label t-sans">oldMod</text>
+<text x="636" y="216" class="t-sub t-sans">启动时 import 的模块命名空间</text>
+<text x="636" y="234" class="t-tag t-mono">旧 runtime</text>
+<text x="946" y="192" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-fiber1" data-node-id="fiber1">
+<title>Fiber: pricing · uid=5 · config 不变 · runtime=oldMod · 身份在跑</title>
+<rect x="1000" y="170" width="340" height="86" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1016" y="196" class="t-label t-sans">Fiber: pricing</text>
+<text x="1016" y="216" class="t-sub t-sans">uid=5 · config 不变 · runtime=oldMod</text>
+<text x="1016" y="234" class="t-tag t-mono">身份在跑</text>
+<text x="1326" y="192" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-down1" data-node-id="down1">
+<title>checkout（依赖 pricing） · apply #1 · 结账折扣 = 9折 · 依赖方</title>
+<rect x="1380" y="170" width="340" height="86" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="1396" y="196" class="t-label t-sans">checkout（依赖 pricing）</text>
+<text x="1396" y="216" class="t-sub t-sans">apply #1 · 结账折扣 = 9折</text>
+<text x="1396" y="234" class="t-tag t-mono">依赖方</text>
+<text x="1706" y="192" class="t-type t-mono" text-anchor="end" fill="#d97706">CLOUD</text>
+</g>
+<g id="node-r2" data-node-id="r2">
+<title>改动后 · 8折 已生效</title>
+<rect x="60" y="330" width="140" height="86" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="76" y="356" class="t-label t-sans">改动后</text>
+<text x="76" y="376" class="t-sub t-sans">8折 已生效</text>
+<text x="186" y="352" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-file2" data-node-id="file2">
+<title>pricing.ts（8折） · 运行期改写磁盘内容 · HMR 事务的输入</title>
+<rect x="240" y="330" width="340" height="86" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="256" y="356" class="t-label t-sans">pricing.ts（8折）</text>
+<text x="256" y="376" class="t-sub t-sans">运行期改写磁盘内容</text>
+<text x="256" y="394" class="t-tag t-mono">HMR 事务的输入</text>
+<text x="566" y="352" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-mod2" data-node-id="mod2">
+<title>newMod · 驱逐缓存后重新 import · 校验 apply · 新 runtime</title>
+<rect x="620" y="330" width="340" height="86" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="636" y="356" class="t-label t-sans">newMod</text>
+<text x="636" y="376" class="t-sub t-sans">驱逐缓存后重新 import · 校验 apply</text>
+<text x="636" y="394" class="t-tag t-mono">新 runtime</text>
+<text x="946" y="352" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-fiber2" data-node-id="fiber2">
+<title>Fiber: pricing · uid=5 不变 · runtime=newMod → apply 重跑 · _revision++ → epoch 变化</title>
+<rect x="1000" y="330" width="340" height="86" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1016" y="356" class="t-label t-sans">Fiber: pricing</text>
+<text x="1016" y="376" class="t-sub t-sans">uid=5 不变 · runtime=newMod → apply 重跑</text>
+<text x="1016" y="394" class="t-tag t-mono">_revision++ → epoch 变化</text>
+<text x="1326" y="352" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-down2" data-node-id="down2">
+<title>checkout（依赖 pricing） · apply #2 · 结账折扣 = 8折 · epoch 自动刷新</title>
+<rect x="1380" y="330" width="340" height="86" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="1396" y="356" class="t-label t-sans">checkout（依赖 pricing）</text>
+<text x="1396" y="376" class="t-sub t-sans">apply #2 · 结账折扣 = 8折</text>
+<text x="1396" y="394" class="t-tag t-mono">epoch 自动刷新</text>
+<text x="1706" y="352" class="t-type t-mono" text-anchor="end" fill="#d97706">CLOUD</text>
+</g>
+<g id="node-heart" data-node-id="heart">
+<title>heartbeat（无依赖） · apply #1 全程不变 · 无关插件不重新运行</title>
+<rect x="1000" y="490" width="340" height="86" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="1016" y="516" class="t-label t-sans">heartbeat（无依赖）</text>
+<text x="1016" y="536" class="t-sub t-sans">apply #1 全程不变</text>
+<text x="1016" y="554" class="t-tag t-mono">无关插件不重新运行</text>
+<text x="1326" y="512" class="t-type t-mono" text-anchor="end" fill="#d97706">CLOUD</text>
+</g>
+<g id="legend">
+<rect x="60" y="613" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="78" y="623" class="t-legend t-sans">层标题与行标注</text>
+<rect x="163" y="613" width="12" height="12" rx="3" class="c-database" stroke-width="1"></rect>
+<text x="181" y="623" class="t-legend t-sans">磁盘源文件</text>
+<rect x="244" y="613" width="12" height="12" rx="3" class="c-messagebus" stroke-width="1"></rect>
+<text x="262" y="623" class="t-legend t-sans">模块命名空间（代码载体）</text>
+<rect x="402" y="613" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="420" y="623" class="t-legend t-sans">Fiber 容器（运行态身份）</text>
+<rect x="565.28" y="613" width="12" height="12" rx="3" class="c-cloud" stroke-width="1"></rect>
+<text x="583.28" y="623" class="t-legend t-sans">下游插件（依赖方与无关方）</text>
+</g>
+</svg>

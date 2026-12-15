@@ -1,0 +1,83 @@
+runtime = <runtime>
+
+=== S1 脚本化播种两个 turn ===
+会话 traj-probe-<id> 播种完成，status=idle
+
+=== S2 foldTurns 折叠对账 ===
+turn 1：2 步 / 1 工具 / 2700 in 42 out
+turn 2：1 步 / 0 工具 / 1500 in 18 out
+合计：4200 in / 60 out（脚本预算 4200 / 60）
+
+=== S3 trajectory 渲染 ===
+
+trajectory traj-probe-<id>
+  标题      统计一下这段文本的词数
+  事件      25 条
+  turn      2 个
+  工具调用  1 次
+  token     4200 in / 60 out
+
+turn 大纲
+  #   seq        步  工具  结局        提示词
+   1     1→16     2     1  completed   统计一下这段文本的词数
+   2    18→24     1     0  completed   再用一句话总结
+
+事件明细
+     1  turn 1 开始
+     3  step 1 开始
+     5  user      统计一下这段文本的词数
+     9  assistant → word_count
+    10  tool      word_count {"text":"deepseek harness scripted turn"}
+    11  result   4 词 / 30 字符
+    12  step 1 结束
+    13  step 2 开始
+    14  assistant 工具结果已经拿到了。
+    15  step 2 结束
+    16  turn 1 结束 (completed)
+    18  turn 2 开始
+    20  step 1 开始
+    21  user      再用一句话总结
+    22  assistant 这是续跑后的补充回答。
+    23  step 1 结束
+    24  turn 2 结束 (completed)
+
+=== S4 模型可见历史 ===
+
+trajectory traj-probe-<id>
+  标题      统计一下这段文本的词数
+  事件      25 条
+  turn      2 个
+  工具调用  1 次
+  token     4200 in / 60 out
+
+turn 大纲
+  #   seq        步  工具  结局        提示词
+   1     1→16     2     1  completed   统计一下这段文本的词数
+   2    18→24     1     0  completed   再用一句话总结
+
+模型可见历史（readSurface）
+  system/message     You are an AI agent powered by DeepSeek Harness.
+  user/message       统计一下这段文本的词数
+  assistant/message  → word_count
+  tool/result        4 词 / 30 字符
+  assistant/message  工具结果已经拿到了。
+  user/message       再用一句话总结
+  assistant/message  这是续跑后的补充回答。
+
+=== S5 从盘上渲染（live agent 已销毁）===
+
+trajectory traj-probe-<id>
+  标题      统计一下这段文本的词数
+  事件      25 条
+  turn      2 个
+  工具调用  1 次
+  token     4200 in / 60 out
+
+turn 大纲
+  #   seq        步  工具  结局        提示词
+   1     1→16     2     1  completed   统计一下这段文本的词数
+   2    18→24     1     0  completed   再用一句话总结
+
+盘上读回 25 条事件（live 快照 25 条），渲染不依赖 live agent
+
+TRAJ_PROBE_OK

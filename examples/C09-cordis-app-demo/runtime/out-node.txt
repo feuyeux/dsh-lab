@@ -1,0 +1,25 @@
+
+=== S1 入队即处理：worker 与 audit 各自订阅同一件事 ===
+入队：id=t1
+处理后：state=done result=HELLO
+audit 记录：enqueued t1 | finished t1 done
+
+=== S2 失败路径：worker 抛错不影响 provider ===
+处理后：state=failed result=任务失败：数据库连不上
+队列仍然可用：已完成 2 条，其中失败 1 条
+
+=== S3 定时器是可逆副作用：卸载后不再跳 ===
+卸载前心跳次数：3（本场景开始后累计）
+卸载后心跳次数：3 → 3（再等 90ms 没有增加 = 定时器已回收）
+心跳是否停止：true
+
+=== S4 树的最终状态：清单六个行各就各位 ===
+  timer        state=ACTIVE
+  queue        state=ACTIVE
+  worker       state=ACTIVE
+  audit        state=ACTIVE
+  heartbeat    state=（无）
+  runner       state=ACTIVE
+任务表：3 条（worker 已处理 3 条）
+审计记录：6 条
+演示结束

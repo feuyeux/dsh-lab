@@ -1,0 +1,467 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D07 · trajectory 探针：事件流如何折叠成 turn 大纲",
+    "locale": "zh-CN",
+    "output": "diagrams/trajectory-fold.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "示例代码（src/）"
+        },
+        "backend": {
+          "label": "dsh 服务 / 插件"
+        },
+        "database": {
+          "label": "落盘文件"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "boot",
+      "type": "frontend",
+      "label": "boot()",
+      "sublabel": "cordis.yml + patch 清单建服务树",
+      "tag": "src/index.ts:33",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/index.ts",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "type": "frontend",
+      "label": "ctx.agents.create()",
+      "sublabel": "sessionId · provider=lab-scripted",
+      "tag": "src/index.ts:51",
+      "pos": [
+        40,
+        170
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/index.ts",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "type": "frontend",
+      "label": "agent.followup() ×2",
+      "sublabel": "播种两个 turn · 同一 model 路由",
+      "tag": "src/index.ts:58",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/index.ts",
+          "line": 58
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "agent-loop",
+      "sublabel": "驱动 turn/step 边界",
+      "tag": "cordis.patch.yml:32",
+      "pos": [
+        360,
+        300
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/cordis.patch.yml",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "id": "adapter",
+      "type": "backend",
+      "label": "ScriptedAdapter.stream()",
+      "sublabel": "step1 工具步 · step2/3 回答步",
+      "tag": "plugins/scripted-adapter.ts:30",
+      "pos": [
+        680,
+        170
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/plugins/scripted-adapter.ts",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "type": "backend",
+      "label": "会话日志 · append-only 事件流",
+      "sublabel": "seq 连续递增 · 唯一事实来源",
+      "tag": "cordis.patch.yml:20",
+      "pos": [
+        680,
+        300
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/cordis.patch.yml",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "type": "backend",
+      "label": "tool-registry-native",
+      "sublabel": "执行工具 → tool/result",
+      "tag": "cordis.patch.yml:17",
+      "pos": [
+        680,
+        430
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/cordis.patch.yml",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "wordcount",
+      "type": "backend",
+      "label": "word_count 工具",
+      "sublabel": "tools.register(defineTool)",
+      "tag": "plugins/word-count.ts:17",
+      "pos": [
+        680,
+        560
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/plugins/word-count.ts",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "flush",
+      "type": "frontend",
+      "label": "ctx.sessions.flush() + dispose",
+      "sublabel": "S5 先落盘再销毁",
+      "tag": "src/index.ts:94",
+      "pos": [
+        680,
+        690
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/index.ts",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "id": "surface",
+      "type": "backend",
+      "label": "ctx.sessionQuery.readSurface()",
+      "sublabel": "模型可见历史",
+      "tag": "src/index.ts:90",
+      "pos": [
+        1000,
+        170
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/index.ts",
+          "line": 90
+        }
+      ]
+    },
+    {
+      "id": "render",
+      "type": "frontend",
+      "label": "renderTrajectory()",
+      "sublabel": "概览 + turn 大纲 + 逐事件明细",
+      "tag": "src/trajectory.ts:168",
+      "pos": [
+        1000,
+        300
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/trajectory.ts",
+          "line": 168
+        }
+      ]
+    },
+    {
+      "id": "foldturns",
+      "type": "backend",
+      "label": "foldTurns(events)",
+      "sublabel": "纯函数 · 折叠成 turn 列表",
+      "tag": "src/trajectory.ts:84",
+      "pos": [
+        1000,
+        430
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/trajectory.ts",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "id": "readsession",
+      "type": "backend",
+      "label": "ctx.sessionQuery.readSession()",
+      "sublabel": "精确读 · replay 校验",
+      "tag": "src/index.ts:67",
+      "pos": [
+        1000,
+        560
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/src/index.ts",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "id": "jsonl",
+      "type": "database",
+      "label": "session.v4.jsonl",
+      "sublabel": "盘上语料 · live 缺失时回落",
+      "tag": "cordis.patch.yml:47",
+      "pos": [
+        1000,
+        690
+      ],
+      "size": [
+        220,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D07-dsh-trajectory-probe-demo/cordis.patch.yml",
+          "line": 47
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "seed-boot-create",
+      "from": "boot",
+      "to": "create",
+      "label": "建服务树",
+      "route": "straight"
+    },
+    {
+      "id": "seed-create-followup",
+      "from": "create",
+      "to": "followup",
+      "label": "建会话",
+      "route": "straight"
+    },
+    {
+      "id": "seed-followup-loop",
+      "from": "followup",
+      "to": "loop",
+      "label": "播种 turn",
+      "route": "straight"
+    },
+    {
+      "id": "loop-adapter",
+      "from": "loop",
+      "to": "adapter",
+      "label": "请求模型"
+    },
+    {
+      "id": "adapter-log",
+      "from": "adapter",
+      "to": "log",
+      "label": "assistant 消息",
+      "route": "straight"
+    },
+    {
+      "id": "loop-log",
+      "from": "loop",
+      "to": "log",
+      "label": "事件写入"
+    },
+    {
+      "id": "loop-exec",
+      "from": "loop",
+      "to": "exec",
+      "label": "tool-call"
+    },
+    {
+      "id": "exec-log",
+      "from": "exec",
+      "to": "log",
+      "label": "tool/result",
+      "route": "straight"
+    },
+    {
+      "id": "exec-wordcount",
+      "from": "exec",
+      "to": "wordcount",
+      "label": "调用",
+      "route": "straight"
+    },
+    {
+      "id": "log-readsession",
+      "from": "log",
+      "to": "readsession",
+      "label": "精确读"
+    },
+    {
+      "id": "log-surface",
+      "from": "log",
+      "to": "surface",
+      "label": "折叠结果"
+    },
+    {
+      "id": "readsession-foldturns",
+      "from": "readsession",
+      "to": "foldturns",
+      "label": "事件序列",
+      "route": "straight"
+    },
+    {
+      "id": "foldturns-render",
+      "from": "foldturns",
+      "to": "render",
+      "label": "turn 大纲",
+      "route": "straight"
+    },
+    {
+      "id": "surface-render",
+      "from": "surface",
+      "to": "render",
+      "label": "可见历史",
+      "route": "straight"
+    },
+    {
+      "id": "flush-jsonl",
+      "from": "flush",
+      "to": "jsonl",
+      "label": "写盘",
+      "route": "straight"
+    },
+    {
+      "id": "jsonl-readsession",
+      "from": "jsonl",
+      "to": "readsession",
+      "label": "回落读取",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "折叠是纯函数",
+      "items": [
+        "foldTurns(events) 输入事件序列、输出 turn 列表，不碰 ctx、不做 I/O，S2 逐个数字断言对账",
+        "提示词只取 turn 内第一条人类消息：source.kind 过滤注入块 + current.prompt === '' 守卫缺一不可",
+        "turn/end 的 reason 是 { kind } 对象，reasonOf() 取 kind；usage 挂在 assistant/message 事件上"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "读取面是唯一数据来源",
+      "items": [
+        "渲染器不解析 JSONL 文件，只走 ctx.sessionQuery.readSession()",
+        "readSession 做一次完整 replay 校验，读出来的序列就是被信任的那一份",
+        "S5：先 flush 再 dispose，readSession 回落到盘上语料，渲染一行不改"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "只有真跑过 turn 才照得出的坑",
+      "items": [
+        "消息体两种形状：user/assistant 的负载在 data，tool/result 的负载在 data.message",
+        "纯 tool-call 的 assistant 消息要标出 → word_count，否则渲染成空行",
+        "token 合计 4200 in / 60 out 必须等于脚本产出的 usage 之和（step1 1200/24，step2、step3 各 1500/18）"
+      ]
+    }
+  ]
+}

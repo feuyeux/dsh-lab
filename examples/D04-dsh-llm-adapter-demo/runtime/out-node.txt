@@ -1,0 +1,24 @@
+runtime = node v26.12.1
+
+=== S1 路由与模型目录 ===
+已注册路由：anthropic-compat
+模型目录：MiniMax-M3
+resolveModelInfo：id=MiniMax-M3，defaultMaxTokens=8192
+
+=== S2 llm/stream waterfall ===
+llm/stream 命中：provider=lab-scripted model=seed
+  经手 1：block-start index=0 blockType=text
+  经手 2：text-delta index=0 text="已记录。这条回答由脚本化适配器产出，用于跨会话引用演示。"（28 字符）
+  经手 3：block-end index=0 blockType=text
+  经手 4：usage 32 in / 24 out
+  经手 5：finish reason=stop
+waterfall 命中 1 次，经手 5 个 chunk，文本长度=28
+
+=== S3 合成 SSE 端到端（离线）===
+线协议端点：https://api.minimaxi.com/anthropic/v1/messages
+归属头在场：true，x-api-key 在场=true
+chunk 取值：text=你好，护栏。，finish=stop，usage=12 in / 7 out
+
+=== S4 真实调用：--mechanism 跳过（机制路径不需要 key）===
+
+LLM_ADAPTER_OK

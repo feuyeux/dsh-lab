@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D18 · 浏览器能看到的那一面：四个 HTTP 座位 + typert 两侧",
+    "output": "host-gateway.svg",
+    "viewBox": [1240, 560],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "浏览器 / Client" },
+        "backend": { "label": "webserver 座位" },
+        "database": { "label": "RPC 描述符 / 网关" },
+        "cloud": { "label": "业务服务" },
+        "external": { "label": "会话事件流" }
+      }
+    },
+    "notes": [
+      "HTTP 座位共四个：exact / prefix / fallback / upgrade；SSE 走 upgrade 那条。",
+      "RPC 一侧：typert 描述符 → gateway 派发 → Client 用 $mount() 调到自定义服务。"
+    ]
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "浏览器",
+      "sublabel": "只看得到 HTTP 面",
+      "tag": "GET / POST",
+      "pos": [60, 110],
+      "size": [260, 86]
+    },
+    {
+      "id": "exact",
+      "type": "backend",
+      "label": "exact 座位",
+      "sublabel": "完全匹配路径",
+      "tag": "/api/health",
+      "pos": [430, 110],
+      "size": [250, 86]
+    },
+    {
+      "id": "prefix",
+      "type": "backend",
+      "label": "prefix 座位",
+      "sublabel": "前缀匹配路径",
+      "tag": "/api/*",
+      "pos": [430, 210],
+      "size": [250, 86]
+    },
+    {
+      "id": "fallback",
+      "type": "backend",
+      "label": "fallback 座位",
+      "sublabel": "兜底发 SPA",
+      "tag": "frontend-static",
+      "pos": [430, 330],
+      "size": [250, 86]
+    },
+    {
+      "id": "upgrade",
+      "type": "backend",
+      "label": "upgrade 座位",
+      "sublabel": "升级成 SSE 长连",
+      "tag": "text/event-stream",
+      "pos": [430, 450],
+      "size": [250, 86]
+    },
+    {
+      "id": "sse",
+      "type": "external",
+      "label": "会话事件流",
+      "sublabel": "一条长连接推事件",
+      "tag": "SSE",
+      "pos": [60, 450],
+      "size": [260, 86]
+    },
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Client",
+      "sublabel": "ctx.remote.$mount()",
+      "tag": "RPC 面",
+      "pos": [900, 110],
+      "size": [280, 86]
+    },
+    {
+      "id": "typert",
+      "type": "database",
+      "label": "typert 描述符",
+      "sublabel": "声明方法与事件",
+      "tag": "描述 → 派发",
+      "pos": [900, 250],
+      "size": [280, 86]
+    },
+    {
+      "id": "gateway",
+      "type": "cloud",
+      "label": "api-gateway",
+      "sublabel": "按描述符派发到服务",
+      "tag": "自定义 Remote 方法",
+      "pos": [900, 390],
+      "size": [280, 86]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e-browser-exact",
+      "from": "browser",
+      "to": "exact",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "命中"
+    },
+    {
+      "id": "e-browser-prefix",
+      "from": "browser",
+      "to": "prefix",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "命中"
+    },
+    {
+      "id": "e-browser-fallback",
+      "from": "browser",
+      "to": "fallback",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "兜底"
+    },
+    {
+      "id": "e-browser-sse",
+      "from": "browser",
+      "to": "sse",
+      "label": "升级"
+    },
+    {
+      "id": "e-sse-upgrade",
+      "from": "sse",
+      "to": "upgrade",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "upgrade 座位"
+    },
+    {
+      "id": "e-client-typert",
+      "from": "client",
+      "to": "typert",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "取描述符"
+    },
+    {
+      "id": "e-typert-gateway",
+      "from": "typert",
+      "to": "gateway",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "派发"
+    }
+  ]
+}

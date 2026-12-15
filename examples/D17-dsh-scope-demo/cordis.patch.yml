@@ -1,0 +1,10 @@
+# 本示例没有宿主 patch 层，原因见 cordis.yml：scope 不是插件行。
+#
+# 真实 dsh 宿主里，scope 藏在**注册表插件的 apply() 内部**，宿主清单看不到它：
+#   - 工具注册表用 ScopedLayers 把工具按注册时的 context 归档（见 D02）；
+#   - agent 的事件用 scopeTarget(agent, 该 agent 的 scope key) 派发，
+#     让外层的组合能观察每个子 agent（见 D05 / D10）。
+# 所以这里既没有 `name: '@deepseek-ai/dsh-scope'` 这样一行，也没有可声明的本地插件。
+#
+# 保留一个空的 insert 层，表明「没有可声明的行」，而不是漏了文件。
+- insert: []

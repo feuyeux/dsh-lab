@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D02 · 工具管线：注册与回收 → 可见性 → pre-execute → guard → post-execute",
+    "locale": "zh-CN",
+    "output": "diagrams/tool-pipeline.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "YAML 装配清单"
+        },
+        "backend": {
+          "label": "dsh / cordis 运行期"
+        },
+        "frontend": {
+          "label": "场景代码"
+        },
+        "security": {
+          "label": "管线干预点"
+        },
+        "external": {
+          "label": "模型可见结果"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "cfg",
+      "type": "database",
+      "label": "cordis.patch.yml",
+      "sublabel": "最小树清单",
+      "tag": "word-count 行初始禁用",
+      "pos": [40, 40],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/cordis.patch.yml"
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "声明式装配入口",
+      "tag": "src/index.ts:33",
+      "pos": [40, 160],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Include",
+      "sublabel": "Spec 句柄 · disabled 开关",
+      "tag": "src/index.ts:46",
+      "pos": [40, 280],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 46
+        },
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 52
+        }
+      ]
+    },
+    {
+      "id": "plugin",
+      "type": "backend",
+      "label": "apply()",
+      "sublabel": "ctx.tools.register(defineTool)",
+      "tag": "word-count.ts:17",
+      "pos": [40, 400],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/plugins/word-count.ts",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "schemas",
+      "type": "frontend",
+      "label": "ctx.tools.getAll()",
+      "sublabel": "全局可见工具集",
+      "tag": "src/index.ts:58",
+      "pos": [40, 520],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 58
+        }
+      ]
+    },
+    {
+      "id": "calltool",
+      "type": "frontend",
+      "label": "callTool()",
+      "sublabel": "批接口封装 → ctx.tools.execute",
+      "tag": "src/tools.ts:59",
+      "pos": [340, 400],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/tools.ts",
+          "line": 41
+        },
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/tools.ts",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "type": "backend",
+      "label": "ctx.agents.create()",
+      "sublabel": "运行时建 agent",
+      "tag": "src/index.ts:113",
+      "pos": [340, 520],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 113
+        }
+      ]
+    },
+    {
+      "id": "restrict",
+      "type": "backend",
+      "label": "agentCtx.tools.restrict()",
+      "sublabel": "scoped 收紧 · 只减不增",
+      "tag": "src/index.ts:118",
+      "pos": [340, 640],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 118
+        }
+      ]
+    },
+    {
+      "id": "scoped",
+      "type": "frontend",
+      "label": "ctx.tools.schemas(agent)",
+      "sublabel": "该 agent 可见工具",
+      "tag": "src/index.ts:121",
+      "pos": [340, 760],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "preexec",
+      "type": "security",
+      "label": "tools/pre-execute",
+      "sublabel": "waterfall · 决定放行/拒绝",
+      "tag": "src/index.ts:78",
+      "pos": [640, 400],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 78
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "ctx.tools.guard()",
+      "sublabel": "只能拒绝 · 不能放行",
+      "tag": "src/index.ts:135",
+      "pos": [640, 520],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "id": "execute",
+      "type": "backend",
+      "label": "tool-registry-native",
+      "sublabel": "执行已注册的 word_count",
+      "tag": "cordis.patch.yml:18",
+      "pos": [640, 640],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/cordis.patch.yml",
+          "line": 18
+        },
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/plugins/word-count.ts",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "id": "postexec",
+      "type": "security",
+      "label": "tools/post-execute",
+      "sublabel": "waterfall · 改模型可见内容",
+      "tag": "src/index.ts:94",
+      "pos": [940, 640],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/index.ts",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "type": "external",
+      "label": "ToolExecutionResult",
+      "sublabel": "模型可见结果",
+      "tag": "src/tools.ts:55",
+      "pos": [940, 760],
+      "size": [220, 72],
+      "sources": [
+        {
+          "path": "examples/D02-dsh-tool-pipeline-demo/src/tools.ts",
+          "line": 55
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cfg-boot",
+      "from": "cfg",
+      "to": "boot",
+      "label": "清单",
+      "route": "straight"
+    },
+    {
+      "id": "boot-loader",
+      "from": "boot",
+      "to": "loader",
+      "route": "straight"
+    },
+    {
+      "id": "loader-plugin",
+      "from": "loader",
+      "to": "plugin",
+      "label": "挂载",
+      "route": "straight"
+    },
+    {
+      "id": "plugin-schemas",
+      "from": "plugin",
+      "to": "schemas",
+      "label": "注册后可见",
+      "route": "straight"
+    },
+    {
+      "id": "plugin-calltool",
+      "from": "plugin",
+      "to": "calltool",
+      "route": "straight"
+    },
+    {
+      "id": "calltool-preexec",
+      "from": "calltool",
+      "to": "preexec",
+      "label": "execute",
+      "route": "straight"
+    },
+    {
+      "id": "preexec-guard",
+      "from": "preexec",
+      "to": "guard",
+      "route": "straight"
+    },
+    {
+      "id": "guard-execute",
+      "from": "guard",
+      "to": "execute",
+      "route": "straight"
+    },
+    {
+      "id": "execute-postexec",
+      "from": "execute",
+      "to": "postexec",
+      "route": "straight"
+    },
+    {
+      "id": "postexec-result",
+      "from": "postexec",
+      "to": "result",
+      "route": "straight"
+    },
+    {
+      "id": "calltool-agents",
+      "from": "calltool",
+      "to": "agents",
+      "label": "S4 作用域",
+      "route": "straight"
+    },
+    {
+      "id": "agents-restrict",
+      "from": "agents",
+      "to": "restrict",
+      "route": "straight"
+    },
+    {
+      "id": "restrict-scoped",
+      "from": "restrict",
+      "to": "scoped",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "装配与开关",
+      "items": [
+        "cordis.patch.yml 声明 10 行：timer / system-prompt / tools / tool-registry-native / session / session-projection / agent / llm / agent-loop / word-count",
+        "word-count 行初始 disabled: true；五个场景全部经 entry.update({ disabled }) 开关，代码里没有一处 ctx.plugin()",
+        "Spec 句柄用 [...Include.entries()] 按 options.id 找：Include.resolve(id) 只查根树，patch 行挂在子树里会解析不到",
+        "agent-loop 是 required 行：没有它 agents.create() 直接抛 no agent factory registered"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "四个控制面",
+      "items": [
+        "注册 ctx.tools.register 是 effect-based：行 fiber 销毁 → 工具自动反注册，S1 不需要任何反注册代码",
+        "可见性 ctx.tools.restrict 只能在 scoped context 调用，且只能减少工具；空过滤器 {} 直接抛错",
+        "pre-execute 是 waterfall：返回 allow / deny / ask / cancel 即认领；deny 的 reason 是给模型看的",
+        "post-execute 的 accept 整段替换模型可见内容，规范值不变"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两个易错点",
+      "items": [
+        "ctx.on 挂在根 ctx 上，不随插件 fiber 销毁：每个监听都要拿 off 句柄手动解除，否则 S2 的 deny 泄漏到 S3",
+        "ctx.tools.guard 在所有 pre-execute 监听之后运行，且没有 allow 返回值：只能拒绝，不能放行",
+        "guard() 返回精确的解除函数，调用即恢复"
+      ]
+    }
+  ]
+}

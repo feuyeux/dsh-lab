@@ -1,0 +1,28 @@
+{
+  "name": "cordis-fiber-demo",
+  "private": true,
+  "type": "module",
+  "description": "Fiber 六态状态机、可逆 effect 的逆序回收、timer 作为 effect：一个插件的一生。Node 与 Bun 双运行时。",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "cordis",
+    "start:bun": "bun node_modules/cordis/bin.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test src/*.test.ts",
+    "test:bun": "bun test src/*.test.ts"
+  },
+  "dependencies": {
+    "@cordisjs/fs": "2.0.0-rc.2",
+    "@cordisjs/fs-node": "1.0.0-rc.0",
+    "@cordisjs/include": "2.0.0-rc.2",
+    "@cordisjs/timer": "2.0.0-rc.1",
+    "cordis": "4.0.0-rc.15",
+    "@cordisjs/spec": "1.0.0-rc.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "7.0.2"
+  }
+}

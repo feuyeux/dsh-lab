@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C09 · 文件关系：一份清单 + 四个角色，谁 import 谁、谁靠 inject 找到谁",
+    "locale": "zh-CN",
+    "output": "diagrams/app-code-map.html",
+    "viewBox": [1450, 560],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": { "label": "装配清单" },
+        "backend": { "label": "插件 / 框架文件" },
+        "frontend": { "label": "场景驱动" },
+        "external": { "label": "外部包 / 测试" }
+      }
+    }
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "yml",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "六行：timer + 四个角色文件 + runner",
+      "tag": "四个角色谁也不 import 谁",
+      "pos": [60, 90],
+      "size": [250, 84],
+      "sources": [{ "path": "examples/C09-cordis-app-demo/cordis.yml" }]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "Include",
+      "sublabel": "按行建 Fiber，await 整棵树",
+      "tag": "来自 @cordisjs/spec",
+      "pos": [420, 90],
+      "size": [250, 84]
+    },
+    {
+      "id": "index",
+      "type": "frontend",
+      "label": "src/index.ts（runner）",
+      "sublabel": "四个场景 + 读树状态",
+      "tag": "inject: loader / queue / std:timer",
+      "pos": [780, 90],
+      "size": [250, 84],
+      "sources": [{ "path": "examples/C09-cordis-app-demo/src/index.ts", "line": 18 }]
+    },
+    {
+      "id": "timer",
+      "type": "external",
+      "label": "@cordisjs/timer",
+      "sublabel": "提供 std:timer 服务",
+      "tag": "ctx.interval 的来源",
+      "pos": [1140, 90],
+      "size": [250, 84]
+    },
+    {
+      "id": "seam",
+      "type": "backend",
+      "label": "src/seam.ts",
+      "sublabel": "Task / QueueService / 事件声明",
+      "tag": "只写类型，没有一行实现",
+      "pos": [60, 240],
+      "size": [250, 84],
+      "sources": [{ "path": "examples/C09-cordis-app-demo/src/seam.ts", "line": 31 }]
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "plugins/queue.ts",
+      "sublabel": "MemoryQueue extends QueueService",
+      "tag": "provide queue · emit 两个事件",
+      "pos": [420, 240],
+      "size": [250, 84],
+      "sources": [{ "path": "examples/C09-cordis-app-demo/src/plugins/queue.ts", "line": 16 }]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "plugins/worker.ts",
+      "sublabel": "inject queue，处理任务并 settle",
+      "tag": "不 import queue 实现",
+      "pos": [780, 240],
+      "size": [250, 84],
+      "sources": [{ "path": "examples/C09-cordis-app-demo/src/plugins/worker.ts", "line": 12 }]
+    },
+    {
+      "id": "heartbeat",
+      "type": "backend",
+      "label": "plugins/heartbeat.ts",
+      "sublabel": "ctx.interval 心跳 + onBeat 探针",
+      "tag": "inject: std:timer",
+      "pos": [1140, 240],
+      "size": [250, 84],
+      "sources": [{ "path": "examples/C09-cordis-app-demo/src/plugins/heartbeat.ts", "line": 15 }]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "plugins/audit.ts",
+      "sublabel": "只订阅两个事件，记 records",
+      "tag": "inject: []（不要能力）",
+      "pos": [420, 390],
+      "size": [250, 84],
+      "sources": [{ "path": "examples/C09-cordis-app-demo/src/plugins/audit.ts", "line": 13 }]
+    },
+    {
+      "id": "test",
+      "type": "external",
+      "label": "src/index.test.ts",
+      "sublabel": "6 条断言：绕过 loader 直接 ctx.use",
+      "tag": "与 yml 同一批模块",
+      "pos": [780, 390],
+      "size": [250, 84],
+      "sources": [{ "path": "examples/C09-cordis-app-demo/src/index.test.ts", "line": 32 }]
+    }
+  ],
+  "connections": [
+    { "id": "yml-loader", "from": "yml", "to": "loader", "label": "六行清单", "fromSide": "right", "toSide": "left" },
+    { "id": "loader-index", "from": "loader", "to": "index", "label": "Spec 句柄", "fromSide": "right", "toSide": "left" },
+    { "id": "loader-queue", "from": "loader", "to": "queue", "label": "挂载", "fromSide": "bottom", "toSide": "top" },
+    { "id": "seam-queue", "from": "seam", "to": "queue", "label": "实现契约", "fromSide": "right", "toSide": "left" },
+    { "id": "queue-worker", "from": "queue", "to": "worker", "label": "inject queue", "fromSide": "right", "toSide": "left" },
+    { "id": "queue-audit", "from": "queue", "to": "audit", "label": "广播事件", "fromSide": "bottom", "toSide": "top" },
+    { "id": "timer-heartbeat", "from": "timer", "to": "heartbeat", "label": "std:timer", "fromSide": "bottom", "toSide": "top" },
+    { "id": "test-worker", "from": "test", "to": "worker", "label": "import", "fromSide": "top", "toSide": "bottom" },
+    { "id": "test-audit", "from": "test", "to": "audit", "label": "import", "fromSide": "left", "toSide": "right" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "只有一条真 import 边",
+      "items": [
+        "四个插件文件之间只有 queue.ts → seam.ts 这一条值导入（继承 QueueService）；worker / audit 只 import 类型，运行时擦除",
+        "worker 靠 inject 拿到 queue，audit 靠 ctx.on 拿到事实——文件之间没有第二根线",
+        "runner 反过来 import 三个探针模块（results / records / beats），只读不改"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "装载与运行分开读",
+      "items": [
+        "cordis.yml 六行交给 loader，loader 逐个建 Fiber；图里只画了 queue 一路，另外三行同理",
+        "timer 是外部包，heartbeat 的 ctx.interval 由它提供；卸载 heartbeat 行时 effect 自动 clearInterval",
+        "测试走另一条入口：ctx.use(MemoryQueue) + worker + audit 直接挂，不经过 cordis.yml"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "怎么读",
+      "items": [
+        "先看左列（清单 → 契约），再看中列（provider 与它的两个消费者），最后看右列（外部包与测试）",
+        "实线是编译期 import 或装配关系；谁是运行期 inject、谁是事件订阅，写在每个盒子的 sublabel 里",
+        "下一步看 app-assembly 图：六行如何变成六个 Fiber、按 inject 分波激活"
+      ]
+    }
+  ]
+}

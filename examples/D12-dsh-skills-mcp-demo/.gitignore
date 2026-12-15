@@ -1,0 +1,10 @@
+node_modules/
+.dsh-home/
+.dsh-project/
+# AGENTS.md 是示例运行时写入的 fixture（MARKER: SKILLS-MCP-DEMO-7），不是工程文档
+AGENTS.md
+skills/runtime-note/
+# hooks 的两份 fixture：hooks.json 由 src/hooks-fixture.ts 在 boot 前写入
+# （command 里要带当前运行时的 process.execPath），witness 是 hook 进程的输入见证。
+hooks/hooks.json
+hooks/hook-witness.jsonl

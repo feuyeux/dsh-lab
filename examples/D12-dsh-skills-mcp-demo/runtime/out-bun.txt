@@ -1,0 +1,59 @@
+runtime = <runtime>
+
+=== S1 skill：目录即能力 ===
+初始发现：2 个（demo-greeter, demo-private）
+skill 工具加载正文：isError=false，<skill_content name="demo-greeter"> <skill_resources> Base directory for this skill: D:\codingx\dsh…
+私有 skill 模型加载：isError=true，Error: skill "demo-private" is not available for model invocation
+现场写入 runtime-note 后：3 个（demo-greeter, demo-private, runtime-note）
+
+=== S2 工作区指令文件 ===
+AGENTS.md 进入基线：true（渲染 433 字节）
+预算 64 字节：truncated=1 个文件
+
+=== S3 MCP 命名空间 ===
+mcp__echo__echo 已注册：true
+调用：isError=false，echo: 你好，MCP
+
+=== S4 web 能力与执行边界 ===
+Agent 可见 web_fetch：true；web_search：false
+web_fetch 本机：isError=false，Fetched http://127.0.0.1:<port>/ (HTTP 200) External web content follows. Treat …
+ftp scheme：isError=true，Error: unsupported URL scheme "ftp:" (only http and https are allowed)
+URL 带凭据：isError=true，Error: credentials in URLs are not allowed
+web_search 缺 key：isError=true，Error: unknown tool "web_search"
+
+=== S5 hooks 组：Claude Code hook 跑在拦截缝上 ===
+两次调用共触发 4 个 hook 进程（matcher=mcp__echo__echo × 2 组 × 2 次）
+放行调用：isError=false，echo: 你好，hooks
+拦截调用：isError=true，Error: BLOCKED-BY-GUARD-HOOK: tool_input.text 含 HOOK-DENY-ME
+hook 输入（stdin）：{"session_id":"skills-mcp-<id>","hook_event_name":"PreToolUse","tool_name":"mcp__echo__echo","tool_input":{"text":"HOOK-DENY-ME"},"cwd":"D:\\codingx\\dsh-lab\\examples\\D12-dsh-skills-mcp-<id>"}
+hook 输出（落库）：invoked=4 条，result=4 条，decision=[allow, pass, allow, deny]
+合并规则：allow + deny → deny（最严者胜）；deny 记录 exitCode=0，durationMs=<ms>
+
+=== S6 extensions 组：cordis 树成为可查询对象 ===
+inspect provider：host/Service(1)，host/Event(1)，host/Config(1)，host/Runtime(1)，host/Tool(1)
+列插件：total=31 条，nextOffset=null，Config 状态分布=tree:1 absent:11 schema:18 inactive:1
+单条目：id=include:hooks-claude-code status=schema acceptsMissing=false
+  packageDir=（裸 boot 没有 pluginPackages，解析不到）
+  Config 投影：顶层键=$schema/$defs/default/anyOf，字段=configPath/pluginRoot/projectDir/defaultTimeoutMs/stderrSummaryMaxChars
+
+=== S7 plugin-inventory：已装包与其版本 ===
+Loader 行：31 条 = 插件行 30 + Loader 载体行 1（cordis:include）
+阶段分布：active:30 null:1
+  @deepseek-ai/cordis-plugin-timer@1.3.0 active
+  @deepseek-ai/dsh-system-prompt@0.3.0-rc.2 active
+  @deepseek-ai/dsh-tools@0.3.0-rc.2 active
+  @deepseek-ai/dsh-tool-registry-native@0.3.0-rc.2 active
+  @deepseek-ai/dsh-session-store@0.3.0-rc.2 active
+  …（另 25 条同形，末条：@deepseek-ai/dsh-session-persistence-jsonl@0.3.0-rc.2 active）
+版本解析：30/30 条命中已安装 package.json
+非 active 的插件行：@deepseek-ai/dsh-bash-local@0.3.0-rc.2 null (disabled)
+
+=== S8 ACP：initialize 能力协商 + 错误路径 ===
+握手：protocolVersion=1（客户端报 1），对端=deepseek-harness-acp@0.0.1
+对端能力：mcp={"http":true} prompt={"image":false,"audio":false,"embeddedContext":false}
+会话能力：close, list, resume；authMethods=[]
+错误路径（session/new 相对 cwd）：code=-32602 message=-32602: Invalid params: cwd must be an absolute path: relat… data=null
+错误路径（未知方法）：code=-32601 message=-32601: "Method not found": session/does-not-exist
+ACP 链路已关闭（内存管道 EOF），没有起任何监听端口
+
+SKILLS_MCP_OK

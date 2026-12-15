@@ -1,0 +1,13 @@
+{
+  "name": "d19-settings-profile",
+  "private": true,
+  "type": "module",
+  "description": "D19 的 profile 骨架：被 src/boot.ts 复制到 .dsh-home/profiles/<name>/，settings 的写入落在同目录的 cordis.patch.yml。",
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "d19-settings-bundle"
+      ]
+    }
+  }
+}

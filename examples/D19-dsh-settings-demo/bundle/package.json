@@ -1,0 +1,12 @@
+{
+  "name": "d19-settings-bundle",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "D19 的本地 bundle：一个 dsh.bundle.patch 声明 + 两条自带 Config 的插件行。",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

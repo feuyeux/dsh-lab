@@ -1,0 +1,103 @@
+# 依赖
+node_modules/
+**/node_modules/
+
+# 运行时状态：会话日志、存储域、凭据、skill 缓存全部落在这里。
+# 这是本工程"不污染用户目录"的代价——状态留在工程内，但不进版本库。
+.dsh-home/
+# dsh 的项目级工作区（工作区指令、AGENTS.md 等）与 Bun 的 guest 缓存
+.dsh-project/
+.bun-guest-cache/
+
+# 本地配置（含密钥）
+.env
+.env.local
+.env.*.local
+*.env
+
+# 类型检查/构建产物
+*.tsbuildinfo
+dist/
+**/dist/
+build/
+**/build/
+out/
+coverage/
+.cache/
+
+# 包管理器
+pnpm-lock.yaml
+yarn.lock
+package-lock.json
+.pnpm-store/
+.yarn/
+.npm/
+
+# 日志文件
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# 临时文件
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.*.swp
+
+# 测试相关
+.nyc_output/
+coverage/
+*.lcov
+.vitest/
+
+# Cordis 生成文件
+.cordis/
+**/cordis.lock
+
+# 编辑器与 IDE
+# 目录必须写成 `.vscode/*`：写成 `.vscode/` 时父目录整体被排除，下面的 `!` 例外对目录内的文件不生效。
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+!.vscode/launch.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 操作系统
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# 可选：调试和分析文件
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+
+# 本地验证日志
+*.verify*.log
+
+# 图表渲染的临时目录（IR / HTML / SVG 才是产物）
+.diagram-scratch/
+
+# ZCode 会话产物
+.zcode/
+# OpenIDEA 只共享调试配置与设置模板；settings.toml 等本机状态仍忽略。
+.openidea/*
+!.openidea/run.toml
+!.openidea/settings.example.toml
+.npmrc
+.qoder/

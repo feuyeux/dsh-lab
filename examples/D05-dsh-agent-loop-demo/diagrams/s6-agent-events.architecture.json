@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "S6 · 五个 agent 事件的运行原理：两条路由把分发点一次演齐",
+    "locale": "zh-CN",
+    "output": "diagrams/s6-agent-events.html",
+    "viewBox": [1020, 1090],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "宿主驱动" },
+        "messagebus": { "label": "事件分发点" },
+        "backend": { "label": "s6 正常路由" },
+        "external": { "label": "脚本化 fail 路由" },
+        "security": { "label": "失败观察" }
+      }
+    },
+    "notes": [
+      "五个监听器全部在 agents.create() 之前挂上：created 是 serial，漏挂就补不上",
+      "pre-step 与 request 对同一步成对出现：s6 正常路由 2 次 + fail 路由 1 次，共 3 次",
+      "pre-step 的 messages 是这一步从 inbox 认领的批次，不是整段历史（回答步 messages=0）",
+      "request 标着 @deprecated：next() 给出冻结配置，只观察不拦截；Object.isFrozen(config) === true",
+      "fail 路由不声明重试策略，LlmRuntime 补默认 normal/maxRetries=5；监听器返回 next() 即不接管恢复，失败就是终局",
+      "disposed 与 created 一一对应：两条路由各 dispose 一次"
+    ]
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "listeners",
+      "type": "frontend",
+      "label": "先挂五个监听器",
+      "sublabel": "created 是 serial，漏挂补不上",
+      "tag": "agents.create() 之前",
+      "pos": [40, 80],
+      "size": [400, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 207 }]
+    },
+    {
+      "id": "created",
+      "type": "messagebus",
+      "label": "agent/created · serial",
+      "sublabel": "announce()：两个 agent 各一次",
+      "tag": "source=startup · signal 未中止",
+      "pos": [40, 240],
+      "size": [400, 100],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent/src/index.ts", "line": 564 }]
+    },
+    {
+      "id": "pre-step",
+      "type": "messagebus",
+      "label": "agent/pre-step · waterfall",
+      "sublabel": "preStep()：每步认领 inbox 批次",
+      "tag": "共 3 次：s6×2 + fail×1",
+      "pos": [40, 400],
+      "size": [400, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 303 }]
+    },
+    {
+      "id": "ok-route",
+      "type": "backend",
+      "label": "s6 正常路由",
+      "sublabel": "完整 turn：工具步 + 回答步",
+      "tag": "pre-step / request 各 2 次",
+      "pos": [600, 400],
+      "size": [360, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 268 }]
+    },
+    {
+      "id": "request",
+      "type": "messagebus",
+      "label": "agent/request · waterfall",
+      "sublabel": "next() 给出冻结的调用配置",
+      "tag": "@deprecated：只观察不拦截",
+      "pos": [40, 570],
+      "size": [400, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 637 }]
+    },
+    {
+      "id": "request-error",
+      "type": "security",
+      "label": "agent/request-error · waterfall",
+      "sublabel": "fail 路由 RATE_LIMIT：仅 1 次",
+      "tag": "retryPolicy=normal/maxRetries=5",
+      "pos": [40, 740],
+      "size": [400, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 555 }]
+    },
+    {
+      "id": "fail-route",
+      "type": "external",
+      "label": "fail 路由",
+      "sublabel": "第一个请求就失败",
+      "tag": "不接管恢复 → error 终局",
+      "pos": [600, 740],
+      "size": [360, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/plugins/scripted-adapter.ts", "line": 47 }]
+    },
+    {
+      "id": "disposed",
+      "type": "messagebus",
+      "label": "agent/disposed · emit",
+      "sublabel": "enter() detach：与 created 一一对应",
+      "tag": "两条路由各 dispose 一次",
+      "pos": [40, 910],
+      "size": [400, 100],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent/src/index.ts", "line": 528 }]
+    }
+  ],
+  "connections": [
+    { "id": "e-create", "from": "listeners", "to": "created", "label": "create", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-step", "from": "created", "to": "pre-step", "label": "开 step", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-ok", "from": "pre-step", "to": "ok-route", "label": "正常路由", "fromSide": "right", "toSide": "left" },
+    { "id": "e-pair", "from": "pre-step", "to": "request", "label": "同一步成对", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-fail", "from": "request", "to": "request-error", "label": "fail 分支", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-src", "from": "request-error", "to": "fail-route", "label": "失败来源", "fromSide": "right", "toSide": "left" },
+    { "id": "e-dispose", "from": "request-error", "to": "disposed", "label": "dispose", "fromSide": "bottom", "toSide": "top" }
+  ]
+}

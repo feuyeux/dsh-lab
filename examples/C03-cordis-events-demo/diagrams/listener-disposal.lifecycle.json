@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "监听器处置：三条路径归注销",
+    "output": "listener-disposal.html",
+    "viewBox": [
+      1560,
+      700
+    ],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "注册入口"
+        },
+        "active": {
+          "label": "在表可派发"
+        },
+        "neutral": {
+          "label": "丢弃路径"
+        },
+        "failure": {
+          "label": "注销完成"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "reg",
+      "type": "start",
+      "label": "ctx.on() 注册",
+      "sublabel": "断言活性 → bind → 拦截 → effect",
+      "tag": "disposed fiber 抛 INACTIVE_EFFECT",
+      "pos": [
+        60,
+        330
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "sources": [
+        {
+          "path": "sources/cordis/packages/core/src/events.ts",
+          "line": 185
+        }
+      ]
+    },
+    {
+      "id": "hook",
+      "type": "active",
+      "label": "钩子在表：可被派发",
+      "sublabel": "_hooks[name] 里的 Hook 记录",
+      "tag": "filter 判定 · 快照可见性",
+      "pos": [
+        430,
+        330
+      ],
+      "size": [
+        290,
+        100
+      ],
+      "sources": [
+        {
+          "path": "sources/cordis/packages/core/src/events.ts",
+          "line": 45
+        }
+      ]
+    },
+    {
+      "id": "manual",
+      "type": "neutral",
+      "label": "路径① 手动 dispose()",
+      "sublabel": "调用 on() 返回的注销函数",
+      "tag": "随调随摘，立即生效",
+      "pos": [
+        810,
+        150
+      ],
+      "size": [
+        300,
+        100
+      ]
+    },
+    {
+      "id": "unload",
+      "type": "neutral",
+      "label": "路径② fiber 卸载",
+      "sublabel": "_disposables 逆序启动、并发执行",
+      "tag": "插件停止 / 重启 / 配置更新",
+      "pos": [
+        810,
+        330
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "sources": [
+        {
+          "path": "sources/cordis/packages/core/src/fiber.ts",
+          "line": 502
+        }
+      ]
+    },
+    {
+      "id": "once",
+      "type": "neutral",
+      "label": "路径③ once 命中",
+      "sublabel": "先自摘，再执行回调",
+      "tag": "上游递归只响 1 次；fork 响 2 次",
+      "pos": [
+        810,
+        510
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "sources": [
+        {
+          "path": "sources/cordis/packages/core/src/events.ts",
+          "line": 200
+        }
+      ]
+    },
+    {
+      "id": "unreg",
+      "type": "failure",
+      "label": "unregister 注销",
+      "sublabel": "removed=true · splice · 桶空即删",
+      "tag": "上游快照凭 removed 跳过；fork 不跳",
+      "pos": [
+        1200,
+        330
+      ],
+      "size": [
+        280,
+        100
+      ],
+      "sources": [
+        {
+          "path": "sources/cordis/packages/core/src/events.ts",
+          "line": 173
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "reg-hook",
+      "from": "reg",
+      "to": "hook",
+      "label": "注册即 effect",
+      "route": "straight"
+    },
+    {
+      "id": "hook-unload",
+      "from": "hook",
+      "to": "unload",
+      "label": "fiber 卸载",
+      "route": "straight"
+    },
+    {
+      "id": "hook-manual",
+      "from": "hook",
+      "to": "manual",
+      "label": "手动 dispose",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "hook-once",
+      "from": "hook",
+      "to": "once",
+      "label": "once 自摘",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "unload-unreg",
+      "from": "unload",
+      "to": "unreg",
+      "label": "殊途同归",
+      "route": "straight"
+    },
+    {
+      "id": "manual-unreg",
+      "from": "manual",
+      "to": "unreg",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "once-unreg",
+      "from": "once",
+      "to": "unreg",
+      "fromSide": "right",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "注册的五步",
+      "items": [
+        "assertActive：已 dispose 的 fiber 上注册直接抛 INACTIVE_EFFECT",
+        "reflect.bind：回调绑定到注册时的 ctx，this 指向不随派发漂移",
+        "bail internal/listener：特殊事件可劫持注册（internal/update 走 DisposableList）",
+        "register + fiber.effect：监听器即 effect，随 fiber 回收"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "派发时刻的快照语义",
+      "items": [
+        "_resolve 先取快照再执行：派发中新增的监听器本次不可见",
+        "上游快照带 removed 标志：派发中注销的监听器被跳过",
+        "fork 快照是裸回调：派发中注销仍执行，once 递归会响 2 次"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "卸载的并发细节",
+      "items": [
+        "_unload 逆序启动 disposables，但 Promise.all 并发等待",
+        "「逆序」只保证启动顺序，不保证前一个清理完才轮到下一个",
+        "配置更新走 update 链：旧 fiber 卸载与新 fiber 装载之间事件不重放"
+      ]
+    }
+  ]
+}

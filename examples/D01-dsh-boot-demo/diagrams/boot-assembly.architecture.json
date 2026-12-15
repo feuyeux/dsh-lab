@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D01 · boot() 声明式装配：清单层 → 最小树 → 服务驱动激活",
+    "locale": "zh-CN",
+    "output": "diagrams/boot-assembly.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "YAML 装配清单"
+        },
+        "backend": {
+          "label": "dsh / cordis 运行期"
+        },
+        "frontend": {
+          "label": "宿主准备回调"
+        },
+        "external": {
+          "label": "失败出口"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "cfg-root",
+      "type": "database",
+      "label": "cordis.yml",
+      "sublabel": "根表 []（刻意留空）",
+      "tag": "项目自己的清单",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/cordis.yml"
+        }
+      ]
+    },
+    {
+      "id": "cfg-patch",
+      "type": "database",
+      "label": "cordis.patch.yml",
+      "sublabel": "insert · 五行最小树",
+      "tag": "第一层",
+      "pos": [
+        40,
+        160
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/cordis.patch.yml"
+        }
+      ]
+    },
+    {
+      "id": "cfg-overlay",
+      "type": "database",
+      "label": "cordis.overlay.yml",
+      "sublabel": "hello.config 整段替换",
+      "tag": "第二层 · 后写胜出",
+      "pos": [
+        40,
+        280
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/cordis.overlay.yml"
+        }
+      ]
+    },
+    {
+      "id": "cfg-broken",
+      "type": "database",
+      "label": "cordis.broken.yml",
+      "sublabel": "insert · 坏 required 行",
+      "tag": "S3 层",
+      "pos": [
+        360,
+        430
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/cordis.broken.yml"
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "app-boot · 声明式装配入口",
+      "tag": "src/index.ts:56",
+      "pos": [
+        360,
+        280
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/src/index.ts",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "id": "prepare",
+      "type": "frontend",
+      "label": "prepare(ctx)",
+      "sublabel": "ctx.provide('labMark')",
+      "tag": "宿主 · 树挂载前",
+      "pos": [
+        680,
+        40
+      ],
+      "size": [
+        240,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/src/index.ts",
+          "line": 52
+        }
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "ctx.plugin(Loader)",
+      "sublabel": "逐行挂载 · settle",
+      "tag": "loader.await()",
+      "pos": [
+        680,
+        280
+      ],
+      "size": [
+        240,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/src/index.ts",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "id": "hello",
+      "type": "backend",
+      "label": "hello",
+      "sublabel": "本地插件 · inject labMark",
+      "tag": "挂 2 个 effect",
+      "pos": [
+        990,
+        40
+      ],
+      "size": [
+        240,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/src/plugins/hello.ts",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "sysprompt",
+      "type": "backend",
+      "label": "system-prompt",
+      "sublabel": "提供 systemPrompt",
+      "pos": [
+        990,
+        160
+      ],
+      "size": [
+        240,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/cordis.patch.yml",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "type": "backend",
+      "label": "tools",
+      "sublabel": "工具注册表",
+      "pos": [
+        990,
+        280
+      ],
+      "size": [
+        240,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/cordis.patch.yml",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "executor",
+      "type": "backend",
+      "label": "tool-registry-native",
+      "sublabel": "inject tools · required",
+      "pos": [
+        990,
+        400
+      ],
+      "size": [
+        240,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D01-dsh-boot-demo/cordis.patch.yml",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "auditStartupEntries",
+      "sublabel": "required 行 inactive → 抛错",
+      "tag": "启动审计",
+      "pos": [
+        680,
+        430
+      ],
+      "size": [
+        240,
+        72
+      ]
+    },
+    {
+      "id": "boom",
+      "type": "external",
+      "label": "StartupError",
+      "sublabel": "fail-loud · 兄弟行逆序回收",
+      "pos": [
+        680,
+        580
+      ],
+      "size": [
+        240,
+        72
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "最小树 · cordis.patch.yml 的行",
+      "wraps": [
+        "hello",
+        "sysprompt",
+        "tools",
+        "executor"
+      ],
+      "pad": 24
+    }
+  ],
+  "connections": [
+    {
+      "id": "layer-root-patch",
+      "from": "cfg-root",
+      "to": "cfg-patch",
+      "route": "straight"
+    },
+    {
+      "id": "layer-patch-overlay",
+      "from": "cfg-patch",
+      "to": "cfg-overlay",
+      "label": "叠加 · 后写胜出",
+      "route": "straight"
+    },
+    {
+      "id": "layer-boot",
+      "from": "cfg-overlay",
+      "to": "boot",
+      "label": "装配方",
+      "route": "straight"
+    },
+    {
+      "id": "layer-broken",
+      "from": "cfg-broken",
+      "to": "boot",
+      "label": "S3 · 坏 required 行",
+      "variant": "security",
+      "route": "straight"
+    },
+    {
+      "id": "boot-prepare",
+      "from": "boot",
+      "to": "prepare",
+      "route": "straight"
+    },
+    {
+      "id": "boot-loader",
+      "from": "boot",
+      "to": "loader",
+      "route": "straight"
+    },
+    {
+      "id": "prepare-hello",
+      "from": "prepare",
+      "to": "hello",
+      "label": "labMark",
+      "route": "straight"
+    },
+    {
+      "id": "loader-tree",
+      "from": "loader",
+      "to": "sysprompt",
+      "label": "挂载",
+      "route": "straight"
+    },
+    {
+      "id": "chain-prompt-tools",
+      "from": "sysprompt",
+      "to": "tools",
+      "label": "systemPrompt",
+      "route": "straight"
+    },
+    {
+      "id": "chain-tools-executor",
+      "from": "tools",
+      "to": "executor",
+      "label": "tools",
+      "route": "straight"
+    },
+    {
+      "id": "loader-audit",
+      "from": "loader",
+      "to": "audit",
+      "label": "await settle → 审计",
+      "route": "straight"
+    },
+    {
+      "id": "audit-boom",
+      "from": "audit",
+      "to": "boom",
+      "label": "required 行 inactive",
+      "variant": "security",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "装配层",
+      "items": [
+        "cordis.yml 根表刻意留空 []：本示例的装配全部来自 patch 层——根文件是项目清单，patch 是发行版清单",
+        "cordis.patch.yml insert 五行：timer / system-prompt / tools / tool-registry-native / hello",
+        "cordis.overlay.yml 把 hello 的 config 整段换成新值（不是深合并），后写的层胜出",
+        "cordis.broken.yml 只在 S3 用：插入行 id 为 agent-loop 的坏插件，而 agent-loop 在 boot() 的全局 required 清单里"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "激活靠服务可用性",
+      "items": [
+        "systemPrompt → tools → tool-registry-native：漏挂 system-prompt 会连环 PENDING，第一因在树上最深处",
+        "labMark → hello：宿主 prepare 提供；不给就停在 PENDING，运行时 provide 后 Loader 自动激活，无需重启",
+        "timer 不参与依赖链，只是 effect 化的定时器基础设施",
+        "boot() 内部时序：new Context → provide('dshHomePath') → ctx.plugin(Loader) → prepare → mountRootInclude → loader.await() → audit"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "fail-loud 与回收",
+      "items": [
+        "required 行 inactive → 抛 StartupError（message 列出所有 inactive 行）；非 required 行只 warn，兄弟行继续跑",
+        "启动失败先 ctx.fiber.dispose() 再抛：不会留下半棵树",
+        "S5：两棵树先后 dispose，hello 的两个 effect 按挂载逆序回收（#2 先于 #1）"
+      ]
+    }
+  ]
+}

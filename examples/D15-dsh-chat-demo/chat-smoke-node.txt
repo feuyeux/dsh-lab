@@ -1,0 +1,14 @@
+# 实测证据：2026-11-19 重测通过（npm run verify，63 项全 ✓），@deepseek-ai/* 0.3.0-rc.2，Node v26.12.1
+
+npm notice run start
+npm notice run node src/cli/bin.ts chat
+
+dsh-chat-demo · 交互式会话
+  session  488b5ad2-1f91-4059-ac32-e2686c11ddde
+  route    anthropic-compat / fuyao-coding
+  tools    27 个
+
+  直接输入问题；/help 看命令；Ctrl-D 退出。
+
+
+(EOF，退出)

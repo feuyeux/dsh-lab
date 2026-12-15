@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D16 · 性能指标采集：事件流 → 官方投影 + 自写折叠 → 跨轮汇总",
+    "locale": "zh-CN",
+    "output": "diagrams/perf-metrics-pipeline.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": {
+          "label": "示例代码"
+        },
+        "database": {
+          "label": "官方投影 / 折叠产物"
+        },
+        "external": {
+          "label": "真实模型调用"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "boot",
+      "type": "external",
+      "label": "boot()",
+      "sublabel": "装配 session-stats · token-meter · projection",
+      "tag": "src/index.ts:65",
+      "pos": [40, 40],
+      "size": [250, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/index.ts",
+          "line": 65
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "external",
+      "label": "ctx.agents.create()",
+      "sublabel": "每轮一个全新会话",
+      "tag": "provider · model",
+      "pos": [340, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/index.ts",
+          "line": 146
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "type": "external",
+      "label": "agent.followup()",
+      "sublabel": "两条 turn：短回答 + 300 字长文",
+      "pos": [640, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/index.ts",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "id": "idle",
+      "type": "external",
+      "label": "agent.whenIdle()",
+      "sublabel": "等本轮跑完",
+      "pos": [940, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/index.ts",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "backend",
+      "label": "agent.session",
+      "sublabel": "本轮会话对象",
+      "pos": [340, 190],
+      "size": [240, 72]
+    },
+    {
+      "id": "measure",
+      "type": "backend",
+      "label": "ctx.tokenMeter.measure()",
+      "sublabel": "可见历史 token · baseline 口径",
+      "pos": [640, 190],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/index.ts",
+          "line": 270
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "type": "backend",
+      "label": "ctx.on('session/event')",
+      "sublabel": "events[] · 与落盘逐字一致",
+      "tag": "订阅，不是读快照",
+      "pos": [940, 190],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/index.ts",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "id": "snapshot",
+      "type": "database",
+      "label": "sessionProjections.snapshot()",
+      "sublabel": "sessionStats · tokenUsage · 压力 · 分解",
+      "pos": [340, 340],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/index.ts",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "id": "foldstep",
+      "type": "backend",
+      "label": "foldStepTimings()",
+      "sublabel": "TTFT · 解码时长 · 输出 token",
+      "tag": "metrics.ts",
+      "pos": [640, 340],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/metrics.ts",
+          "line": 90
+        }
+      ]
+    },
+    {
+      "id": "tpot",
+      "type": "backend",
+      "label": "tpotMs()",
+      "sublabel": "decodeMs ÷ decodeTokens",
+      "pos": [340, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/metrics.ts",
+          "line": 171
+        }
+      ]
+    },
+    {
+      "id": "itl",
+      "type": "backend",
+      "label": "expandAssistantStream()",
+      "sublabel": "还原 chunk 时间戳 → ITL 分位",
+      "tag": "只取 text-delta",
+      "pos": [640, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/metrics.ts",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "database",
+      "label": "跨轮汇总",
+      "sublabel": "中位数 + 极差",
+      "tag": "PERF_ROUNDS 轮",
+      "pos": [640, 640],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/index.ts",
+          "line": 295
+        }
+      ]
+    },
+    {
+      "id": "foldturn",
+      "type": "backend",
+      "label": "foldTurnTimings()",
+      "sublabel": "turn/start → turn/end 的 E2E",
+      "tag": "metrics.ts",
+      "pos": [940, 640],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D16-dsh-perf-metrics-demo/src/metrics.ts",
+          "line": 137
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "boot-agent",
+      "from": "boot",
+      "to": "agent",
+      "route": "straight"
+    },
+    {
+      "id": "agent-followup",
+      "from": "agent",
+      "to": "followup",
+      "route": "straight"
+    },
+    {
+      "id": "followup-idle",
+      "from": "followup",
+      "to": "idle",
+      "route": "straight"
+    },
+    {
+      "id": "idle-events",
+      "from": "idle",
+      "to": "events",
+      "route": "straight"
+    },
+    {
+      "id": "agent-session",
+      "from": "agent",
+      "to": "session",
+      "route": "straight"
+    },
+    {
+      "id": "session-measure",
+      "from": "session",
+      "to": "measure",
+      "route": "straight"
+    },
+    {
+      "id": "session-snapshot",
+      "from": "session",
+      "to": "snapshot",
+      "route": "straight"
+    },
+    {
+      "id": "events-foldstep",
+      "from": "events",
+      "to": "foldstep",
+      "route": "straight"
+    },
+    {
+      "id": "events-foldturn",
+      "from": "events",
+      "to": "foldturn",
+      "route": "straight"
+    },
+    {
+      "id": "foldstep-itl",
+      "from": "foldstep",
+      "to": "itl",
+      "label": "assistant/message 的 stream",
+      "route": "straight"
+    },
+    {
+      "id": "snapshot-tpot",
+      "from": "snapshot",
+      "to": "tpot",
+      "route": "straight"
+    },
+    {
+      "id": "tpot-summary",
+      "from": "tpot",
+      "to": "summary",
+      "route": "straight"
+    },
+    {
+      "id": "itl-summary",
+      "from": "itl",
+      "to": "summary",
+      "route": "straight"
+    },
+    {
+      "id": "foldturn-summary",
+      "from": "foldturn",
+      "to": "summary",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "口径与对账",
+      "items": [
+        "每轮都断言：自写折叠的 ΣTTFT / Σ解码 / Σ输出token 与官方 sessionStats 投影逐字相等，对账不过这轮就红",
+        "ITL 只取 text-delta：reasoning-delta 是思考块、tool-call-delta 是参数 JSON，都不属于「逐 token 出正文」的体验口径",
+        "TPOT 是混合口径：outputTokens 含 thinking token，而解码耗时覆盖整段生成；纯正文的逐 token 体验看 ITL",
+        "ITL 样本数不设硬门槛：模型输出长短与 chunk 合并粒度都随机，样本不足时分位数如实报空"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "时间戳从哪来",
+      "items": [
+        "示例自己不计时：时间戳是 dsh 落会话日志时就记好的（TimedStreamChunk），这里只做还原与统计",
+        "事件流靠订阅 session/event 追加流拿到，不是回头读历史快照——同步读历史的接口上游已废弃",
+        "session/event 在 Session.append() 内同步派发，事件与落盘时逐字一致（同样带 time 与 data.stream）",
+        "每轮全新会话：上下文不跨轮累积，prefill 规模一致，轮与轮才可比"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "读法",
+      "items": [
+        "TTFT / E2E 的大头在 provider 侧（网关排队、prefill、推理模型的思考时长），极差大是常态",
+        "跨运行时比较看中位数是否同量级——ITL P50 与 TPOT 才是运行时敏感的稳态口径",
+        "S5 deriveTurnTokenUsage：usage 缺 totalTokens 且 cache 桶不全时按契约返回空，不猜",
+        "本网关只在 message_delta 报 output_tokens，prompt 侧四桶为 0 是上报事实，不是折叠错误"
+      ]
+    }
+  ]
+}

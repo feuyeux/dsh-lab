@@ -1,0 +1,7 @@
+# fail-loud 启动夹具：把 meter 的 config 换成非法值（类型错）。
+# 这一层是 profile patch（写入目标），整段替换 bundle 层给的 config。
+# `sampleIntervalMs` 期望 number，这里给字符串；Loader 的 schema 校验会拒绝该行。
+- id: meter
+  config:
+    sampleIntervalMs: quickly
+    mode: fast

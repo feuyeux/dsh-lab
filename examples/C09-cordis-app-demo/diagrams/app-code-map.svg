@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1450 560" width="1450" height="560" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1450" height="560" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">C09 · 文件关系：一份清单 + 四个角色，谁 import 谁、谁靠 inject 找到谁</text>
+<path d="M 310 132 L 420 132" marker-end="url(#arrowhead)" data-edge-id="yml-loader" data-edge-from="yml" data-edge-to="loader" class="a-default"></path>
+<g data-edge-id="yml-loader">
+<rect x="339" y="124" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="365" y="135.5" text-anchor="middle" class="t-edge t-sans">六行清单</text>
+</g>
+<path d="M 670 132 L 780 132" marker-end="url(#arrowhead)" data-edge-id="loader-index" data-edge-from="loader" data-edge-to="index" class="a-default"></path>
+<g data-edge-id="loader-index">
+<rect x="704" y="124" width="42" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="725" y="135.5" text-anchor="middle" class="t-edge t-sans">Spec 句柄</text>
+</g>
+<path d="M 545 174 L 545 240" marker-end="url(#arrowhead)" data-edge-id="loader-queue" data-edge-from="loader" data-edge-to="queue" class="a-default"></path>
+<g data-edge-id="loader-queue">
+<rect x="529" y="199" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="545" y="210.5" text-anchor="middle" class="t-edge t-sans">挂载</text>
+</g>
+<path d="M 310 282 L 420 282" marker-end="url(#arrowhead)" data-edge-id="seam-queue" data-edge-from="seam" data-edge-to="queue" class="a-default"></path>
+<g data-edge-id="seam-queue">
+<rect x="339" y="274" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="365" y="285.5" text-anchor="middle" class="t-edge t-sans">实现契约</text>
+</g>
+<path d="M 670 282 L 780 282" marker-end="url(#arrowhead)" data-edge-id="queue-worker" data-edge-from="queue" data-edge-to="worker" class="a-default"></path>
+<g data-edge-id="queue-worker">
+<rect x="684.2" y="274" width="81.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="725" y="285.5" text-anchor="middle" class="t-edge t-sans">inject queue</text>
+</g>
+<path d="M 545 324 L 545 390" marker-end="url(#arrowhead)" data-edge-id="queue-audit" data-edge-from="queue" data-edge-to="audit" class="a-default"></path>
+<g data-edge-id="queue-audit">
+<rect x="519" y="349" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="545" y="360.5" text-anchor="middle" class="t-edge t-sans">广播事件</text>
+</g>
+<path d="M 1265 174 L 1265 240" marker-end="url(#arrowhead)" data-edge-id="timer-heartbeat" data-edge-from="timer" data-edge-to="heartbeat" class="a-default"></path>
+<g data-edge-id="timer-heartbeat">
+<rect x="1232.9" y="199" width="64.2" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="1265" y="210.5" text-anchor="middle" class="t-edge t-sans">std:timer</text>
+</g>
+<path d="M 905 390 L 905 324" marker-end="url(#arrowhead)" data-edge-id="test-worker" data-edge-from="test" data-edge-to="worker" class="a-default"></path>
+<g data-edge-id="test-worker">
+<rect x="881.6" y="349" width="46.8" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="905" y="360.5" text-anchor="middle" class="t-edge t-sans">import</text>
+</g>
+<path d="M 780 432 L 670 432" marker-end="url(#arrowhead)" data-edge-id="test-audit" data-edge-from="test" data-edge-to="audit" class="a-default"></path>
+<g data-edge-id="test-audit">
+<rect x="701.6" y="424" width="46.8" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="725" y="435.5" text-anchor="middle" class="t-edge t-sans">import</text>
+</g>
+<g id="node-yml" data-node-id="yml">
+<title>cordis.yml · 六行：timer + 四个角色文件 + runner · 四个角色谁也不 import 谁</title>
+<rect x="60" y="90" width="250" height="84" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="116" class="t-label t-sans">cordis.yml</text>
+<text x="76" y="136" class="t-sub t-sans">六行：timer + 四个角色文件 + runner</text>
+<text x="76" y="154" class="t-tag t-mono">四个角色谁也不 import 谁</text>
+<text x="296" y="112" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-loader" data-node-id="loader">
+<title>ctx[Spec.hostKey] · 按声明建 Fiber，settle 整棵树 · 来自 @cordisjs/spec</title>
+<rect x="420" y="90" width="250" height="84" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="436" y="116" class="t-label t-sans">Include</text>
+<text x="436" y="136" class="t-sub t-sans">按行建 Fiber，await 整棵树</text>
+<text x="436" y="154" class="t-tag t-mono">来自 @cordisjs/spec</text>
+<text x="656" y="112" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-index" data-node-id="index">
+<title>src/index.ts（runner） · 四个场景 + 读树状态 · inject: loader / queue / std:timer</title>
+<rect x="780" y="90" width="250" height="84" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="796" y="116" class="t-label t-sans">src/index.ts（runner）</text>
+<text x="796" y="136" class="t-sub t-sans">四个场景 + 读树状态</text>
+<text x="796" y="154" class="t-tag t-mono">inject: loader / queue / std:timer</text>
+<text x="1016" y="112" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="node-timer" data-node-id="timer">
+<title>@cordisjs/timer · 提供 std:timer 服务 · ctx.interval 的来源</title>
+<rect x="1140" y="90" width="250" height="84" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="1156" y="116" class="t-label t-sans">@cordisjs/timer</text>
+<text x="1156" y="136" class="t-sub t-sans">提供 std:timer 服务</text>
+<text x="1156" y="154" class="t-tag t-mono">ctx.interval 的来源</text>
+<text x="1376" y="112" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="node-seam" data-node-id="seam">
+<title>src/seam.ts · Task / QueueService / 事件声明 · 只写类型，没有一行实现</title>
+<rect x="60" y="240" width="250" height="84" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="76" y="266" class="t-label t-sans">src/seam.ts</text>
+<text x="76" y="286" class="t-sub t-sans">Task / QueueService / 事件声明</text>
+<text x="76" y="304" class="t-tag t-mono">只写类型，没有一行实现</text>
+<text x="296" y="262" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-queue" data-node-id="queue">
+<title>plugins/queue.ts · MemoryQueue extends QueueService · provide queue · emit 两个事件</title>
+<rect x="420" y="240" width="250" height="84" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="436" y="266" class="t-label t-sans">plugins/queue.ts</text>
+<text x="436" y="286" class="t-sub t-sans">MemoryQueue extends QueueService</text>
+<text x="436" y="304" class="t-tag t-mono">provide queue · emit 两个事件</text>
+<text x="656" y="262" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-worker" data-node-id="worker">
+<title>plugins/worker.ts · inject queue，处理任务并 settle · 不 import queue 实现</title>
+<rect x="780" y="240" width="250" height="84" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="796" y="266" class="t-label t-sans">plugins/worker.ts</text>
+<text x="796" y="286" class="t-sub t-sans">inject queue，处理任务并 settle</text>
+<text x="796" y="304" class="t-tag t-mono">不 import queue 实现</text>
+<text x="1016" y="262" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-heartbeat" data-node-id="heartbeat">
+<title>plugins/heartbeat.ts · ctx.interval 心跳 + onBeat 探针 · inject: std:timer</title>
+<rect x="1140" y="240" width="250" height="84" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="1156" y="266" class="t-label t-sans">plugins/heartbeat.ts</text>
+<text x="1156" y="286" class="t-sub t-sans">ctx.interval 心跳 + onBeat 探针</text>
+<text x="1156" y="304" class="t-tag t-mono">inject: std:timer</text>
+<text x="1376" y="262" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-audit" data-node-id="audit">
+<title>plugins/audit.ts · 只订阅两个事件，记 records · inject: []（不要能力）</title>
+<rect x="420" y="390" width="250" height="84" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="436" y="416" class="t-label t-sans">plugins/audit.ts</text>
+<text x="436" y="436" class="t-sub t-sans">只订阅两个事件，记 records</text>
+<text x="436" y="454" class="t-tag t-mono">inject: []（不要能力）</text>
+<text x="656" y="412" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-test" data-node-id="test">
+<title>src/index.test.ts · 6 条断言：绕过 loader 直接 ctx.use · 与 yml 同一批模块</title>
+<rect x="780" y="390" width="250" height="84" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="796" y="416" class="t-label t-sans">src/index.test.ts</text>
+<text x="796" y="436" class="t-sub t-sans">6 条断言：绕过 loader 直接 ctx.use</text>
+<text x="796" y="454" class="t-tag t-mono">与 yml 同一批模块</text>
+<text x="1016" y="412" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="legend">
+<rect x="60" y="511" width="12" height="12" rx="3" class="c-database" stroke-width="1"></rect>
+<text x="78" y="521" class="t-legend t-sans">装配清单</text>
+<rect x="130" y="511" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="148" y="521" class="t-legend t-sans">插件 / 框架文件</text>
+<rect x="241.14" y="511" width="12" height="12" rx="3" class="c-frontend" stroke-width="1"></rect>
+<text x="259.14" y="521" class="t-legend t-sans">场景驱动</text>
+<rect x="311.14" y="511" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="329.14" y="521" class="t-legend t-sans">外部包 / 测试</text>
+</g>
+</svg>

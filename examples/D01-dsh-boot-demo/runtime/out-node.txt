@@ -1,0 +1,48 @@
+runtime = <runtime>
+
+=== S1 boot(): prepare + patch + overlay → 最小树 settle ===
+[hello] ACTIVE tag=overlay-wins labMark=from-prepare
+[hello] effect#1 mount
+[hello] effect#2 mount
+  include                ACTIVE
+  timer                  ACTIVE
+  system-prompt          PENDING
+  tools                  PENDING
+  tool-registry-native   (no fiber)
+  hello                  ACTIVE
+=== S2 overlay 语义：整配置替换，后写胜出 ===
+hello 收到的 tag = overlay-wins（base 层写的是 base——收到的没有它，是后写的 overlay）
+
+=== S3 fail-loud: required 行 agent-loop 激活失败 → StartupError ===
+[hello] ACTIVE tag=base labMark=from-prepare
+[hello] effect#1 mount
+[hello] effect#2 mount
+[hello] effect#2 dispose
+[hello] effect#1 dispose
+捕获 StartupError，message 首行：dsh-boot-demo: startup failed: 1 required plugin did not activate
+  entries: id=system-prompt required=false outcome=pending
+  entries: id=tools required=false outcome=pending
+  entries: id=agent-loop required=true outcome=failed
+  composition.failed = [include:agent-loop]
+
+=== S4 服务可用性驱动：无 prepare → PENDING → provide → ACTIVE ===
+provide 之前 hello state = PENDING
+[hello] ACTIVE tag=base labMark=late-provide
+[hello] effect#1 mount
+[hello] effect#2 mount
+provide 之后 hello state = ACTIVE
+
+=== S5 dispose：effect 按挂载逆序回收 ===
+[hello] effect#2 dispose
+[hello] effect#1 dispose
+[hello] effect#2 dispose
+[hello] effect#1 dispose
+
+BOOT_DEMO_OK
+dsh-boot-demo: warning: 2 entries did not activate
+system-prompt (@deepseek-ai/dsh-system-prompt): pending (waiting for service: sessionProjections)
+tools (@deepseek-ai/dsh-tools): pending (waiting for service: systemPrompt)
+dsh-boot-demo: warning: 3 entries did not activate
+system-prompt (@deepseek-ai/dsh-system-prompt): pending (waiting for service: sessionProjections)
+tools (@deepseek-ai/dsh-tools): pending (waiting for service: systemPrompt)
+hello (file:///D:/codingx/dsh-lab/examples/D01-dsh-boot-demo/src/plugins/hello.ts): pending (waiting for service: labMark)

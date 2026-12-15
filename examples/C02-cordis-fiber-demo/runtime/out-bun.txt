@@ -1,0 +1,28 @@
+① 六态：PENDING → LOADING → ACTIVE → UNLOADING → DISPOSED
+   [slow] apply 开始
+   启用后立刻： LOADING
+   [slow] apply 结束
+   await 之后： ACTIVE
+   dispose() 刚返回： UNLOADING
+   [slow] 清理开始
+   [slow] 清理结束
+   清理完成： DISPOSED
+
+② 依赖的服务缺席：PENDING 不是错误，是等待
+   没有 provider： PENDING ，apply 次数 = 0
+   [watcher] 第 1 次激活，tick.n = 1
+   provider-a 上线： ACTIVE
+   provider-a 卸载： PENDING （回到等待，而非销毁）
+   [watcher] 第 2 次激活，tick.n = 2
+   provider-b 上线： ACTIVE，apply 次数 = 2
+
+③ 可逆 effect：同步清理按注册逆序完成，监听器随 fiber 消失
+   顺序： 装 A → 装 B → 听到 ping → 卸 B → 卸 A
+
+④ timer 也是 effect：fiber 销毁，未触发的定时器一起取消
+   60ms 时卸载 fiber，最终触发： 早闹钟(30ms)
+
+⑤ apply 抛错：FAILED，且仍然可以 dispose
+   状态： FAILED
+   dispose 后： DISPOSED
+演示结束

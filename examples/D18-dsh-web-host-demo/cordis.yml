@@ -1,0 +1,4 @@
+# 根配置刻意留空：本示例的装配全部来自 cordis.patch.yml（宿主清单层）。
+# 这与 DSH 自带 profile 的结构一致：cordis.yml 是「项目自己的清单」，
+# cordis.patch.yml 是「宿主 / 发行版的清单」。见 ../D01-dsh-boot-demo/README.md。
+[]

@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D20 · 三条可靠性策略：各打中一次故障序列，数字可对照",
+    "output": "reliability-policies.svg",
+    "viewBox": [1240, 540],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "external": { "label": "脚本化故障序列" },
+        "backend": { "label": "策略 provider" },
+        "database": { "label": "验收落点" }
+      }
+    },
+    "notes": [
+      "每条策略被一段脚本化故障序列打中一次——断言落在会话日志与 token-meter 上。",
+      "三条策略回答三个不同的问题：能不能重试、要不要超时、上下文要不要压缩。"
+    ]
+  },
+  "components": [
+    {
+      "id": "fault-retry",
+      "type": "external",
+      "label": "故障序列 ①",
+      "sublabel": "连发失败",
+      "tag": "脚本化适配器",
+      "pos": [60, 100],
+      "size": [280, 86]
+    },
+    {
+      "id": "retry",
+      "type": "backend",
+      "label": "llm-retry",
+      "sublabel": "能不能重试",
+      "tag": "重试次数 / 退避",
+      "pos": [460, 100],
+      "size": [280, 86]
+    },
+    {
+      "id": "fault-timeout",
+      "type": "external",
+      "label": "故障序列 ②",
+      "sublabel": "工具调用挂起",
+      "tag": "脚本化适配器",
+      "pos": [60, 240],
+      "size": [280, 86]
+    },
+    {
+      "id": "timeout",
+      "type": "backend",
+      "label": "tool-call-timeout",
+      "sublabel": "要不要超时",
+      "tag": "取消分类",
+      "pos": [460, 240],
+      "size": [280, 86]
+    },
+    {
+      "id": "log",
+      "type": "database",
+      "label": "会话日志",
+      "sublabel": "策略留下的痕迹",
+      "tag": "断言落点",
+      "pos": [860, 240],
+      "size": [280, 86]
+    },
+    {
+      "id": "fault-compact",
+      "type": "external",
+      "label": "故障序列 ③",
+      "sublabel": "长上下文",
+      "tag": "脚本化适配器",
+      "pos": [60, 380],
+      "size": [280, 86]
+    },
+    {
+      "id": "compact",
+      "type": "backend",
+      "label": "compaction",
+      "sublabel": "上下文要不要压缩",
+      "tag": "token 计量",
+      "pos": [460, 380],
+      "size": [280, 86]
+    },
+    {
+      "id": "meter",
+      "type": "database",
+      "label": "token-meter",
+      "sublabel": "压缩前后的量",
+      "tag": "断言落点",
+      "pos": [860, 380],
+      "size": [280, 86]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e-fault-retry",
+      "from": "fault-retry",
+      "to": "retry",
+      "label": "失败序列"
+    },
+    {
+      "id": "e-fault-timeout",
+      "from": "fault-timeout",
+      "to": "timeout",
+      "label": "挂起"
+    },
+    {
+      "id": "e-fault-compact",
+      "from": "fault-compact",
+      "to": "compact",
+      "label": "长上下文"
+    },
+    {
+      "id": "e-retry-log",
+      "from": "retry",
+      "to": "log",
+      "fromSide": "right",
+      "toSide": "top",
+      "label": "记录重试",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-timeout-log",
+      "from": "timeout",
+      "to": "log",
+      "label": "记录取消"
+    },
+    {
+      "id": "e-compact-meter",
+      "from": "compact",
+      "to": "meter",
+      "label": "计量 token",
+      "variant": "emphasis"
+    }
+  ]
+}

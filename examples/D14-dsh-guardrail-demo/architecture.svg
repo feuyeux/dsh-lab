@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="860" viewBox="0 0 1240 860"
+     role="img" aria-labelledby="concentric-title concentric-desc"
+     font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title id="concentric-title">dsh-lab 的三层同心结构：cordis、dsh、dsh-lab</title>
+  <desc id="concentric-desc">最内层是 cordis 及其 built-in 组件，中间层是 dsh 及其 built-in 组件，最外层是 dsh-lab 及其 built-in 组件。安全护栏插件位于最外层，挂在 tools/pre-execute 接缝上。</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .grid { stroke: #e8eef5; stroke-width: 0.6; }
+      .ring-outer { fill: #f0f8ff; stroke: #7dd3fc; stroke-width: 2; }
+      .ring-mid { fill: #e9faf5; stroke: #5eead4; stroke-width: 2; }
+      .ring-core { fill: #fff8e8; stroke: #fcd34d; stroke-width: 2; }
+      .ring-guide { fill: none; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 2 6; }
+      .title { fill: #0f172a; font-size: 24px; font-weight: 700; }
+      .subtitle { fill: #64748b; font-size: 13px; }
+      .version { fill: #0369a1; font-size: 12px; font-weight: 600; }
+      .layer-label { fill: #0f172a; font-size: 13px; font-weight: 700; }
+      .layer-sub { fill: #64748b; font-size: 9px; }
+      .core-title { fill: #92400e; font-size: 18px; font-weight: 700; }
+      .core-sub { fill: #a16207; font-size: 9px; }
+      .chip text { text-anchor: middle; }
+      .chip .name { font-size: 11px; font-weight: 700; }
+      .chip .sub { font-size: 8px; }
+      .chip-outer rect { fill: #ffffff; stroke: #7dd3fc; stroke-width: 1.2; }
+      .chip-outer .name { fill: #0c4a6e; }
+      .chip-outer .sub { fill: #0369a1; }
+      .chip-mid rect { fill: #ffffff; stroke: #99f6e4; stroke-width: 1.2; }
+      .chip-mid .name { fill: #115e59; }
+      .chip-mid .sub { fill: #0f766e; }
+      .chip-core rect { fill: #fffdf7; stroke: #fde68a; stroke-width: 1.2; }
+      .chip-core .name { fill: #78350f; font-size: 10px; }
+      .legend-card { fill: #ffffff; stroke: #dbe5f0; stroke-width: 1; }
+      .legend-title { fill: #0f172a; font-size: 14px; font-weight: 700; }
+      .legend-sub { fill: #64748b; font-size: 10px; }
+      .legend-item { fill: #334155; font-size: 10.5px; }
+      .legend-code { fill: #0f172a; font-size: 10.5px; font-weight: 600; }
+      .footer { fill: #64748b; font-size: 11px; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1240" height="860"/>
+  <g aria-hidden="true" opacity="0.55">
+    <path class="grid" d="M 0 40 H 1240 M 0 80 H 1240 M 0 120 H 1240 M 0 160 H 1240 M 0 200 H 1240 M 0 240 H 1240 M 0 280 H 1240 M 0 320 H 1240 M 0 360 H 1240 M 0 400 H 1240 M 0 440 H 1240 M 0 480 H 1240 M 0 520 H 1240 M 0 560 H 1240 M 0 600 H 1240 M 0 640 H 1240 M 0 680 H 1240 M 0 720 H 1240 M 0 760 H 1240 M 0 800 H 1240"/>
+    <path class="grid" d="M 40 0 V 860 M 80 0 V 860 M 120 0 V 860 M 160 0 V 860 M 200 0 V 860 M 240 0 V 860 M 280 0 V 860 M 320 0 V 860 M 360 0 V 860 M 400 0 V 860 M 440 0 V 860 M 480 0 V 860 M 520 0 V 860 M 560 0 V 860 M 600 0 V 860 M 640 0 V 860 M 680 0 V 860 M 720 0 V 860 M 760 0 V 860 M 800 0 V 860 M 840 0 V 860 M 880 0 V 860 M 920 0 V 860 M 960 0 V 860 M 1000 0 V 860 M 1040 0 V 860 M 1080 0 V 860 M 1120 0 V 860 M 1160 0 V 860 M 1200 0 V 860"/>
+  </g>
+
+  <text class="title" x="60" y="50">dsh-lab · 三层同心结构</text>
+  <text class="subtitle" x="60" y="76">越靠内越稳定：外层只做组合，内层只提供运行时语义。</text>
+  <text class="version" x="1180" y="50" text-anchor="end">dsh 0.3.0-rc.2 · cordis 4.2.0</text>
+
+  <!-- 三层同心圆 -->
+  <circle class="ring-outer" cx="400" cy="470" r="350"/>
+  <circle class="ring-mid" cx="400" cy="470" r="235"/>
+  <circle class="ring-core" cx="400" cy="470" r="120"/>
+  <circle class="ring-guide" cx="400" cy="470" r="292"/>
+  <circle class="ring-guide" cx="400" cy="470" r="177"/>
+
+  <!-- 层名贴在左侧环带内 -->
+  <g>
+    <rect x="44" y="450" width="120" height="40" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <text class="layer-label" x="104" y="467" text-anchor="middle">dsh-lab</text>
+    <text class="layer-sub" x="104" y="481" text-anchor="middle">built-in 组件</text>
+  </g>
+  <g>
+    <rect x="170" y="450" width="100" height="40" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+    <text class="layer-label" x="220" y="467" text-anchor="middle">dsh</text>
+    <text class="layer-sub" x="220" y="481" text-anchor="middle">built-in 组件</text>
+  </g>
+
+  <!-- 最内层：cordis -->
+  <g class="chip chip-core">
+    <text class="core-title" x="400" y="402" text-anchor="middle">cordis</text>
+    <text class="core-sub" x="400" y="417" text-anchor="middle">运行时内核 + built-in 插件</text>
+
+    <rect x="304" y="427" width="92" height="22" rx="5"/><text class="name" x="350" y="442">Context</text>
+    <rect x="404" y="427" width="92" height="22" rx="5"/><text class="name" x="450" y="442">Fiber</text>
+    <rect x="304" y="455" width="92" height="22" rx="5"/><text class="name" x="350" y="470">Loader</text>
+    <rect x="404" y="455" width="92" height="22" rx="5"/><text class="name" x="450" y="470">Include</text>
+    <rect x="304" y="483" width="92" height="22" rx="5"/><text class="name" x="350" y="498">Group</text>
+    <rect x="404" y="483" width="92" height="22" rx="5"/><text class="name" x="450" y="498">Timer</text>
+
+    <text class="core-sub" x="400" y="530" text-anchor="middle">@deepseek-ai/cordis 4.2.0</text>
+  </g>
+
+  <!-- 中间层：dsh 官方能力包 -->
+  <g class="chip chip-mid">
+    <g>
+      <rect x="437" y="302" width="104" height="30" rx="6"/>
+      <text class="name" x="489" y="315">agent-loop</text>
+      <text class="sub" x="489" y="326">turn / step</text>
+    </g>
+    <g>
+      <rect x="259" y="302" width="104" height="30" rx="6"/>
+      <text class="name" x="311" y="315">tools</text>
+      <text class="sub" x="311" y="326">注册 + 策略</text>
+    </g>
+    <g>
+      <rect x="525" y="455" width="104" height="30" rx="6"/>
+      <text class="name" x="577" y="468">llm</text>
+      <text class="sub" x="577" y="479">路由 / 适配器</text>
+    </g>
+    <g>
+      <rect x="259" y="608" width="104" height="30" rx="6"/>
+      <text class="name" x="311" y="621">session</text>
+      <text class="sub" x="311" y="632">事件日志</text>
+    </g>
+    <g>
+      <rect x="437" y="608" width="104" height="30" rx="6"/>
+      <text class="name" x="489" y="621">sandbox</text>
+      <text class="sub" x="489" y="632">执行边界</text>
+    </g>
+  </g>
+
+  <!-- 最外层：dsh-lab 自己的组成 -->
+  <g class="chip chip-outer">
+    <g>
+      <rect x="487" y="201" width="118" height="32" rx="7"/>
+      <text class="name" x="546" y="215">safety-guardrail</text>
+      <text class="sub" x="546" y="226">pre-execute 日志</text>
+    </g>
+    <g>
+      <rect x="195" y="201" width="118" height="32" rx="7"/>
+      <text class="name" x="254" y="215">M01–M12</text>
+      <text class="sub" x="254" y="226">60 个可运行阶段</text>
+    </g>
+    <g>
+      <rect x="633" y="454" width="118" height="32" rx="7"/>
+      <text class="name" x="692" y="468">CLI</text>
+      <text class="sub" x="692" y="479">chat / traj</text>
+    </g>
+    <g>
+      <rect x="195" y="707" width="118" height="32" rx="7"/>
+      <text class="name" x="254" y="721">anthropic-compat</text>
+      <text class="sub" x="254" y="732">自写 provider</text>
+    </g>
+    <g>
+      <rect x="487" y="707" width="118" height="32" rx="7"/>
+      <text class="name" x="546" y="721">runtime/</text>
+      <text class="sub" x="546" y="732">Node + Bun</text>
+    </g>
+  </g>
+
+  <!-- 右侧说明卡：解释每层职责，不重复环上的全部名字 -->
+  <g>
+    <rect class="legend-card" x="790" y="120" width="400" height="190" rx="10"/>
+    <rect x="790" y="120" width="5" height="190" rx="2.5" fill="#0284c7"/>
+    <text class="legend-title" x="812" y="148">最外层 · dsh-lab</text>
+    <text class="legend-sub" x="812" y="168">可替换：只写配置、教学代码与产品接缝</text>
+    <circle cx="818" cy="190" r="3" fill="#0284c7"/>
+    <text class="legend-item" x="830" y="194">cordis.patch.yml · 89 行装配清单</text>
+    <circle cx="818" cy="214" r="3" fill="#0284c7"/>
+    <text class="legend-item" x="830" y="218">CLI · chat / traj / sessions / 审批 / 提问</text>
+    <circle cx="818" cy="238" r="3" fill="#0284c7"/>
+    <text class="legend-item" x="830" y="242">M01–M12 · 每个模块都是可运行的一课</text>
+    <circle cx="818" cy="262" r="3" fill="#0284c7"/>
+    <text class="legend-item" x="830" y="266">自写插件 · anthropic-compat / safety-guardrail</text>
+    <circle cx="818" cy="286" r="3" fill="#0284c7"/>
+    <text class="legend-item" x="830" y="290">runtime/ · Node 与 Bun 双运行时</text>
+  </g>
+
+  <g>
+    <rect class="legend-card" x="790" y="330" width="400" height="190" rx="10"/>
+    <rect x="790" y="330" width="5" height="190" rx="2.5" fill="#0f766e"/>
+    <text class="legend-title" x="812" y="358">中间层 · dsh</text>
+    <text class="legend-sub" x="812" y="378">官方能力包：每一行都是可挂载 / 卸载的 cordis 插件</text>
+    <circle cx="818" cy="400" r="3" fill="#0f766e"/>
+    <text class="legend-item" x="830" y="404">agent + agent-loop · turn / step 推进</text>
+    <circle cx="818" cy="424" r="3" fill="#0f766e"/>
+    <text class="legend-item" x="830" y="428">tools · 注册、可见性、pre / post-execute</text>
+    <circle cx="818" cy="448" r="3" fill="#0f766e"/>
+    <text class="legend-item" x="830" y="452">tool-registry-native · 批量执行工具调用</text>
+    <circle cx="818" cy="472" r="3" fill="#0f766e"/>
+    <text class="legend-item" x="830" y="476">llm / session / sandbox / approval / rich tools</text>
+    <circle cx="818" cy="496" r="3" fill="#0f766e"/>
+    <text class="legend-item" x="830" y="500">26 个工具 + 5 条斜杠命令，全部由装配清单提供</text>
+  </g>
+
+  <g>
+    <rect class="legend-card" x="790" y="540" width="400" height="180" rx="10"/>
+    <rect x="790" y="540" width="5" height="180" rx="2.5" fill="#b45309"/>
+    <text class="legend-title" x="812" y="568">最内层 · cordis</text>
+    <text class="legend-sub" x="812" y="588">运行时内核：不理解 agent，只负责插件树</text>
+    <circle cx="818" cy="610" r="3" fill="#b45309"/>
+    <text class="legend-item" x="830" y="614">Context / Fiber · 服务、依赖与生命周期</text>
+    <circle cx="818" cy="634" r="3" fill="#b45309"/>
+    <text class="legend-item" x="830" y="638">Loader / Include · YAML 装配与 patch 层</text>
+    <circle cx="818" cy="658" r="3" fill="#b45309"/>
+    <text class="legend-item" x="830" y="662">Group / Timer · built-in 插件</text>
+    <circle cx="818" cy="682" r="3" fill="#b45309"/>
+    <text class="legend-item" x="830" y="686">inject 满足才 apply · 依赖注入即激活条件</text>
+  </g>
+
+  <text class="footer" x="60" y="842">读法：从外向内是「可替换的应用代码 → 稳定的运行时语义」；一次工具调用则从模型输出出发，穿过外层护栏、dsh 工具管线，最终落到内层 cordis 的生命周期上。</text>
+</svg>

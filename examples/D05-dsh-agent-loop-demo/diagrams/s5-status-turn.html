@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S5 · agent/status 的运行原理：一个完整 turn 产生 running → idle</title>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+html, body { margin: 0; padding: 0; background: #f8fafc; color: #0f172a; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+h1 { font-size: 18px; margin: 0; }
+button { border: 1px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+button:hover { border-color: #94a3b8; }
+.card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: auto; }
+.card svg { display: block; width: 100%; height: auto; }
+.notes { margin: 20px 0 0; padding-left: 20px; color: #475569; font-size: 13px; line-height: 1.7; }
+[data-theme="dark"] body, body[data-theme="dark"] { background: #0f172a; color: #e2e8f0; }
+body[data-theme="dark"] .card { background: #111827; border-color: #334155; }
+body[data-theme="dark"] h1 { color: #e2e8f0; }
+</style>
+</head>
+<body data-node-ui="1">
+<div class="wrap">
+<div class="toolbar">
+<h1>S5 · agent/status 的运行原理：一个完整 turn 产生 running → idle</h1>
+<button id="toggle" type="button">切换明暗</button>
+</div>
+<div class="card">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 740" width="1000" height="740" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.a-plain { fill: none; stroke: #94a3b8; stroke-width: 1.2px; }
+.c-frame { fill: none; stroke: #64748b; stroke-width: 1.2px; stroke-dasharray: 6 5; }
+.c-frame-root { fill: none; stroke: #94a3b8; stroke-width: 1.2px; stroke-dasharray: 3 4; }
+.c-frame-key { fill: none; stroke: #64748b; stroke-width: 1px; stroke-dasharray: 3 2; }
+.c-frame-subtree { fill: rgba(148, 163, 184, 0.18); fill-opacity: 0.35; stroke: #64748b; stroke-width: 1.2px; }
+.c-frame-fiber { fill: rgba(52, 211, 153, 0.18); fill-opacity: 0.35; stroke: #059669; stroke-width: 1.2px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-subtree { fill: #ebedf0; fill-opacity: 0.12; stroke: #8f9bab; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-frame-id] > rect.c-frame-fiber { fill: #dff1ec; fill-opacity: 0.14; stroke: #4bb393; }
+.t-frame { font-size: 11px; font-weight: 600; fill: #334155; }
+.t-frame-sub { font-size: 10px; fill: #64748b; }
+.t-anno { font-size: 13px; font-weight: 600; fill: #0f172a; }
+.t-anno-cap { font-size: 11px; fill: #64748b; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1000" height="740" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">S5 · agent/status 的运行原理：一个完整 turn 产生 running → idle</text>
+<path d="M 220 180 L 220 240" marker-end="url(#arrowhead)" data-edge-id="e-wake" data-edge-from="followup" data-edge-to="running" class="a-default"></path>
+<g data-edge-id="e-wake">
+<rect x="204" y="202" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="220" y="213.5" text-anchor="middle" class="t-edge t-sans">唤醒</text>
+</g>
+<path d="M 400 290 L 560 290" marker-end="url(#arrowhead)" data-edge-id="e-fuse" data-edge-from="running" data-edge-to="dispatch" class="a-default"></path>
+<g data-edge-id="e-fuse">
+<rect x="436.3" y="282" width="87.4" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="480" y="293.5" text-anchor="middle" class="t-edge t-sans">payload.agent</text>
+</g>
+<path d="M 220 340 L 220 400" marker-end="url(#arrowhead)" data-edge-id="e-run" data-edge-from="running" data-edge-to="turn" class="a-default"></path>
+<g data-edge-id="e-run">
+<rect x="204" y="362" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="220" y="373.5" text-anchor="middle" class="t-edge t-sans">推进</text>
+</g>
+<path d="M 220 500 L 220 560" marker-end="url(#arrowhead)" data-edge-id="e-stop" data-edge-from="turn" data-edge-to="idle" class="a-default"></path>
+<g data-edge-id="e-stop">
+<rect x="204" y="522" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="220" y="533.5" text-anchor="middle" class="t-edge t-sans">停止</text>
+</g>
+<path d="M 400 610 L 560 610" marker-end="url(#arrowhead)" data-edge-id="e-collect" data-edge-from="idle" data-edge-to="listener" class="a-default"></path>
+<g data-edge-id="e-collect">
+<rect x="454" y="602" width="52" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="480" y="613.5" text-anchor="middle" class="t-edge t-sans">收集迁移</text>
+</g>
+<g id="node-followup" data-node-id="followup">
+<title>agent.followup(msg) · 初始 status=idle · src/index.ts:188</title>
+<rect x="40" y="80" width="360" height="100" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="56" y="106" class="t-label t-sans">agent.followup(msg)</text>
+<text x="56" y="126" class="t-sub t-sans">初始 status=idle</text>
+<text x="56" y="144" class="t-tag t-mono">src/index.ts:188</text>
+<text x="386" y="102" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="node-running" data-node-id="running">
+<title>agent/status：running · emit 侧只传 { status } · 唤醒即迁移</title>
+<rect x="40" y="240" width="360" height="100" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="56" y="266" class="t-label t-sans">agent/status：running</text>
+<text x="56" y="286" class="t-sub t-sans">emit 侧只传 { status }</text>
+<text x="56" y="304" class="t-tag t-mono">唤醒即迁移</text>
+<text x="386" y="262" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-dispatch" data-node-id="dispatch">
+<title>agentEvents() 融合分发器 · payload 注入 agent 主体 · core/agent/src/dispatch.ts:107-148</title>
+<rect x="560" y="240" width="380" height="100" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="576" y="266" class="t-label t-sans">agentEvents() 融合分发器</text>
+<text x="576" y="286" class="t-sub t-sans">payload 注入 agent 主体</text>
+<text x="576" y="304" class="t-tag t-mono">core/agent/src/dispatch.ts:107-148</text>
+<text x="926" y="262" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-turn" data-node-id="turn">
+<title>一个完整 turn · 工具步 + 回答步（s5 路由） · 与 S1 相同的剧本</title>
+<rect x="40" y="400" width="360" height="100" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="56" y="426" class="t-label t-sans">一个完整 turn</text>
+<text x="56" y="446" class="t-sub t-sans">工具步 + 回答步（s5 路由）</text>
+<text x="56" y="464" class="t-tag t-mono">与 S1 相同的剧本</text>
+<text x="386" y="422" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-idle" data-node-id="idle">
+<title>agent/status：idle · 循环停止，whenIdle 兑现 · 实测：running → idle</title>
+<rect x="40" y="560" width="360" height="100" rx="8" class="c-messagebus" stroke-width="1.5"></rect>
+<text x="56" y="586" class="t-label t-sans">agent/status：idle</text>
+<text x="56" y="606" class="t-sub t-sans">循环停止，whenIdle 兑现</text>
+<text x="56" y="624" class="t-tag t-mono">实测：running → idle</text>
+<text x="386" y="582" class="t-type t-mono" text-anchor="end" fill="#ea580c">MESSAGEBUS</text>
+</g>
+<g id="node-listener" data-node-id="listener">
+<title>根 ctx 监听器 · payload.agent === agent 过滤 · off 句柄手动解除</title>
+<rect x="560" y="560" width="380" height="100" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="576" y="586" class="t-label t-sans">根 ctx 监听器</text>
+<text x="576" y="606" class="t-sub t-sans">payload.agent === agent 过滤</text>
+<text x="576" y="624" class="t-tag t-mono">off 句柄手动解除</text>
+<text x="926" y="582" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="legend">
+<rect x="60" y="697" width="12" height="12" rx="3" class="c-frontend" stroke-width="1"></rect>
+<text x="78" y="707" class="t-legend t-sans">宿主驱动 / 监听器</text>
+<rect x="182.14" y="697" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="200.14" y="707" class="t-legend t-sans">dsh-agent-loop / 分发器</text>
+<rect x="349.6" y="697" width="12" height="12" rx="3" class="c-messagebus" stroke-width="1"></rect>
+<text x="367.6" y="707" class="t-legend t-sans">agent/status 事件</text>
+</g>
+</svg>
+</div>
+<ul class="notes">
+<li>agent/status 的 emit 侧只传 { status }；agentEvents() 融合分发器把 agent 主体注入 payload 并绑定 scope carrier</li>
+<li>subject 与 scope key 不可能分叉：根 ctx 监听器用 payload.agent === agent 过滤即可</li>
+<li>根 ctx 的监听器不随 agent dispose 销毁，要拿 ctx.on 返回的 off 句柄手动解除</li>
+<li>插件 apply 里的注册（工具、适配器路由）随 fiber 自动回收，两者处置不同</li>
+</ul>
+</div>
+<script>
+document.getElementById('toggle').addEventListener('click', function () {
+  var body = document.body
+  body.dataset.theme = body.dataset.theme === 'dark' ? '' : 'dark'
+})
+</script>
+</body>
+</html>

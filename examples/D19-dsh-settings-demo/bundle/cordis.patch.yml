@@ -1,0 +1,42 @@
+# D19 的「发行版层」：bundle 就是一个 package.json 里声明 dsh.bundle.patch 的 npm 包。
+#
+# 这一层插入本示例的全部四行：
+#   * config-editor / settings —— 宿主行（settings 注入 configEditor 与 profileContext）；
+#   * meter / greeter —— 两个本地插件行，各自声明 schemastery Config。
+#
+# settings 的 namespace **就是 profile entry id**：meter 与 greeter 各得一个 namespace；
+# 上面两个宿主行没有 Config，因此不产生 namespace（describe 只收有 schema 且 ACTIVE 的行）。
+#
+# 行内的 name 是相对本文件的路径：app-boot 的 loadOverlayPatches 会把 `./` 开头的名字
+# 锚定到本 patch 所在目录，再转成 file:// URL。bundle 被 pnpm 装进 node_modules 后仍是
+# 同一个包目录，相对路径不会漂。
+- insert:
+    - id: config-editor
+      name: '@deepseek-ai/dsh-config-editor'
+
+    - id: settings
+      name: '@deepseek-ai/dsh-settings'
+
+    # 业务行 A：数值 + 枚举的 volatile 字段，一个 secret 字段，一个普通字段。
+    - id: meter
+      name: './plugins/meter.ts'
+      config:
+        sampleIntervalMs: 1000
+        mode: fast
+        token: sk-d19-meter-demo-secret
+        label: meter
+
+    # 业务行 B：字符串 + 枚举的 volatile 字段，一个 secret 字段，一个普通字段。
+    - id: greeter
+      name: './plugins/greeter.ts'
+      config:
+        greeting: hello
+        punctuation: '!'
+        token: sk-d19-greeter-demo-secret
+        label: greeter
+
+    # 对照行：有 Config，但没有任何 volatile 字段 → 不进 describe()，没有 namespace。
+    - id: plain
+      name: './plugins/plain.ts'
+      config:
+        label: plain

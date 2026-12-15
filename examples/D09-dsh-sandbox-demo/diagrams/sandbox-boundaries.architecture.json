@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D09 · 执行边界：工具能力 → 沙箱策略 · 观察策略 · 权限预设",
+    "locale": "zh-CN",
+    "output": "diagrams/sandbox-boundaries.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单"
+        },
+        "backend": {
+          "label": "示例代码与边界栈服务"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "patch",
+      "type": "database",
+      "label": "cordis.patch.yml",
+      "sublabel": "二十六行 · 九 base + 十七边界栈",
+      "tag": "全部服务在位",
+      "pos": [40, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "装配边界栈",
+      "tag": "src/index.ts:42",
+      "pos": [340, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/src/index.ts",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "ctx.agents.create()",
+      "sublabel": "会话头 cwd = workspaceRoot",
+      "tag": "src/index.ts:53",
+      "pos": [640, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/src/index.ts",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "calltool",
+      "type": "backend",
+      "label": "callTool()",
+      "sublabel": "单次工具调用封装 · 不跑模型 turn",
+      "tag": "src/tools.ts:59",
+      "pos": [940, 40],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/src/tools.ts",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "id": "observation",
+      "type": "backend",
+      "label": "fs-observation-policy",
+      "sublabel": "写前必读 · 编辑须基于已读",
+      "tag": "cordis.patch.yml:108",
+      "pos": [340, 190],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 88
+        }
+      ]
+    },
+    {
+      "id": "fs-tool",
+      "type": "backend",
+      "label": "tool-fs",
+      "sublabel": "read / write / edit",
+      "tag": "src/index.ts:65",
+      "pos": [640, 190],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/src/index.ts",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "id": "shell-tool",
+      "type": "backend",
+      "label": "tool-pwsh / tool-bash",
+      "sublabel": "一次性 shell 命令 · 按平台二选一",
+      "tag": "src/index.ts:78",
+      "pos": [940, 190],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/src/index.ts",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "id": "fs-sandbox",
+      "type": "backend",
+      "label": "fs-sandbox",
+      "sublabel": "沙箱化 fs 服务",
+      "tag": "cordis.patch.yml:104",
+      "pos": [640, 340],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "id": "shell-sandbox",
+      "type": "backend",
+      "label": "pwsh-sandbox / bash-sandbox",
+      "sublabel": "提供 shell 服务",
+      "tag": "cordis.patch.yml:64",
+      "pos": [940, 340],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 62
+        }
+      ]
+    },
+    {
+      "id": "permission",
+      "type": "backend",
+      "label": "permission-presets",
+      "sublabel": "/permission 三档预设",
+      "tag": "cordis.patch.yml:119",
+      "pos": [340, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "type": "backend",
+      "label": "user-approval",
+      "sublabel": "预设联动的审批策略",
+      "tag": "cordis.patch.yml:42",
+      "pos": [40, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "backend",
+      "label": "sandbox-policy",
+      "sublabel": "defaultMode=workspace-write",
+      "tag": "按会话 resolve()",
+      "pos": [640, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "id": "subprocess",
+      "type": "backend",
+      "label": "subprocess-local",
+      "sublabel": "私有 runner 子进程",
+      "tag": "cordis.patch.yml:51",
+      "pos": [940, 490],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "id": "sandbox-local",
+      "type": "backend",
+      "label": "sandbox-local",
+      "sublabel": "受限令牌 · windows-acl",
+      "tag": "cordis.patch.yml:55",
+      "pos": [940, 640],
+      "size": [240, 72],
+      "sources": [
+        {
+          "path": "examples/D09-dsh-sandbox-demo/cordis.patch.yml",
+          "line": 52
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "patch-boot",
+      "from": "patch",
+      "to": "boot",
+      "route": "straight"
+    },
+    {
+      "id": "boot-agent",
+      "from": "boot",
+      "to": "agent",
+      "route": "straight"
+    },
+    {
+      "id": "agent-calltool",
+      "from": "agent",
+      "to": "calltool",
+      "route": "straight"
+    },
+    {
+      "id": "calltool-fstool",
+      "from": "calltool",
+      "to": "fs-tool",
+      "route": "straight"
+    },
+    {
+      "id": "calltool-shelltool",
+      "from": "calltool",
+      "to": "shell-tool",
+      "route": "straight"
+    },
+    {
+      "id": "observation-fstool",
+      "from": "observation",
+      "to": "fs-tool",
+      "route": "straight"
+    },
+    {
+      "id": "fstool-fssandbox",
+      "from": "fs-tool",
+      "to": "fs-sandbox",
+      "route": "straight"
+    },
+    {
+      "id": "fssandbox-policy",
+      "from": "fs-sandbox",
+      "to": "policy",
+      "route": "straight"
+    },
+    {
+      "id": "shelltool-shellsandbox",
+      "from": "shell-tool",
+      "to": "shell-sandbox",
+      "route": "straight"
+    },
+    {
+      "id": "shellsandbox-subprocess",
+      "from": "shell-sandbox",
+      "to": "subprocess",
+      "route": "straight"
+    },
+    {
+      "id": "subprocess-sandboxlocal",
+      "from": "subprocess",
+      "to": "sandbox-local",
+      "route": "straight"
+    },
+    {
+      "id": "permission-policy",
+      "from": "permission",
+      "to": "policy",
+      "route": "straight"
+    },
+    {
+      "id": "permission-approval",
+      "from": "permission",
+      "to": "approval",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "能力与权限是两层",
+      "items": [
+        "工具注册了就能执行吗？不能：工具管线决定能不能调，边界栈决定调了之后允许做什么——判决不发生在工具里，而发生在策略缝上",
+        "同一个 write 工具，换个会话模式就从放行变成拒绝，工具代码一行没改",
+        "二十六行 = 九行 base + 十七行边界栈：审批与命令 2 行、进程边界 8 行、文件边界 4 行、持久终端 2 行、权限预设 1 行；代码里没有一处 ctx.plugin()"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "沙箱模式怎么定",
+      "items": [
+        "部署默认叫 defaultMode（patch 里配的 workspace-write；不配时 fail-safe 默认是 read-only），生效策略要按会话 resolve()",
+        "优先级：显式批准覆盖 > 会话最后一条 sandbox/mode 事件 > 部署默认；会话头 cwd 就是 workspace-write 的边界",
+        "fs-sandbox 注入 sandboxPolicy 提供沙箱化 fs，不需要另挂 fs-local——多挂一行反而制造两个 fs 提供者"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "观察策略与双运行时",
+      "items": [
+        "观察策略：写已存在文件前必须先读过，读过一次即登记观察；演示要用工具外的 writeFileSync 建文件，否则那次 write 本身就登记了观察，策略演示不出来",
+        "文件名带时间戳：观察策略按会话记忆，固定文件名会让第二次运行变成未读先写而误报失败",
+        "Bun 会吞掉 runner 之后的第一个 --，runtime/ 迷你层用 preload 在 runner 入口补回分隔符；只有 BUN_OPTIONS 会继承到孙进程"
+      ]
+    }
+  ]
+}

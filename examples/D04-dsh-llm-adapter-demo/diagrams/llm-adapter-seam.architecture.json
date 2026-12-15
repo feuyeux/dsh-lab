@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "D04 · 模型接入层：ctx.llm.stream() 唯一入口 → 适配器解析 → chunk 序列",
+    "locale": "zh-CN",
+    "output": "diagrams/llm-adapter-seam.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/OWNER/dsh-lab",
+      "provider": "gitlab",
+      "link_mode": "local-only",
+      "revision": "HEAD"
+    },
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "装配清单"
+        },
+        "backend": {
+          "label": "dsh 运行期与自写适配器"
+        },
+        "frontend": {
+          "label": "宿主观察点"
+        },
+        "external": {
+          "label": "外部端点与替身"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "manifest",
+      "type": "database",
+      "label": "cordis.patch.yml",
+      "sublabel": "12 行清单 · 九行 base + 凭据 + 两适配器",
+      "tag": "配置全在清单里",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/cordis.patch.yml"
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "type": "backend",
+      "label": "ctx.llm.registerAdapter",
+      "sublabel": "清单里那一行挂载时注册路由",
+      "tag": "anthropic-compat/index.ts:617",
+      "pos": [
+        720,
+        40
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/plugins/anthropic-compat/index.ts",
+          "line": 617
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "boot()",
+      "sublabel": "装配入口 · dsh-app-boot",
+      "tag": "src/index.ts:36",
+      "pos": [
+        40,
+        160
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/index.ts",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "id": "llm",
+      "type": "backend",
+      "label": "ctx.llm.stream()",
+      "sublabel": "dsh-llm 服务 · 唯一入口",
+      "tag": "S1–S4 都走它",
+      "pos": [
+        40,
+        280
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/index.ts",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "id": "waterfall",
+      "type": "frontend",
+      "label": "llm/stream waterfall",
+      "sublabel": "环绕每次调用 · 调 next() 再包一层",
+      "tag": "src/index.ts:80",
+      "pos": [
+        380,
+        280
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/index.ts",
+          "line": 80
+        }
+      ]
+    },
+    {
+      "id": "adapter",
+      "type": "backend",
+      "label": "AnthropicCompatAdapter",
+      "sublabel": "provider 线协议 → chunk 协议",
+      "tag": "anthropic-compat/index.ts:349",
+      "pos": [
+        720,
+        280
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/plugins/anthropic-compat/index.ts",
+          "line": 349
+        }
+      ]
+    },
+    {
+      "id": "reqbuild",
+      "type": "backend",
+      "label": "toAnthropicMessages",
+      "sublabel": "请求构造 · system 分离 + tool_result 折叠",
+      "tag": "anthropic-compat/index.ts:297",
+      "pos": [
+        1060,
+        280
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/plugins/anthropic-compat/index.ts",
+          "line": 297
+        }
+      ]
+    },
+    {
+      "id": "scripted",
+      "type": "backend",
+      "label": "ScriptedAdapter",
+      "sublabel": "脚本化路由 lab-scripted · 离线 5 chunk",
+      "tag": "src/plugins/scripted-adapter.ts:15",
+      "pos": [
+        40,
+        400
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/plugins/scripted-adapter.ts",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "id": "creds",
+      "type": "backend",
+      "label": "credentials-local",
+      "sublabel": "凭据服务 · 一行即服务",
+      "tag": "ctx.get('credentials')",
+      "pos": [
+        380,
+        400
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/cordis.patch.yml",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "id": "apikey",
+      "type": "backend",
+      "label": "resolveApiKey()",
+      "sublabel": "每次请求现取 · 缺 key 报 MISSING_CREDENTIAL",
+      "tag": "anthropic-compat/index.ts:598",
+      "pos": [
+        720,
+        400
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/plugins/anthropic-compat/index.ts",
+          "line": 598
+        }
+      ]
+    },
+    {
+      "id": "http",
+      "type": "external",
+      "label": "POST /v1/messages",
+      "sublabel": "Anthropic Messages 端点 · 带归属头",
+      "tag": "anthropic-compat/index.ts:396",
+      "pos": [
+        1060,
+        400
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/plugins/anthropic-compat/index.ts",
+          "line": 396
+        }
+      ]
+    },
+    {
+      "id": "stub",
+      "type": "external",
+      "label": "stub globalThis.fetch",
+      "sublabel": "S3 合成 SSE · 不发真实请求",
+      "tag": "src/index.ts:134",
+      "pos": [
+        720,
+        520
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/index.ts",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "id": "sse",
+      "type": "backend",
+      "label": "parseSseData → 事件状态机",
+      "sublabel": "SSE 事件 → StreamChunk 序列",
+      "tag": "anthropic-compat/index.ts:84",
+      "pos": [
+        1060,
+        520
+      ],
+      "size": [
+        250,
+        72
+      ],
+      "sources": [
+        {
+          "path": "examples/D04-dsh-llm-adapter-demo/src/plugins/anthropic-compat/index.ts",
+          "line": 84
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "manifest-boot",
+      "from": "manifest",
+      "to": "boot",
+      "label": "装配方",
+      "route": "straight"
+    },
+    {
+      "id": "manifest-register",
+      "from": "manifest",
+      "to": "register",
+      "label": "清单声明",
+      "route": "straight"
+    },
+    {
+      "id": "register-adapter",
+      "from": "register",
+      "to": "adapter",
+      "label": "注册这个适配器",
+      "route": "straight"
+    },
+    {
+      "id": "boot-llm",
+      "from": "boot",
+      "to": "llm",
+      "label": "服务就位",
+      "route": "straight"
+    },
+    {
+      "id": "llm-waterfall",
+      "from": "llm",
+      "to": "waterfall",
+      "label": "触发事件",
+      "route": "straight"
+    },
+    {
+      "id": "llm-scripted",
+      "from": "llm",
+      "to": "scripted",
+      "label": "脚本化路由",
+      "route": "straight"
+    },
+    {
+      "id": "waterfall-adapter",
+      "from": "waterfall",
+      "to": "adapter",
+      "label": "next()",
+      "route": "straight"
+    },
+    {
+      "id": "adapter-reqbuild",
+      "from": "adapter",
+      "to": "reqbuild",
+      "label": "请求构造",
+      "route": "straight"
+    },
+    {
+      "id": "adapter-apikey",
+      "from": "adapter",
+      "to": "apikey",
+      "label": "取 key",
+      "route": "straight"
+    },
+    {
+      "id": "apikey-creds",
+      "from": "apikey",
+      "to": "creds",
+      "label": "resolve",
+      "route": "straight"
+    },
+    {
+      "id": "reqbuild-http",
+      "from": "reqbuild",
+      "to": "http",
+      "label": "请求体",
+      "route": "straight"
+    },
+    {
+      "id": "http-sse",
+      "from": "http",
+      "to": "sse",
+      "label": "响应流",
+      "route": "straight"
+    },
+    {
+      "id": "stub-sse",
+      "from": "stub",
+      "to": "sse",
+      "label": "S3 合成",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "一条接缝，两个入口",
+      "items": [
+        "ctx.llm.stream() 是唯一入口：适配器把 provider 线协议解析并映射成统一的 chunk 协议，llm/stream waterfall 环绕每一次调用",
+        "换网关只改配置：baseURL / model / vendor 由环境变量覆盖（LLM_BASE_URL / LLM_MODEL / LLM_VENDOR），装配清单不动",
+        "两个自写适配器都在 cordis.patch.yml 里声明：anthropic-compat 全程在位，scripted-adapter 行初始禁用、S2 用Spec 句柄开关临时启用",
+        "发现面是三个可覆写方法：providerInfo / listModels / resolveModel，对应 ctx.llm.listProviders / listModels / resolveModelInfo"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "解析与映射的四个约定",
+      "items": [
+        "system 分离：GenerateOptions.system 与 role=system 消息都进 Anthropic 顶层 system",
+        "tool_result 折叠：连续的 role=tool 消息合并进紧随其后的一条 user 消息",
+        "thinking 签名回放：minimax 严格要求 signature，fuyao 允许省略无签名 thinking",
+        "用量累计：input 与 cache 桶从 message_start 和 message_delta 两处都读，报 usage 前扣掉 cache"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "离线与真实调用",
+      "items": [
+        "S3 用 stub globalThis.fetch 顶替真实端点，喂一段手工构造的合法 Anthropic SSE，断言端点 /v1/messages、文本拼接、finish=stop、用量 12 in / 7 out",
+        "S4 需要 LLM_API_KEY，缺 key 直接抛错（fail loud），机制路径 pnpm run mechanism 不需要 key",
+        "凭据缺失不在启动期抛错：真正调用模型时才报 MISSING_CREDENTIAL，否则连纯本地读都会失败"
+      ]
+    }
+  ]
+}

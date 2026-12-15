@@ -1,0 +1,13 @@
+# profile 层 = settings 的**写入目标**（config-editor 的 documentPath 就是这个文件）。
+#
+# 初始为空表：行由 bundle 层插入；这里只承载用户层的整段 config 覆盖。
+# 第一次 settings.update() 之后，本文件会多出一行：
+#
+#     - id: meter
+#       name: file:///.../bundle/plugins/meter.ts
+#       config:
+#         ...
+#
+# 那一行是 user 层；bundle 里 insert 行自带的 config 是 base 层（见 describe 的 base/user 字段）。
+# 注意：空文件或只有注释的 patch 会让 boot 失败，停用这一层要写 `[]`，所以保留这一行。
+[]

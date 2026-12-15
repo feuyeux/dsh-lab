@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "S2 · steer 续跑的运行原理：turn-stopping 检查点后再检查一次 nextStep",
+    "locale": "zh-CN",
+    "output": "diagrams/s2-steer-checkpoint.html",
+    "viewBox": [1000, 1090],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "宿主驱动" },
+        "backend": { "label": "dsh-agent-loop 推进" },
+        "external": { "label": "脚本化适配器（模型缝）" },
+        "messagebus": { "label": "事件检查点" }
+      }
+    },
+    "notes": [
+      "step 结束后若 turnEnds 且 inbox.nextStep 为空，driver 先 serial 分发 agent/turn-stopping，再检查一次 nextStep",
+      "steer 就是利用这个检查点让 turn 续跑；在别的时机 steer 只是普通入队",
+      "steered 标志保证只注入一次，否则一个 turn 会无限续跑",
+      "对照值来自 S1 现场实测的 baselineSteps=2：去掉 steer 是 2 个 step，加上才是 3"
+    ]
+  },
+  "layout": { "mode": "manual" },
+  "components": [
+    {
+      "id": "followup",
+      "type": "frontend",
+      "label": "agent.followup(msg)",
+      "sublabel": "与 S1 相同的剧本，换 s2 路由",
+      "tag": "src/index.ts:103",
+      "pos": [40, 80],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 103 }]
+    },
+    {
+      "id": "two-steps",
+      "type": "backend",
+      "label": "前两个 step 照常走",
+      "sublabel": "工具步 + 回答步（基线 2 个）",
+      "tag": "baselineSteps 由 S1 实测传出",
+      "pos": [40, 240],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 77 }]
+    },
+    {
+      "id": "checkpoint",
+      "type": "messagebus",
+      "label": "turn-stopping 检查点",
+      "sublabel": "turnEnds 且 nextStep 为空 → serial 分发",
+      "tag": "agent/turn-stopping",
+      "pos": [40, 400],
+      "size": [380, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 360 }]
+    },
+    {
+      "id": "steer",
+      "type": "frontend",
+      "label": "监听器里 agent.steer(msg)",
+      "sublabel": "send(next-step, true)：塞进 next-step",
+      "tag": "steered 标志：只注入一次",
+      "pos": [40, 570],
+      "size": [380, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 97 }]
+    },
+    {
+      "id": "recheck",
+      "type": "backend",
+      "label": "再检查一次 nextStep",
+      "sublabel": "非空 → 循环再走一个 step（第 3 步）",
+      "tag": "steer 续跑的真实机制",
+      "pos": [40, 740],
+      "size": [380, 110],
+      "sources": [{ "path": "sources/deepseek-harness/packages/core/agent-loop/src/agent.ts", "line": 360 }]
+    },
+    {
+      "id": "script3",
+      "type": "external",
+      "label": "脚本化 s2 · 第 3 步",
+      "sublabel": "给续跑后的补充回答",
+      "tag": "finish: stop",
+      "pos": [580, 740],
+      "size": [360, 110],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/plugins/scripted-adapter.ts", "line": 66 }]
+    },
+    {
+      "id": "turn-end",
+      "type": "backend",
+      "label": "turn/end：completed",
+      "sublabel": "本 turn 共 3 个 step（基线 2）",
+      "tag": "去掉 steer 这一行就是 2",
+      "pos": [40, 910],
+      "size": [380, 100],
+      "sources": [{ "path": "examples/D05-dsh-agent-loop-demo/src/index.ts", "line": 107 }]
+    }
+  ],
+  "connections": [
+    { "id": "e-wake", "from": "followup", "to": "two-steps", "label": "唤醒", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-stop", "from": "two-steps", "to": "checkpoint", "label": "step 结束", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-serial", "from": "checkpoint", "to": "steer", "label": "serial 事件", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-inject", "from": "steer", "to": "recheck", "label": "入队", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e-req3", "from": "recheck", "to": "script3", "label": "模型请求", "fromSide": "right", "toSide": "left" },
+    { "id": "e-end", "from": "recheck", "to": "turn-end", "label": "收尾", "fromSide": "bottom", "toSide": "top" }
+  ]
+}

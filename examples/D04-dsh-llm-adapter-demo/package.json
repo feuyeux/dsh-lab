@@ -1,0 +1,46 @@
+{
+  "name": "dsh-llm-adapter-demo",
+  "private": true,
+  "type": "module",
+  "description": "模型接入层：自写 anthropic-compat 适配器（Anthropic Messages + SSE → chunk 协议）、llm/stream waterfall、合成 SSE 离线端到端、真实调用（需 LLM_API_KEY）。Node 与 Bun 双运行时。",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --import tsx/esm src/index.ts",
+    "start:bun": "bun src/index.ts",
+    "mechanism": "node --import tsx/esm src/index.ts --mechanism",
+    "mechanism:bun": "bun src/index.ts --mechanism",
+    "test": "node --import tsx/esm --test src/plugins/anthropic-compat/index.test.ts",
+    "test:bun": "bun test src/plugins/anthropic-compat/index.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/cordis-plugin-group": "1.2.0",
+    "@deepseek-ai/cordis-plugin-include": "1.2.0",
+    "@deepseek-ai/cordis-plugin-loader": "1.2.0",
+    "@deepseek-ai/cordis-plugin-timer": "1.3.0",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-agent-loop": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-app-boot": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-credentials-local": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-home-paths": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-launch-environment": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-tool-registry-native": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "3.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.9.3",
+    "tsx": "4.23.15"
+  }
+}

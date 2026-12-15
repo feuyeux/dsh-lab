@@ -1,0 +1,56 @@
+# D18 的宿主清单（cordis.patch.yml）
+#
+# 这一层就是「宿主面」本身：五个行，全部离线、无 key、只绑 127.0.0.1:0。
+#
+#   host-webserver     HTTP/HTTPS 载体：named route / fallback / upgrade 三张表
+#   typert-registry    ctx.typert：描述符与 schema 的运行时注册表
+#   api-remote-access  ctx.remoteAccess：非 owner 调用的判定入口（owner 直接放行）
+#   api-gateway        ctx.typertGateway：按描述符派发到 Cordis Service
+#   echo-remote        本示例的自定义服务（被暴露成 Remote 方法的那一个）
+#
+# 刻意的取舍：
+#   * 不挂 dsh-client-connection 的 Host 半边 —— 它需要 webserver + credentials +
+#     cookie 签名，属于「给真实浏览器发通行证」；本示例的 Client 走进程内 carrier。
+#   * 不挂 frontend-static / directory-picker —— 见 README「本篇不覆盖」。
+#   * typert-loader 照挂：它负责把每个包的 `./typert` 制品校验后登记进 ctx.typert。
+#     本示例有两份来源并排走同一入口 —— 上游真生成物（如
+#     `@deepseek-ai/dsh-api-remote-access#remoteAccess/follow`）与本示例手写的
+#     `@d18/echo-remote#echoRemote/echo`（手写原因见 README §6）。
+
+- insert:
+    # 宿主 HTTP 载体。port: 0 = 让 OS 分配，`ctx.webServer.port` 事后读；
+    # host 必须是具体 IP 字面量，通配地址在加载期就被拒（这是上游的 fail-loud）。
+    - id: host-webserver
+      name: '@deepseek-ai/dsh-host-webserver'
+      config:
+        host: 127.0.0.1
+        port: 0
+
+    # 描述符注册表：strict 派发的唯一事实来源。
+    - id: typert-registry
+      name: '@deepseek-ai/dsh-typert-registry'
+
+    # 方法级访问控制。owner principal 不经过它；本示例的进程内 Peer 就是 owner。
+    - id: api-remote-access
+      name: '@deepseek-ai/dsh-api-remote-access'
+
+    # Gateway：`invoke()` / `stream()` / `wireStream`。它一旦看到 webServer，
+    # 会顺手认领 `/api/remote.mux` 这个 upgrade 座位（本示例不断言那条流）。
+    - id: api-gateway
+      name: '@deepseek-ai/dsh-api-gateway'
+
+    # Loader 集成：扫 Loader 行，凡是 package.json 声明了 exports["./typert"] 的包，
+    # 就把它导入进来校验后交给 ctx.typert.register()。于是：
+    #   * @deepseek-ai/dsh-api-remote-access 的**真生成物**（lib/typert.host.js）被注册；
+    #   * @d18/echo-remote 的**手写制品**（同形状，见 README §5）也被注册。
+    # `packages` 显式列出 api-remote-access，说明「嵌套在别的 Loader 行后面」也能登记。
+    - id: typert-loader
+      name: '@deepseek-ai/dsh-typert-loader'
+      config:
+        packages:
+          - '@deepseek-ai/dsh-api-remote-access'
+
+    # 自定义服务包：默认导出是一个 Cordis Service，服务 key = echoRemote。
+    # 包名 = 目录名锚定的本地依赖（package.json 里 `link:./packages/echo-remote`）。
+    - id: echo-remote
+      name: '@d18/echo-remote'

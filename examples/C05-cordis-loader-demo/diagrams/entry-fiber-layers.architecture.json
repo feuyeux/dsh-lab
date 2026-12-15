@@ -1,0 +1,272 @@
+{
+  "schema_version": 2,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "一行配置的三层落点：配置行 → Entry 树 → Fiber 容器",
+    "locale": "zh-CN",
+    "output": "entry-fiber-layers.html",
+    "viewBox": [1620, 1030],
+    "quality_profile": "showcase",
+    "showTypeBadge": false,
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "配置行（yml / create 的数据）"
+        },
+        "messagebus": {
+          "label": "Entry（loader 的树节点）"
+        },
+        "backend": {
+          "label": "Fiber 容器（承载插件）"
+        },
+        "cloud": {
+          "label": "空缺（这行没有 Fiber）"
+        },
+        "frame": {
+          "label": "框住 = 挂在这里面（子树 / Fiber 容器）"
+        }
+      }
+    },
+    "notes": [
+      "第②列按树的先序排（父 Entry 在上、子 Entry 在下），不是 cordis.yml 的文件行序。",
+      "第③列每个框都画在它父级的框里：notifications 的 Fiber 在 include 的 Fiber 里，welcome-task 的 innerFiber 在它自己的 outerFiber 里。",
+      "night-task 是唯一没有 Fiber 的行：框里留空，因为 disabled 行在 _init() 建 Fiber 之前就 return 了（entry.ts:404）。"
+    ]
+  },
+  "frames": [
+    {
+      "id": "fr-root-tree",
+      "tone": "frame-root",
+      "label": "Include 根树（内存：运行时 create 的行挂这里）",
+      "pos": [460, 112],
+      "size": [440, 848]
+    },
+    {
+      "id": "fr-inc-tree",
+      "tone": "frame-subtree",
+      "label": "└ include 的子树：yml 的两行都挂在这儿",
+      "pos": [490, 370],
+      "size": [390, 580]
+    },
+    {
+      "id": "fr-grp-tree",
+      "tone": "frame-subtree",
+      "label": "└ notifications 的子树（config 里的两行）",
+      "pos": [520, 500],
+      "size": [340, 330]
+    },
+    {
+      "id": "fr-root-fiber",
+      "tone": "frame-root",
+      "label": "root fiber（整个应用的根 Fiber）",
+      "pos": [980, 112],
+      "size": [580, 848]
+    },
+    {
+      "id": "fr-inc-fiber",
+      "tone": "frame-fiber",
+      "label": "include 的 Fiber：子树里每一行的 Fiber 都挂在这儿",
+      "pos": [1010, 370],
+      "size": [520, 580]
+    },
+    {
+      "id": "fr-grp-fiber",
+      "tone": "frame-fiber",
+      "label": "notifications 的 Fiber（Group 插件）装着子 Entry 的 Fiber",
+      "pos": [1030, 500],
+      "size": [480, 330]
+    }
+  ],
+  "annotations": [
+    { "text": "① 配置行（写下来的数据）", "pos": [60, 96] },
+    { "text": "② Entry 树：父 Entry 的子树里挂子 Entry", "pos": [480, 96] },
+    { "text": "③ Fiber 容器：父 Fiber 里挂子 Fiber", "pos": [1010, 96] }
+  ],
+  "components": [
+    {
+      "id": "cfg-mailer",
+      "type": "database",
+      "label": "create(mailer)",
+      "sublabel": "运行时 create 到 root 树",
+      "tag": "不在 cordis.yml 里",
+      "pos": [60, 150],
+      "size": [300, 90]
+    },
+    {
+      "id": "entry-mailer",
+      "type": "messagebus",
+      "label": "Entry：mailer",
+      "sublabel": "root 树的直接子节点",
+      "tag": "和 include 平级",
+      "pos": [480, 150],
+      "size": [300, 90]
+    },
+    {
+      "id": "fiber-mailer",
+      "type": "backend",
+      "label": "Fiber 容器：mailer",
+      "sublabel": "只有一层（配置行没写 inject）",
+      "tag": "只改 config 时 uid 不变",
+      "pos": [1010, 150],
+      "size": [520, 90]
+    },
+    {
+      "id": "cfg-include",
+      "type": "database",
+      "label": "create(include)",
+      "sublabel": "bin.js 里创建，指向 cordis.yml",
+      "tag": "id 由 CLI 生成（匿名）",
+      "pos": [60, 280],
+      "size": [300, 90]
+    },
+    {
+      "id": "entry-include",
+      "type": "messagebus",
+      "label": "Entry：include",
+      "sublabel": "yml 里每一行都挂在它下面",
+      "tag": "name: @cordisjs/include",
+      "pos": [480, 280],
+      "size": [300, 90]
+    },
+    {
+      "id": "fiber-include",
+      "type": "backend",
+      "label": "Fiber 容器：include",
+      "sublabel": "include 插件：把 yml 读成 Entry 树",
+      "tag": "子树里每一行的 Fiber 都从它这儿挂",
+      "pos": [1010, 280],
+      "size": [520, 90]
+    },
+    {
+      "id": "cfg-notifications",
+      "type": "database",
+      "label": "notifications 行",
+      "sublabel": "group: true（loader 的关键字）",
+      "tag": "config 是子 Entry 列表",
+      "pos": [60, 410],
+      "size": [300, 90]
+    },
+    {
+      "id": "entry-notifications",
+      "type": "messagebus",
+      "label": "Entry：notifications",
+      "sublabel": "config 里的行成为子 Entry",
+      "tag": "group 行永远视为启用",
+      "pos": [510, 410],
+      "size": [300, 90]
+    },
+    {
+      "id": "fiber-notifications",
+      "type": "backend",
+      "label": "Fiber 容器：notifications",
+      "sublabel": "Group 插件：子 Entry 的 Fiber 挂在它名下",
+      "tag": "它卸载 → 子 Fiber 一起卸载",
+      "pos": [1030, 410],
+      "size": [480, 90]
+    },
+    {
+      "id": "cfg-welcome",
+      "type": "database",
+      "label": "welcome-task 行",
+      "sublabel": "inject: [mailer]",
+      "tag": "配置层 inject（源码里没写）",
+      "pos": [60, 570],
+      "size": [300, 90]
+    },
+    {
+      "id": "entry-welcome",
+      "type": "messagebus",
+      "label": "Entry：welcome-task",
+      "sublabel": "inject 非空 → 拆两层 Fiber",
+      "tag": "outerFiber + innerFiber",
+      "pos": [540, 570],
+      "size": [300, 90]
+    },
+    {
+      "id": "fiber-outer",
+      "type": "backend",
+      "label": "outerFiber（外层容器）",
+      "sublabel": "loader:outer 替它等 mailer",
+      "tag": "依赖缺席 → 外层 PENDING，里层不建",
+      "pos": [1050, 540],
+      "size": [440, 150]
+    },
+    {
+      "id": "fiber-inner",
+      "type": "backend",
+      "label": "innerFiber：reporter",
+      "sublabel": "依赖齐了才建，跑在 outer.ctx 里",
+      "pos": [1074, 620],
+      "size": [392, 64]
+    },
+    {
+      "id": "cfg-night",
+      "type": "database",
+      "label": "night-task 行",
+      "sublabel": "disabled: true",
+      "tag": "cordis.yml（分组内）",
+      "pos": [60, 720],
+      "size": [300, 90]
+    },
+    {
+      "id": "entry-night",
+      "type": "messagebus",
+      "label": "Entry：night-task",
+      "sublabel": "disabled 沿父链判定",
+      "tag": "_blocked() 为真",
+      "pos": [540, 720],
+      "size": [300, 90]
+    },
+    {
+      "id": "fiber-none",
+      "type": "cloud",
+      "label": "（无 Fiber 容器）",
+      "sublabel": "外层、里层都不建",
+      "tag": "disabled 行在 init 前就返回",
+      "pos": [1050, 720],
+      "size": [440, 90]
+    },
+    {
+      "id": "cfg-runner",
+      "type": "database",
+      "label": "runner 行",
+      "sublabel": "name: ./src/index.ts",
+      "tag": "cordis.yml",
+      "pos": [60, 840],
+      "size": [300, 90]
+    },
+    {
+      "id": "entry-runner",
+      "type": "messagebus",
+      "label": "Entry：runner",
+      "sublabel": "本示例的场景驱动插件",
+      "tag": "源码 inject 不拆两层",
+      "pos": [510, 840],
+      "size": [300, 90]
+    },
+    {
+      "id": "fiber-runner",
+      "type": "backend",
+      "label": "Fiber 容器：runner",
+      "sublabel": "单层：源码写了 inject 也不拆",
+      "tag": "三个场景都在它里面跑",
+      "pos": [1030, 840],
+      "size": [480, 90]
+    }
+  ],
+  "connections": [
+    { "id": "e-cm", "from": "cfg-mailer", "to": "entry-mailer" },
+    { "id": "e-mf", "from": "entry-mailer", "to": "fiber-mailer" },
+    { "id": "e-ci", "from": "cfg-include", "to": "entry-include" },
+    { "id": "e-if", "from": "entry-include", "to": "fiber-include" },
+    { "id": "e-cg", "from": "cfg-notifications", "to": "entry-notifications" },
+    { "id": "e-gf", "from": "entry-notifications", "to": "fiber-notifications" },
+    { "id": "e-cw", "from": "cfg-welcome", "to": "entry-welcome" },
+    { "id": "e-wf", "from": "entry-welcome", "to": "fiber-outer" },
+    { "id": "e-cn", "from": "cfg-night", "to": "entry-night" },
+    { "id": "e-nf", "from": "entry-night", "to": "fiber-none" },
+    { "id": "e-cr", "from": "cfg-runner", "to": "entry-runner" },
+    { "id": "e-rf", "from": "entry-runner", "to": "fiber-runner" }
+  ]
+}

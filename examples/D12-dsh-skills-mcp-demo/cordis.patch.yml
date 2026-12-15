@@ -1,0 +1,160 @@
+# 外部能力接入的八形态装配：九行 base + 二十行能力栈 = 29 行插件。
+# 第 30 行是 ACP——它的 config.stream 是对象、写不进 YAML，在 src/index.ts 里挂。
+# 本示例不跑模型 turn：工具用 callTool 直接驱动，指令文件用 agent-instructions
+# 导出的加载器离线调用（与插件 pre-step 同一条代码路径），ACP 只在内存管道里
+# 跑 initialize / 能力探测。
+# 依赖链：tool-skill 注入 agents + tools + skills + workingDirectory；
+#         agent-instructions 注入 agents + workingDirectory；
+#         working-directory 注入 fs（fs-local 提供）+ sessionProjections + systemPrompt；
+#         mcp-client 注入 tools（stdio server 由 MCP SDK 自己 spawn，不走 subprocess 缝）；
+#         tool-web 注入 tools + web + systemPrompt；两个 provider 各注入 web；
+#         hooks-claude-code 注入 shell + agents + workingDirectory，shell 由
+#         bash-local（或 pwsh-local）提供、它注入 subprocess；
+#         cordis-host-runner 注入 tools 并注册 cordisInspect；/host 注册四个
+#         provider；tool-cordis 注入 tools + cordisInspect；
+#         host-plugin-inventory 注入 loader；acp 注入
+#         agents + llm + sessionPersistence + sessions（jsonl 提供持久化）。
+- insert:
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+
+    # ── fs 与工作目录：tool-skill / agent-instructions 的 inject 依赖 ──────
+    - id: fs-local
+      name: '@deepseek-ai/dsh-fs-local'
+
+    - id: working-directory
+      name: '@deepseek-ai/dsh-working-directory'
+
+    # ── Skill：注册表 + 文件系统 provider + 模型面加载工具 ─────────────────
+    - id: skill
+      name: '@deepseek-ai/dsh-skill'
+
+    # 隔离发现：关掉默认根（项目 .dsh/.agents、用户 home、bundled），
+    # 只扫本工程自带的 skills/ 目录——输出不受本机 100+ skill 影响。
+    - id: skill-filesystem
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        includeDefaultRoots: false
+        customSkillDirs: [!!js "process.cwd() + '/skills'"]
+
+    - id: tool-skill
+      name: '@deepseek-ai/dsh-tool-skill'
+
+    # ── 工作区指令：AGENTS.md / CLAUDE.md 等候选按预算进上下文 ─────────────
+    # projectRootMarkers 换成本工程自建的标记目录：默认 .git 会一路找到
+    # 外层仓库根，把外层的 AGENTS.md 也读进来（输出就不确定了）。
+    - id: agent-instructions
+      name: '@deepseek-ai/dsh-agent-instructions'
+      config:
+        maxBytes: 65536
+        projectRootMarkers: ['.dsh-project']
+
+    # ── MCP：一个 stdio 实例 = 一个命名空间 mcp__echo__* ───────────────────
+    # server 是本工程自带的 mcp-echo-server.mjs（纯 JS，Node/Bun 都能跑）；
+    # command 用 process.execPath，当前运行时是什么 server 就用什么。
+    - id: mcp-echo
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        transport: stdio
+        serverName: echo
+        command: !!js process.execPath
+        args: [!!js "process.cwd() + '/mcp-echo-server.mjs'"]
+        failOnStartupError: true
+
+    # ── 网络：fetch 匿名可用，search 需要 DEEPSEEK_API_KEY ─────────────────
+    # 不配 searchProvider/fetchProvider：各恰好一个可用 provider 时自动选中。
+    - id: web
+      name: '@deepseek-ai/dsh-web'
+
+    # search/fetch provider 都通过 deepseekAuth 释放凭据；缺 key 时仍注册，执行期明确失败。
+    - id: deepseek-auth
+      name: '@deepseek-ai/dsh-deepseek-auth'
+
+    - id: web-fetch-http
+      name: '@deepseek-ai/dsh-web-fetch-http'
+
+    - id: web-search-deepseek
+      name: '@deepseek-ai/dsh-web-search-deepseek'
+      config:
+        apiKeyEnv: DEEPSEEK_API_KEY
+
+    - id: tool-web
+      name: '@deepseek-ai/dsh-tool-web'
+
+    # ── hooks 组：Claude Code hooks.json 原样跑在 dsh 的拦截缝上 ────────────
+    # hooks 的命令经 ctx.shell 执行：subprocess-local 提供进程缝，bash-local 把它
+    # 包成 shell 执行器（Bun 会吞掉 runner 的 `--` 分隔符，补丁层见 runtime/）。
+    - id: subprocess
+      name: '@deepseek-ai/dsh-subprocess-local'
+
+    - id: bash
+      name: '@deepseek-ai/dsh-bash-local'
+      disabled: !!js "process.platform === 'win32'"
+      config:
+        timeoutMs: 30000
+
+    # Windows 没有 bash：换 pwsh-local 提供同一个 ctx.shell 服务（二选一，不能同时挂）。
+    - id: pwsh
+      name: '@deepseek-ai/dsh-pwsh-local'
+      disabled: !!js "process.platform !== 'win32'"
+      config:
+        timeoutMs: 30000
+
+    # configPath 在 boot 前由 src/index.ts 写入：command 里要带当前运行时的
+    # process.execPath（Node 与 Bun 各跑各的），静态 JSON 写不死。
+    # projectDir 显式给：CC 的 hook 常用 $CLAUDE_PROJECT_DIR 定位工程文件。
+    - id: hooks-claude-code
+      name: '@deepseek-ai/dsh-hooks-claude-code'
+      config:
+        configPath: !!js "process.cwd() + '/hooks/hooks.json'"
+        projectDir: !!js process.cwd()
+        defaultTimeoutMs: 20000
+
+    # ── extensions 组：cordis 树本身成为可查询对象 ─────────────────────────
+    # host-runner 的构造器里注册 cordisInspect 注册表并挂上四个第一方 provider
+    # （Service / Event / Config / Tool）；tool-cordis 把注册表暴露成一个只读工具。
+    - id: cordis-host-runner
+      name: '@deepseek-ai/dsh-cordis-host-runner'
+
+    - id: tool-cordis
+      name: '@deepseek-ai/dsh-tool-cordis'
+
+    # ── plugin-inventory：Loader 的只读投影（pluginInventory service） ──────
+    - id: plugin-inventory
+      name: '@deepseek-ai/dsh-host-plugin-inventory'
+
+    # ── ACP：sessionPersistence 是 acp 的 inject 依赖（initialize 也要它） ──
+    # 会话落盘根在本工程 .dsh-home/sessions；initialize/能力探测本身不写会话。
+    - id: session-persistence-jsonl
+      name: '@deepseek-ai/dsh-session-persistence-jsonl'
+      config:
+        root: !!js "dshHomePath('sessions')"

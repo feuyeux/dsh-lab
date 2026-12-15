@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 540" width="1280" height="540" xmlns="http://www.w3.org/2000/svg" data-node-ui="1">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"></path>
+</pattern>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+<marker id="arrowhead-emphasis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"></path>
+</marker>
+<marker id="arrowhead-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+</marker>
+</defs>
+<style>
+.c-backend { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-backend { fill: #dff1ec; stroke: #4bb393; }
+.c-frontend { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-frontend { fill: #dff1f5; stroke: #4db0c8; }
+.c-database { fill: rgba(167, 139, 250, 0.2); stroke: #7c3aed; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-database { fill: #eee5fd; stroke: #a171f2; }
+.c-external { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-external { fill: #ebedf0; stroke: #8f9bab; }
+.c-messagebus { fill: rgba(251, 146, 60, 0.15); stroke: #ea580c; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-messagebus { fill: #fce9df; stroke: #f08750; }
+.c-security { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-security { fill: #fbe2e7; stroke: #e95c7b; }
+.c-cloud { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect.c-cloud { fill: #faeddf; stroke: #e49d4c; }
+.c-start { fill: rgba(34, 211, 238, 0.15); stroke: #0891b2; }
+.c-waiting { fill: rgba(251, 191, 36, 0.18); stroke: #d97706; }
+.c-active { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-success { fill: rgba(52, 211, 153, 0.18); stroke: #059669; }
+.c-neutral { fill: rgba(148, 163, 184, 0.18); stroke: #64748b; }
+.c-failure { fill: rgba(251, 113, 133, 0.15); stroke: #e11d48; }
+.c-grid { stroke: #e5e7eb; fill: none; }
+.c-mask { fill: #ffffff; stroke: none; }
+svg[data-node-ui] [data-node-id] > rect { stroke-width: 1.5px; }
+.a-default { fill: none; stroke: #64748b; stroke-width: 1.5px; }
+.a-emphasis { fill: none; stroke: #0f172a; stroke-width: 2px; }
+.a-dashed { fill: none; stroke: #64748b; stroke-width: 1.5px; stroke-dasharray: 5 4; }
+.t-label { font-size: 14px; font-weight: 600; fill: #0f172a; }
+.t-sub { font-size: 10.5px; fill: #475569; }
+.t-tag { font-size: 10px; fill: #94a3b8; }
+.t-type { font-size: 9px; letter-spacing: 0.08em; }
+.t-title { font-size: 15px; font-weight: 600; fill: #0f172a; }
+.t-legend { font-size: 11px; fill: #475569; }
+.t-edge { font-size: 10px; fill: #334155; }
+.t-edge-bg { fill: #ffffff; fill-opacity: 0.92; stroke: #e5e7eb; stroke-width: 0.5px; }
+.t-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace; }
+.t-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+</style>
+<rect x="0" y="0" width="1280" height="540" fill="#ffffff"></rect>
+<rect width="100%" height="100%" fill="url(#grid)"></rect>
+<text x="60" y="42" class="t-title t-sans">D17 · scope 的两级隔离：注册视图与事件路由</text>
+<path d="M 210 166 L 210 250" marker-end="url(#arrowhead)" data-edge-id="e-parent-entry" data-edge-from="parent-scope" data-edge-to="parent-entry" class="a-default"></path>
+<g data-edge-id="e-parent-entry">
+<rect x="194" y="200" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="210" y="211.5" text-anchor="middle" class="t-edge t-sans">注册</text>
+</g>
+<path d="M 620 166 L 620 250" marker-end="url(#arrowhead)" data-edge-id="e-child-entry" data-edge-from="child-scope" data-edge-to="child-entry" class="a-default"></path>
+<g data-edge-id="e-child-entry">
+<rect x="604" y="200" width="32" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="620" y="211.5" text-anchor="middle" class="t-edge t-sans">注册</text>
+</g>
+<path d="M 360 123 L 470 123" marker-end="url(#arrowhead)" data-edge-id="e-parent-child" data-edge-from="parent-scope" data-edge-to="child-scope" class="a-default"></path>
+<g data-edge-id="e-parent-child">
+<rect x="388.2" y="115" width="53.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="415" y="126.5" text-anchor="middle" class="t-edge t-sans">父 → 子</text>
+</g>
+<path d="M 770 123 L 906 123 L 906 223 L 920 223" marker-end="url(#arrowhead-emphasis)" data-edge-id="e-child-routing" data-edge-from="child-scope" data-edge-to="routing" class="a-emphasis"></path>
+<g data-edge-id="e-child-routing">
+<rect x="791.2" y="115" width="93.6" height="16" rx="3" class="t-edge-bg"></rect>
+<text x="838" y="126.5" text-anchor="middle" class="t-edge t-sans">子派发 → 父收到</text>
+</g>
+<g id="node-parent-scope" data-node-id="parent-scope">
+<title>父 scope · 注册条目 A（父的一份） · tag = scope:parent</title>
+<rect x="60" y="80" width="300" height="86" rx="8" class="c-backend" stroke-width="1.5"></rect>
+<text x="76" y="106" class="t-label t-sans">父 scope</text>
+<text x="76" y="126" class="t-sub t-sans">注册条目 A（父的一份）</text>
+<text x="76" y="144" class="t-tag t-mono">tag = scope:parent</text>
+<text x="346" y="102" class="t-type t-mono" text-anchor="end" fill="#059669">BACKEND</text>
+</g>
+<g id="node-parent-entry" data-node-id="parent-entry">
+<title>同名条目 · 父视角 · 父 scope 读到的是这一份 · nearest wins</title>
+<rect x="60" y="250" width="300" height="86" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="76" y="276" class="t-label t-sans">同名条目 · 父视角</text>
+<text x="76" y="296" class="t-sub t-sans">父 scope 读到的是这一份</text>
+<text x="76" y="314" class="t-tag t-mono">nearest wins</text>
+<text x="346" y="272" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-child-scope" data-node-id="child-scope">
+<title>子 scope · 注册条目 A（子的一份） · tag = scope:child</title>
+<rect x="470" y="80" width="300" height="86" rx="8" class="c-cloud" stroke-width="1.5"></rect>
+<text x="486" y="106" class="t-label t-sans">子 scope</text>
+<text x="486" y="126" class="t-sub t-sans">注册条目 A（子的一份）</text>
+<text x="486" y="144" class="t-tag t-mono">tag = scope:child</text>
+<text x="756" y="102" class="t-type t-mono" text-anchor="end" fill="#d97706">CLOUD</text>
+</g>
+<g id="node-child-entry" data-node-id="child-entry">
+<title>同名条目 · 子视角 · 子 scope 读到的是这一份 · nearest wins</title>
+<rect x="470" y="250" width="300" height="86" rx="8" class="c-database" stroke-width="1.5"></rect>
+<text x="486" y="276" class="t-label t-sans">同名条目 · 子视角</text>
+<text x="486" y="296" class="t-sub t-sans">子 scope 读到的是这一份</text>
+<text x="486" y="314" class="t-tag t-mono">nearest wins</text>
+<text x="756" y="272" class="t-type t-mono" text-anchor="end" fill="#7c3aed">DATABASE</text>
+</g>
+<g id="node-routing" data-node-id="routing">
+<title>事件路由 · 子派发 → 父收得到；父派发 → 子收不到 · 父收子 ✓ ／ 子不收父 ✗</title>
+<rect x="920" y="180" width="300" height="86" rx="8" class="c-frontend" stroke-width="1.5"></rect>
+<text x="936" y="206" class="t-label t-sans">事件路由</text>
+<text x="936" y="226" class="t-sub t-sans">子派发 → 父收得到；父派发 → 子收不到</text>
+<text x="936" y="244" class="t-tag t-mono">父收子 ✓ ／ 子不收父 ✗</text>
+<text x="1206" y="202" class="t-type t-mono" text-anchor="end" fill="#0891b2">FRONTEND</text>
+</g>
+<g id="node-isolate-cmp" data-node-id="isolate-cmp">
+<title>对照：ctx.isolate · 改的是服务可见性 · 别把 scope 当 isolate 用</title>
+<rect x="920" y="340" width="300" height="86" rx="8" class="c-external" stroke-width="1.5"></rect>
+<text x="936" y="366" class="t-label t-sans">对照：ctx.isolate</text>
+<text x="936" y="386" class="t-sub t-sans">改的是服务可见性</text>
+<text x="936" y="404" class="t-tag t-mono">别把 scope 当 isolate 用</text>
+<text x="1206" y="362" class="t-type t-mono" text-anchor="end" fill="#64748b">EXTERNAL</text>
+</g>
+<g id="legend">
+<rect x="60" y="463" width="12" height="12" rx="3" class="c-backend" stroke-width="1"></rect>
+<text x="78" y="473" class="t-legend t-sans">父 scope</text>
+<rect x="135.28" y="463" width="12" height="12" rx="3" class="c-cloud" stroke-width="1"></rect>
+<text x="153.28" y="473" class="t-legend t-sans">子 scope</text>
+<rect x="210.56" y="463" width="12" height="12" rx="3" class="c-frontend" stroke-width="1"></rect>
+<text x="228.56" y="473" class="t-legend t-sans">事件路由</text>
+<rect x="280.56" y="463" width="12" height="12" rx="3" class="c-external" stroke-width="1"></rect>
+<text x="298.56" y="473" class="t-legend t-sans">对照：isolate</text>
+<rect x="384.22" y="463" width="12" height="12" rx="3" class="c-database" stroke-width="1"></rect>
+<text x="402.22" y="473" class="t-legend t-sans">同名注册条目</text>
+</g>
+</svg>

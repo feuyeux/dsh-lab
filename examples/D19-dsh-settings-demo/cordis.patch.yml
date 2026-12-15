@@ -1,0 +1,10 @@
+# 项目自己的 patch 层（宿主 / 发行版清单层）。
+#
+# 本示例的全部行由 profile 的 bundle 层插入（bundle/cordis.patch.yml），
+# 所以这一层保持空表。src/boot.ts 仍把它作为 boot() 的 overlay 层传进去
+# （先根 patch、后 profile 层，用户层胜出），保持与 D01/D15 相同的装配形状：
+# 根配置 + 项目 patch + profile 层。
+#
+# 想让某一行在 bundle 之上再覆盖一次，可以在这里追加 `- id: <row> / config: …`；
+# 但要注意：settings 的 base/user 分层只认 profile 的层，根 patch 不在其中。
+[]

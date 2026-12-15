@@ -1,0 +1,15 @@
+# cordis.yml 是 cordis CLI 的唯一入口。
+# 下面四行与 src/assemblies.ts 的 recipe 一一对应：同一批模块、同一批配置；
+# 换实现只改这里或那里，测试会强制两条路径的行为快照一致。
+- id: greeter
+  name: ./src/plugins/greeter.ts   # 形态 ① 类插件：构造即挂载，提供 ctx.greeter
+- id: audit
+  name: ./src/plugins/audit.ts     # 形态 ② 对象插件：{ name, inject, apply }
+- id: ticket
+  name: ./src/plugins/ticket.ts    # 形态 ③ 函数插件：导出 apply / name / inject
+  config:
+    start: 0                       # 与 recipe 里 ticket 行的 config 对齐
+- id: pipeline
+  name: ./src/plugins/pipeline.ts  # 形态 ④ 嵌套插件：apply 里继续 ctx.use
+- id: runner
+  name: ./src/index.ts             # 场景驱动：拍快照、对比两条路径、演示六种派生能力

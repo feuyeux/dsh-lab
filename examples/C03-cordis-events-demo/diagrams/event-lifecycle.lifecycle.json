@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "一次事件派发的完整旅程：从调用到丢弃",
+    "output": "event-lifecycle.html",
+    "viewBox": [1200, 1000],
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": { "label": "派发入口" },
+        "active": { "label": "在途状态" },
+        "waiting": { "label": "可观测闸口" },
+        "success": { "label": "正常落定" },
+        "failure": { "label": "错误穿透" },
+        "neutral": { "label": "丢弃终点" }
+      }
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "born",
+      "type": "start",
+      "label": "① 派发调用",
+      "sublabel": "emit·parallel·serial·bail·waterfall",
+      "tag": "args = [thisArg?, name, ...payload]",
+      "pos": [60, 90],
+      "size": [280, 100]
+    },
+    {
+      "id": "resolve",
+      "type": "active",
+      "label": "② _resolve 预处理",
+      "sublabel": "shift thisArg 与事件名",
+      "tag": "events.ts:84-94",
+      "pos": [440, 90],
+      "size": [300, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 84 }]
+    },
+    {
+      "id": "observe",
+      "type": "waiting",
+      "label": "③ internal/dispatch 元事件",
+      "sublabel": "零订阅也触发 · 同步 emit",
+      "tag": "此处 throw = 否决整次派发",
+      "pos": [440, 270],
+      "size": [300, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 87 }]
+    },
+    {
+      "id": "snapshot",
+      "type": "active",
+      "label": "④ filter + 快照",
+      "sublabel": "Context.filter 筛 → callbacks 数组",
+      "tag": "新增本次不可见 · 上游带 removed",
+      "pos": [440, 450],
+      "size": [300, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 90 }]
+    },
+    {
+      "id": "run",
+      "type": "active",
+      "label": "⑤ 按模式执行",
+      "sublabel": "空桶：四模式空转 · waterfall 跑 inner",
+      "tag": "emit 广播 · parallel 并发 · bail/serial 认领",
+      "pos": [440, 630],
+      "size": [300, 100],
+      "sources": [{ "path": "sources/cordis/packages/core/src/events.ts", "line": 108 }]
+    },
+    {
+      "id": "done",
+      "type": "success",
+      "label": "⑥ 落定",
+      "sublabel": "返回值 / Promise 回到调用点",
+      "tag": "bail/serial 返回认领值",
+      "pos": [60, 630],
+      "size": [280, 100]
+    },
+    {
+      "id": "vetoed",
+      "type": "failure",
+      "label": "错误穿透",
+      "sublabel": "观测器 / 监听器 throw 穿透调用点",
+      "tag": "parallel 聚成 AggregateError",
+      "pos": [820, 450],
+      "size": [300, 100]
+    },
+    {
+      "id": "dropped",
+      "type": "neutral",
+      "label": "⑦ 丢弃：无残留",
+      "sublabel": "无队列 · 无重放 · 无缓冲",
+      "tag": "迟到订阅者读服务，不补事件",
+      "pos": [60, 830],
+      "size": [280, 100]
+    }
+  ],
+  "connections": [
+    { "id": "born-resolve", "from": "born", "to": "resolve", "label": "五种模式共用", "route": "straight" },
+    { "id": "resolve-observe", "from": "resolve", "to": "observe", "label": "预处理", "route": "straight" },
+    { "id": "observe-snapshot", "from": "observe", "to": "snapshot", "label": "未被否决", "route": "straight" },
+    { "id": "snapshot-run", "from": "snapshot", "to": "run", "label": "快照取得", "route": "straight" },
+    { "id": "run-done", "from": "run", "to": "done", "label": "落定", "route": "straight" },
+    { "id": "observe-vetoed", "from": "observe", "to": "vetoed", "label": "观测器 throw", "variant": "emphasis", "fromSide": "right", "toSide": "top" },
+    { "id": "run-vetoed", "from": "run", "to": "vetoed", "label": "监听器 throw", "variant": "emphasis", "fromSide": "right", "toSide": "bottom" },
+    { "id": "done-dropped", "from": "done", "to": "dropped", "label": "无队列无重放", "route": "straight" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "旅程的七个站",
+      "items": [
+        "① 调用：五种模式共用同一入口，args 首位 object/function 被当 thisArg",
+        "② 预处理：shift 掉 thisArg 与事件名，剩余参数原样传给监听器",
+        "③ 元事件：筛选之前补发，零订阅也触发；观测器抛错即否决",
+        "④ 快照：filter 现算可见性，产出新数组——派发中新增本次不可见",
+        "⑤ 执行：空桶时四模式空转，waterfall 直接跑兜底 inner",
+        "⑥ 落定：返回值或已决议 Promise 回到调用点",
+        "⑦ 丢弃：框架不留任何残留，晚到订阅者拿不到历史"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两条错误路径",
+      "items": [
+        "观测器 throw：在 ③ 就穿透，目标监听器与 inner 一个都不跑",
+        "监听器 throw：emit 不接异常，一个抛错饿死后续；parallel 聚成 AggregateError",
+        "错误同样不留残留：没有重试队列，调用点自己决定怎么办"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "与监听器生命周期的区别",
+      "items": [
+        "本图画的是一次事件派发的旅程：调用 → 落定/错误 → 丢弃",
+        "监听器的注册与注销是另一条线：见 listener-disposal 图（§5）",
+        "两条线的接缝是 fiber.effect：监听器随 fiber 回收，事件随派发结束消散"
+      ]
+    }
+  ]
+}

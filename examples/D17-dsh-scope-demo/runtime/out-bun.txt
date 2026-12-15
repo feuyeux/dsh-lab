@@ -1,0 +1,43 @@
+runtime = <runtime>
+
+=== S1 注册视图：global / parent / child 各一份 greet ===
+scope 链（child）= child → parent
+global 视图 greet = global greet
+parent 视图 greet = parent greet
+child  视图 greet = child greet
+parent exact 层 greet = parent greet
+child  exact 层 greet = child greet
+child 的匿名链 = parent note → child note
+parent 的匿名链 = parent note
+dispose child 后：child 视图 greet = parent greet
+dispose child 后：parent 视图 greet = parent greet
+dispose child 后：child exact 层 = (已回收)，revision 5 → 7
+
+=== S2 事件路由：向父放行，向子/平级不放行 ===
+派发给 child   → untagged, parent, child
+派发给 parent  → untagged, parent
+派发给 sibling → untagged, parent, sibling
+
+=== S3 未打 tag 的监听器：全局通道与载体证据 ===
+isScopeCarrier(target) = true
+isScopeCarrier(base 裸 subject) = false
+carrierKeyOf(target) === childKey = true
+carrierKeyOf(base 裸 subject) = undefined
+carrierKeyOf(unkeyed 载体) = undefined
+scopeChainOf(childKey) = [child → parent]（nearest first）
+scopeChainOf(undefined) = 0 层
+载体上能读 subject.label 吗 = false
+派发给 unkeyed → untagged（untagged 在场=true）
+派发给 parent  → untagged, parent（untagged 在场=true）
+派发给 sibling → untagged, parent（untagged 在场=true）
+sibling 上的 { global: true } 监听器收到子 scope 派发 = true
+
+=== S4 对照 ctx.isolate()：服务可见性 vs 注册视图 ===
+服务名 = labConfig；realm A 的实现 tag = realm-a，realm B 的实现 tag = realm-b
+两份实现同时注册成功 = true；它们确实是两份不同的实现 = true（同一个 isolate 桶里第二次注册会直接冲突）
+root 读 labConfig = undefined
+realm A 下开的 scope 读到 = realm-a（没有新的一份，tag 原样透出）
+realm B 下开的 scope 读到 = realm-b（没有新的一份，tag 原样透出）
+在 scope 里再注册同名服务 → service "labConfig" has been registered at <LabConfig>
+
+SCOPE_OK
