@@ -23,10 +23,10 @@ import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { z } from 'zod'
-import type {} from '@deepseek-ai/dsh-attachment'
-import type {} from '@deepseek-ai/dsh-file-reference'
-import type {} from '@deepseek-ai/dsh-session-query-sqlite'
-import type {} from '@deepseek-ai/dsh-session-reference'
+import type { } from '@deepseek-ai/dsh-attachment'
+import type { } from '@deepseek-ai/dsh-file-reference'
+import type { } from '@deepseek-ai/dsh-session-query-sqlite'
+import type { } from '@deepseek-ai/dsh-session-reference'
 
 /** 有界轮询：等谓词成立再继续，超时抛错——轮询失败要给出「等的是什么」，而不是让后面的断言替它背锅。 */
 async function waitFor(predicate: () => boolean | Promise<boolean>, { timeoutMs = 10000, intervalMs = 10, what = '' } = {}) {
@@ -36,7 +36,6 @@ async function waitFor(predicate: () => boolean | Promise<boolean>, { timeoutMs 
     await new Promise((resolveTick) => setTimeout(resolveTick, intervalMs))
   }
 }
-
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const BASE_URL = new URL('..', import.meta.url).href
@@ -176,7 +175,8 @@ console.log('\n=== S2 附件：字节与引用分离 ===')
   // [K5] 引用是不透明 id，不是路径也不是 bearer URL——日志里只有它，字节留在后端。
   const hostPath = ctx.attachments.fileHostPath(ref)
   if (hostPath === undefined) throw new Error('断言失败：本地后端应当能给出宿主路径')
-  const back = readFileSync(hostPath)
+  const back: Buffer<ArrayBufferLike> = readFileSync(hostPath)
+
   console.log(`宿主路径读回：${back.length} 字节，内容一致=${Buffer.compare(back, Buffer.from(bytes)) === 0}`)
   assert(Buffer.compare(back, Buffer.from(bytes)) === 0, '附件字节应当逐字节一致')
 
