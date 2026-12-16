@@ -101,3 +101,6 @@ desktop.ini
 !.openidea/settings.example.toml
 .npmrc
 .qoder/
+
+# ts-dep-source-debug 克隆的上游源码
+.debug-sources/

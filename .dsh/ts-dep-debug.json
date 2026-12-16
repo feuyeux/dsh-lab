@@ -1,0 +1,5 @@
+{
+  "projects": ["examples/*"],
+  "packages": ["@deepseek-ai/*", "cordis", "cordis-*"],
+  "clone": ["cordis", "cordis-*"]
+}
