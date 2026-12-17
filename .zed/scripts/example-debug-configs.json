@@ -174,7 +174,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -197,7 +199,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -220,7 +224,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -243,7 +249,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -266,7 +274,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -289,7 +299,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -312,7 +324,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -335,7 +349,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -360,7 +376,7 @@
       "--import",
       "tsx/esm",
       "--import",
-      "$ZED_WORKTREE_ROOT/runtime/debug-source-deps.mjs"
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -383,7 +399,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -407,7 +425,9 @@
     "runtimeArgs": [
       "--import",
       "tsx/esm",
-      "--no-warnings"
+      "--no-warnings",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -430,7 +450,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -453,7 +475,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -476,7 +500,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -501,7 +527,9 @@
     ],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -524,7 +552,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -547,7 +577,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -570,7 +602,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -593,7 +627,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -616,7 +652,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"

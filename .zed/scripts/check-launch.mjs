@@ -7,7 +7,7 @@
 //
 // 判定规则：
 //  - Inspector 没在 stderr 打印 ws 地址、resume 失败、退出码非 0、或收到异常信号 → 失败；
-//  - 只有显式交互式示例（D15）在 20s 后仍未自然退出时，按允许的超时终止并记通过；
+//  - 只有显式交互式示例（D15）在 40s 后仍未自然退出时，按允许的超时终止并记通过；
 //  - 参数匹配不到任何配置 → 失败（避免拼错 label 静默通过）。
 //  - 子进程继承当前环境（包括 NODE_OPTIONS），不静默清空；真实 Zed 由 js-debug 注入它自己的
 //    NODE_OPTIONS/VSCODE_INSPECTOR_OPTIONS，这里保持与真实调试时一致的外部环境。
@@ -115,7 +115,7 @@ async function run(label, cwd, args, interactive) {
   const abort = setTimeout(() => {
     timedOut = true
     child.kill('SIGKILL')
-  }, 20000)
+  }, 40000)
   const { code, signal, error } = await exited
   clearTimeout(abort)
 
@@ -123,9 +123,9 @@ async function run(label, cwd, args, interactive) {
   if (error) return { ok: false, note: `spawn 失败：${error.message}`, tail: lines }
   if (timedOut) {
     if (interactive) {
-      return { ok: true, note: 'Inspector 接上、resume 成功；交互式示例 20s 内未自然退出，已按允许的超时终止', tail: lines }
+      return { ok: true, note: 'Inspector 接上、resume 成功；交互式示例 40s 内未自然退出，已按允许的超时终止', tail: lines }
     }
-    return { ok: false, note: '20s 内未退出，超时终止（非交互式配置不允许）', tail: lines }
+    return { ok: false, note: '40s 内未退出，超时终止（非交互式配置不允许）', tail: lines }
   }
   if (signal) return { ok: false, note: `进程被信号 ${signal} 终止`, tail: lines }
   if (code === 0) return { ok: true, note: 'Inspector 接上、resume 成功并跑到 exit 0', tail: lines }

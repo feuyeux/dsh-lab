@@ -109,88 +109,88 @@ id = "debug:d01-dsh-boot-demo"
 name = "D01 dsh-boot-demo · boot() 声明式装配"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D01-dsh-boot-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d02-dsh-tool-pipeline-demo"
 name = "D02 dsh-tool-pipeline-demo · 工具管线"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D02-dsh-tool-pipeline-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d03-dsh-context-demo"
 name = "D03 dsh-context-demo · 上下文经济学"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D03-dsh-context-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d04-dsh-llm-adapter-demo"
 name = "D04 dsh-llm-adapter-demo · 模型接入层"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D04-dsh-llm-adapter-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d05-dsh-agent-loop-demo"
 name = "D05 dsh-agent-loop-demo · Agent 循环干预"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D05-dsh-agent-loop-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d06-dsh-session-demo"
 name = "D06 dsh-session-demo · 会话日志"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D06-dsh-session-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d07-dsh-trajectory-probe-demo"
 name = "D07 dsh-trajectory-probe-demo · Trajectory 探针"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D07-dsh-trajectory-probe-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d08-dsh-hitl-demo"
 name = "D08 dsh-hitl-demo · 人机协作"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D08-dsh-hitl-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d09-dsh-sandbox-demo"
@@ -208,118 +208,118 @@ id = "debug:d10-dsh-subagent-demo"
 name = "D10 dsh-subagent-demo · 委派"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D10-dsh-subagent-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d11-dsh-jobs-demo"
 name = "D11 dsh-jobs-demo · 长期运行"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "--no-warnings", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "--no-warnings", "src/index.ts"]
 cwd = "examples/D11-dsh-jobs-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --no-warnings", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs --no-warnings", arguments = "" }
 
 [[configurations]]
 id = "debug:d12-dsh-skills-mcp-demo"
 name = "D12 dsh-skills-mcp-demo · 外部能力"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D12-dsh-skills-mcp-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d13-dsh-storage-demo"
 name = "D13 dsh-storage-demo · 结构化状态四归属"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D13-dsh-storage-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d14-dsh-guardrail-demo"
 name = "D14 dsh-guardrail-demo · 自写安全护栏"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D14-dsh-guardrail-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d15-dsh-chat-demo"
 name = "D15 dsh-chat-demo · 完整交互式终端（chat REPL）"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/cli/bin.ts", "chat"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/cli/bin.ts", "chat"]
 cwd = "examples/D15-dsh-chat-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/cli/bin.ts", nodeOptions = "--import tsx/esm", arguments = "chat" }
+params = { file = "src/cli/bin.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "chat" }
 
 [[configurations]]
 id = "debug:d16-dsh-perf-metrics-demo"
 name = "D16 dsh-perf-metrics-demo · 流式性能与 token"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D16-dsh-perf-metrics-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d17-dsh-scope-demo"
 name = "D17 dsh-scope-demo · scope 两级隔离"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D17-dsh-scope-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d18-dsh-web-host-demo"
 name = "D18 dsh-web-host-demo · 宿主与网关面"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D18-dsh-web-host-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d19-dsh-settings-demo"
 name = "D19 dsh-settings-demo · 配置命名空间"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D19-dsh-settings-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }
 
 [[configurations]]
 id = "debug:d20-dsh-reliability-demo"
 name = "D20 dsh-reliability-demo · 三条可靠性策略"
 kind = "node"
 command = "node"
-args = ["--import", "tsx/esm", "src/index.ts"]
+args = ["--import", "tsx/esm", "--import", "../../runtime/debug-source-deps.mjs", "src/index.ts"]
 cwd = "examples/D20-dsh-reliability-demo"
 debug-adapter = "js-debug"
 folder = "dsh（D01–D20）"
-params = { file = "src/index.ts", nodeOptions = "--import tsx/esm", arguments = "" }
+params = { file = "src/index.ts", nodeOptions = "--import tsx/esm --import ../../runtime/debug-source-deps.mjs", arguments = "" }

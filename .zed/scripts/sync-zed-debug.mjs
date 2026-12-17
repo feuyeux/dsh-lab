@@ -67,9 +67,12 @@ const problems = []
 // 有些发布包的 lib/index.js 是打包产物且没有可用的 source map（如 @deepseek-ai/dsh-tools），
 // 断点只能停在 lib 产物上、进不了 src/index.ts。runtime/debug-source-deps.mjs 在调试期把
 // @deepseek-ai/<pkg> 根导入（及能映射到 src/<subpath>.ts 的子路径导入）重定向到随包发布的
-// TypeScript 源码（自带 inline source map），只在需要步入依赖包源码的示例上挂。
-const SOURCE_REDIRECT = new Set(['D09-dsh-sandbox-demo'])
-const SOURCE_REDIRECT_IMPORT = '$ZED_WORKTREE_ROOT/runtime/debug-source-deps.mjs'
+// TypeScript 源码（自带 inline source map）。D 系示例都依赖随包发布 src 的 @deepseek-ai/* 包，
+// 因此全部挂上；C 系示例依赖的 cordis/@cordisjs/* 不带 src，不挂。
+const SOURCE_REDIRECT = new Set(examples.filter((dir) => dir.startsWith('D')))
+// 相对 cwd（示例目录）的路径：Windows 上 Node 26 不接受 `D:/...` 作为 --import 的 module specifier；
+// 相对路径跨平台都可用，且 cwd 已钉在示例目录。
+const SOURCE_REDIRECT_IMPORT = '../../runtime/debug-source-deps.mjs'
 
 for (const dir of examples) {
   const exampleDir = join(EXAMPLES_DIR, dir)
@@ -130,7 +133,7 @@ const header = [
   '// 每条配置的约定：',
   '//  - adapter 固定 "JavaScript"（Zed 内置 vscode-js-debug）；缺 adapter/label 时整个调试弹窗会报错。',
   '//  - cwd 钉在示例目录：cordis.yml / cordis.patch.yml / .env / .dsh-home 都相对 cwd 解析。',
-  '//  - program/args/runtimeArgs 抄该示例 start 的真实命令行；D09 额外挂调试期源码重定向钩子。',
+  '//  - program/args/runtimeArgs 抄该示例 start 的真实命令行；D 系示例额外挂调试期源码重定向钩子。',
   '//  - cordis 示例的 start 是 `cordis`（pnpm 会经过 .bin/cordis shim 设置 NODE_PATH）；这里直连',
   '//    node_modules/cordis/bin.js，让调试器接管同一入口。当前 pnpm 布局下依赖可从 .pnpm 虚拟 store',
   '//    解析；换安装布局后需要重新确认。',
@@ -139,7 +142,7 @@ const header = [
   '//  - resolveSourceMapLocations 覆盖本示例目录（含 node_modules 的真实落盘路径），不排除依赖包。',
   '//  - D15 的 chat REPL 读 stdin，走 integratedTerminal；其余走调试控制台。',
   '//',
-  '// 依赖源码断点：D09 挂 runtime/debug-source-deps.mjs，把 @deepseek-ai/<pkg> 包根及可映射的',
+  '// 依赖源码断点：D 系示例挂 runtime/debug-source-deps.mjs，把 @deepseek-ai/<pkg> 包根及可映射的',
   '// 子路径导入重定向到随包发布的 TypeScript 源码（本身没有 source map 的 lib 产物也能步入）。',
   '//',
   '// 校验：node .zed/scripts/parse-zed-debug.mjs（按 Zed 的 schema 规则逐条检查）。',

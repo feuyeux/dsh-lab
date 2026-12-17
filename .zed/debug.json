@@ -9,7 +9,7 @@
 // 每条配置的约定：
 //  - adapter 固定 "JavaScript"（Zed 内置 vscode-js-debug）；缺 adapter/label 时整个调试弹窗会报错。
 //  - cwd 钉在示例目录：cordis.yml / cordis.patch.yml / .env / .dsh-home 都相对 cwd 解析。
-//  - program/args/runtimeArgs 抄该示例 start 的真实命令行；D09 额外挂调试期源码重定向钩子。
+//  - program/args/runtimeArgs 抄该示例 start 的真实命令行；D 系示例额外挂调试期源码重定向钩子。
 //  - cordis 示例的 start 是 `cordis`（pnpm 会经过 .bin/cordis shim 设置 NODE_PATH）；这里直连
 //    node_modules/cordis/bin.js，让调试器接管同一入口。当前 pnpm 布局下依赖可从 .pnpm 虚拟 store
 //    解析；换安装布局后需要重新确认。
@@ -18,7 +18,7 @@
 //  - resolveSourceMapLocations 覆盖本示例目录（含 node_modules 的真实落盘路径），不排除依赖包。
 //  - D15 的 chat REPL 读 stdin，走 integratedTerminal；其余走调试控制台。
 //
-// 依赖源码断点：D09 挂 runtime/debug-source-deps.mjs，把 @deepseek-ai/<pkg> 包根及可映射的
+// 依赖源码断点：D 系示例挂 runtime/debug-source-deps.mjs，把 @deepseek-ai/<pkg> 包根及可映射的
 // 子路径导入重定向到随包发布的 TypeScript 源码（本身没有 source map 的 lib 产物也能步入）。
 //
 // 校验：node .zed/scripts/parse-zed-debug.mjs（按 Zed 的 schema 规则逐条检查）。
@@ -198,7 +198,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -221,7 +223,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -244,7 +248,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -267,7 +273,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -290,7 +298,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -313,7 +323,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -336,7 +348,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -359,7 +373,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -384,7 +400,7 @@
       "--import",
       "tsx/esm",
       "--import",
-      "$ZED_WORKTREE_ROOT/runtime/debug-source-deps.mjs"
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -407,7 +423,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -431,7 +449,9 @@
     "runtimeArgs": [
       "--import",
       "tsx/esm",
-      "--no-warnings"
+      "--no-warnings",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -454,7 +474,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -477,7 +499,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -500,7 +524,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -525,7 +551,9 @@
     ],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -548,7 +576,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -571,7 +601,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -594,7 +626,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -617,7 +651,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
@@ -640,7 +676,9 @@
     "args": [],
     "runtimeArgs": [
       "--import",
-      "tsx/esm"
+      "tsx/esm",
+      "--import",
+      "../../runtime/debug-source-deps.mjs"
     ],
     "skipFiles": [
       "<node_internals>/**"
